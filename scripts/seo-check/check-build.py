@@ -1042,6 +1042,49 @@ if len(topic_index_lists) == 1:
 
 print()
 print("=" * 96)
+print("⑦-b 新文章 GEO 结构：内容生产入口必须自带要点/事实字段")
+print("=" * 96)
+# T14/T15：archetype 与 new-post.mjs 必须生成 keyPoints/keyFacts/faq 空字段，
+# 这样新文章天生带结构，不需要每篇事后补（T13 是靠人工补的）。
+for rel, label in [
+    ("archetypes/articles.md", "文章 archetype"),
+    ("scripts/new-post.mjs", "new-post.mjs"),
+]:
+    source_path = os.path.join(_repo, rel)
+    if not os.path.isfile(source_path):
+        check("%s存在" % label, False, True)
+        continue
+    with open(source_path, encoding="utf-8") as fh:
+        template_source = fh.read()
+    for field in ("keyPoints", "keyFacts", "faq"):
+        check("%s含 %s 字段" % (label, field),
+              bool(re.search(r"\b%s\s*:" % field, template_source)), True)
+
+# 渲染模板必须在字段为空时不输出空壳（T14 的前提）。
+guide_path = os.path.join(_repo, "layouts", "partials", "article-guide.html")
+if not os.path.isfile(guide_path):
+    check("article-guide.html 存在", False, True)
+else:
+    with open(guide_path, encoding="utf-8") as fh:
+        guide_source = fh.read()
+    check("article-guide 仅在有要点/事实时渲染",
+          "if or .Params.keyPoints .Params.keyFacts" in guide_source, True)
+    check("article-guide 无字段时回落导读", "导读" in guide_source, True)
+
+# T13 样板文章：4 条要点 + 4 组关键事实，全部非空、非截断。
+t13_rel = "articles/2026/11/27/mdldm-maitian/index.html"
+t13_source = read(t13_rel)
+t13_points = visible_key_points(t13_source) if t13_source is not None else []
+t13_facts = visible_key_facts(t13_source) if t13_source is not None else []
+check("麦田文章含 4 条可见要点", len(t13_points), 4)
+check("麦田文章要点均为完整非空句",
+      all(point and not point.endswith(("...", "…")) for point in t13_points), True)
+check("麦田文章含 4 组可见关键事实", len(t13_facts), 4)
+check("麦田文章关键事实标签和值均非空",
+      all(label and value for label, value in t13_facts), True)
+
+print()
+print("=" * 96)
 print("⑧ 老 URL 301 映射的目标必须存在（写错一条 = 那个 URL 变 404）")
 print("=" * 96)
 mapping_path = os.path.join(_repo, "seo-state", "slug-migration.json")
