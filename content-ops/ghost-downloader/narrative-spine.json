@@ -1,0 +1,55 @@
+{
+  "repo": "XiaoYouChR/Ghost-Downloader-3",
+  "verified_facts": {
+    "stars": 20254,
+    "forks": 1304,
+    "open_issues": 123,
+    "created_at": "2023-08-16",
+    "age_years": "3年+成熟项目（非新星）",
+    "license": "GPL-3.0",
+    "language": "Python (requires >=3.13)",
+    "version": "4.6.1",
+    "releases": 96,
+    "release_assets_total_downloads": 709961,
+    "contributors": 19,
+    "app_code": "app/ 119 py 文件 131693 行（PySide6 Qt 桌面端主体）",
+    "features_code": "features/ 93 文件 17218 行（14 个功能包）",
+    "tests": "tests/ 70 文件 9603 行；本地实跑 272 个测试全过（56 + 216，QT offscreen，非 network）",
+    "all_py": "全仓 276 个 py 文件 51465 行（不含 app 内非py）",
+    "packs_14": ["arxiv","bili","bittorrent","ed2k","ffmpeg","ftp","github","http","huggingface","jack_yao","m3u8","wrapped_link","yt_dlp","zip"],
+    "pack_mechanism": "每个功能包独立目录 + manifest.toml（entry/class/version/dependencies/gdMinVersion），插件化可独立版本化分发，versions.json 分 app 与 packs 两条更新通道",
+    "protocols": ["HTTP","磁力/BT(BitTorrent)","FTP","M3U8(HLS)","MPEG-DASH","eD2k"],
+    "special": "YouTube/Bilibili 框选片段、任意画质字幕、播放列表合集分P；GitHub/HuggingFace 镜像加速；aria2 RPC 兼容；真实浏览器 TLS 指纹(wreq)防风控；智能分块免合并；下载途中改链接/请求头/代理进度不丢",
+    "platforms": "Windows10+ / macOS13+ / Linux glibc2.35+ / Android9+（四端，x86_64+arm64）；Qt6.6+ 需 AVX 指令集 CPU",
+    "cli": "ghd 命令行：probe/add/tasks/task/pause/start/remove/wait",
+    "browser_extension": "React+TypeScript+Vite+FluentUI，含 cat-catch 桥接，按钮跟随视频、嗅探页面媒体、桌面端无缝接管",
+    "ci_workflows": 7,
+    "i18n": "Crowdin 众包翻译，原文中文，英文人工校对",
+    "signing": "SignPath 免费代码签名",
+    "key_deps": ["PySide6","libtorrent","yt-dlp","N_m3u8DL-RE","FFmpeg","wreq(TLS指纹)","uvloop/winloop","Kelpie(eD2k引擎,作者自研)","aioftp","loguru","Nuitka编译"]
+  },
+  "narrative_spine": {
+    "hook": "2万星、71万次下载、96个版本、3年迭代——一个把六大协议和十几个下载引擎收进同一个 Qt 界面的'下载器集大成者'",
+    "core_insight": "区别于 lux/res-downloader 等单一取向工具，它的核心是'功能包(pack)插件架构'：14个带 manifest.toml 的独立包，各自版本化、独立更新通道，把 yt-dlp/libtorrent/N_m3u8DL-RE/FFmpeg 等专业引擎编排成统一体验。集大成而不失其专。",
+    "differentiation_vs_old_articles": "lux 是命令行单视频下载器、res-downloader 是代理嗅探型；本篇聚焦'插件化全协议桌面平台 + 浏览器扩展联动 + 四端一致 + 企业级工程化(CI/签名/众包i18n/272测试实跑)'，不复述旧文",
+    "engineering_angle": "13万行 app 主体 + 1.7万行功能包解耦；Python3.13 + asyncio(uvloop) + PySide6；本地真跑272测试证明工程质量，而非只看README"
+  },
+  "palette": {
+    "name": "幽灵青 + 信号紫，暗色下载舱风（区别于前四篇）",
+    "bg": "#14161c 深炭蓝黑",
+    "primary": "#38e0d0 幽灵青",
+    "accent": "#8b7bff 信号紫",
+    "secondary": "#ffb454 琥珀(下载/速度)",
+    "text": "#e8ebf2",
+    "muted": "#8a91a3",
+    "card": "#1d212c"
+  },
+  "six_images": [
+    "01 定位对照: 单一工具(lux/res) vs Ghost 集大成全协议",
+    "02 14功能包插件架构图(manifest.toml机制+独立更新通道)",
+    "03 六大协议+引擎映射表(HTTP/BT/FTP/M3U8/DASH/eD2k 对应引擎)",
+    "04 浏览器扩展→桌面端接管链路 + ghd CLI",
+    "05 四端平台矩阵与工程化(CI7/签名/众包i18n/272测试)",
+    "06 核心能力清单(TLS指纹/智能分块/aria2 RPC/断点改代理)"
+  ]
+}
