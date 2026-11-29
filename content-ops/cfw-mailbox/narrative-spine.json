@@ -1,0 +1,49 @@
+{
+  "repo": "Prastavna/cfw-mailbox",
+  "verified_facts": {
+    "stars": 34, "forks": 4, "open_issues": 0,
+    "created_at": "2026-11-01", "age": "约1个月的新项目",
+    "license_claim": "README 与注释写 Apache 2.0",
+    "license_reality": "仓库根目录及全仓无任何 LICENSE 文件，package.json 也无 license 字段，GitHub API license=null —— 合规风险，必须在文中指出（默认版权保留，不能因 README 一句话就当 Apache）",
+    "language": "TypeScript", "contributors": 1, "releases": 0,
+    "homepage_demo": "https://prastavna.github.io/cfw-mailbox/ (纯浏览器演示，假数据，刷新即重置)",
+    "code": "166 个 TS/TSX 文件、24980 行；app 81 文件1.26万行(React19前端) + workers 36 文件6884行(Hono后端) + test 22 + e2e 18 + shared 5",
+    "stack": "React 19 + React Router 8(framework mode) + Tailwind v4 + shadcn/ui + TanStack Query/Virtual + Hono + Zod + Durable Objects(SQLite)+Drizzle + R2 + Vitest(Workers runtime) + Playwright + Tiptap 富文本 + DOMPurify + jose(JWT) + postal-mime",
+    "tests_local": "pnpm install 成功；pnpm test → 20 个测试文件 162 用例全过(107s, TEST_EXIT=0)；pnpm typecheck → EXIT=0 零类型错误。e2e 18 个 spec 约30用例后台试跑（CI 本身不含 e2e）",
+    "ci": ".github/workflows/ci.yml 跑 typecheck + test + build；pages.yml 构建 demo",
+    "positioning": "完全跑在自己 Cloudflare 账号上的自托管 Gmail 风格网页邮箱，灵感来自 Cloudflare 官方 agentic-inbox",
+    "architecture": "收件 Email Routing→Worker email() handler(>25MiB拒)→postal-mime 解析→原始eml/附件/大HTML存 R2→每个邮箱一个 SQLite Durable Object 单事务存储，去重(Message-ID)、会话串(In-Reply-To/References/Re: 30天)、过滤器、反垃圾；发件 Email Service，DO alarm 实现撤销发送(5-30s)，失败退草稿，临时错误1/5/15分钟重试",
+    "auth": "Cloudflare Access，Worker 自己用 jose 校验每个请求的 Access token，按邮箱权限(owner/member/read-only viewer)，无权邮箱返回404；未配 ACCESS_TEAM_DOMAIN/AUD 时拒绝所有请求",
+    "spam": "不靠黑名单/正文扫描：认证失败(DMARC失败或SPF失败且无DKIM)和被拉黑发件人直接进垃圾邮件并在 spam_signals 留痕显示警告横幅",
+    "security": "DOMPurify 消毒 HTML + 无脚本权限 iframe + iframe 内 CSP 拦截远程图片/字体防打开追踪，点'显示图片'才加载；每请求 nonce CSP、X-Frame-Options、nosniff、Referrer-Policy、Permissions-Policy、HSTS；状态变更必须 JSON(触发CORS预检)+同源；推送 RFC8291 端到端加密 + RFC8292 VAPID 自管密钥，只发四大推送服务",
+    "features": "会话串/归档/删除/垃圾/星标/标签全可撤销、Gmail 操作符搜索、贪睡、过滤器、假期自动回复、快捷键、地址簿vCard、垃圾/回收站30天自清、mbox 导出、PWA 可安装+离线读信+滑动操作、/admin 多用户多域名管理",
+    "ai": "可选 AI 助手 BYOK(Anthropic/OpenAI/Gemini/OpenAI兼容含Ollama/Workers AI)，key 用 AES-256-GCM 在 ENCRYPTION_KEY 下加密存储不回传浏览器；邮件标记为不可信内容防注入；只读不能发信删信",
+    "mcp": "/mcp 端点，Bearer MCP_TOKEN(等同管理员)或 Access 身份，Claude Code/Cursor/Zed 可读写邮件，只读角色受限，永不开放",
+    "limits": "收信25MiB；发信50收件人/32附件/25MB；API 600/分，发送上传导出30/分，AI 20/分；JSON body 1MiB；单邮箱 DO 约9GiB(上限10GB)",
+    "plus_address": "user+tag@ 归档到 user@，可选 REPLY_WEBHOOK_URL 把带 tag 的回复 POST 出去(best-effort 两次重试，支持去重)"
+  },
+  "narrative_spine": {
+    "hook": "34 Star 的小项目，却把 Gmail 的核心体验完整搬进了你自己的 Cloudflare 账号——没有一台服务器，数据全在自己的 R2 和 Durable Object 里",
+    "core_insight": "它示范了一种新的自托管范式：不买 VPS、不运维 IMAP/SMTP，用 Cloudflare 的 Email Routing+Email Service+DO+R2 组合出完整邮箱，安全模型(Access鉴权/DOMPurify/加密推送)比多数开源邮箱项目更严谨",
+    "engineering_story": "单人项目但工程素养在线：162 个真实测试全过、typecheck 零错误、架构文档把收发/安全/离线每个决策讲清楚；亮点是把'防打开追踪''认证失败即垃圾''撤销发送用 DO alarm'做对了",
+    "differentiation": "区别于传统 mailcow/mailu 要一台服务器，这是 Serverless 边缘邮箱；区别于大厂邮箱，这是数据自持 + MCP 可被 AI 客户端调用",
+    "honest_caveat": "①最大硬伤：README 标 Apache-2.0 但仓库无 LICENSE 文件，法律上仍是默认版权保留，商用前必须让作者补 LICENSE；②仅 1 贡献者、0 release、34 star，成熟度和长期维护有不确定性；③强绑定 Cloudflare，DO 单邮箱 10GB 上限、Email Service 有发送配额；④配置门槛不低(Access/R2/DO/Email 全套)"
+  },
+  "palette": {
+    "name": "Cloudflare 橙 + 邮件蓝，浅色卡片风（区别前八篇深色）",
+    "bg": "#f6f7fb 浅灰蓝",
+    "primary": "#f6821f Cloudflare 橙",
+    "accent": "#2563eb 邮件蓝",
+    "secondary": "#0ea5e9 天蓝",
+    "green": "#16a34a", "warn": "#dc2626",
+    "text": "#1a1d29", "muted": "#64748b", "card": "#ffffff", "line": "#e2e8f0"
+  },
+  "six_images": [
+    "01 定位对照: 传统邮箱(大厂/自建VPS) vs cfw-mailbox(Serverless边缘自持)",
+    "02 架构: Email Routing/Service + DO(SQLite) + R2 + Access 数据流",
+    "03 收发闭环: 收件解析存储去重会话 + 发件撤销alarm重试",
+    "04 安全四层: Access鉴权/DOMPurify沙箱/CSP防追踪/加密推送",
+    "05 AI助手与MCP: BYOK加密 + /mcp 让Claude/Cursor操作邮件",
+    "06 实测与边界: 162测试/typecheck/规模/限制/LICENSE风险/配置门槛"
+  ]
+}
