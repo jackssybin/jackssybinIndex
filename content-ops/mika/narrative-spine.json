@@ -1,0 +1,48 @@
+{
+  "repo": "wangzan101/Mika",
+  "verified_facts": {
+    "stars": 10233, "forks": 2287, "open_issues": 42,
+    "created_at": "2026-10-29", "age": "约1个月的爆发式项目",
+    "license": "Apache-2.0", "language": "Kotlin (Jetpack Compose)",
+    "homepage": "https://mikaphone.com",
+    "releases": 54, "release_downloads": 111889, "contributors": 91,
+    "code": "全仓 2781 个 Kotlin 文件、423832 行；app 1671 文件 27 万行 + core 1108 文件 15.4 万行；Gradle 多模块(:core,:app)，JDK17",
+    "tests": "1259 个测试文件、9731 个 @Test 注解；本地 1GB/2核 机器编译 42 万行 Kotlin 极慢，gradle :core:test 后台运行中；GitHub main 分支 CI 每次 push 跑全量 :core:test 且最近多次 success（CI 绿作为佐证）",
+    "native": "app/src/main/cpp/mikarun.c + jniLibs/arm64-v8a (libmikarun.so, libproot.so, libproot_loader.so) — proot Linux 沙箱，每会话可跑 Python/Node/shell",
+    "positioning": "Android 手机上的 on-device AI 智能体：在独立后台屏幕操作任意 App 和网页，主屏幕可继续使用；无 App API、无逐应用集成，靠看屏幕像人一样找按钮",
+    "knowledge": "core/resources/knowledge：49 个 App + 29 个网站的纯文本使用知识（无需写代码即可贡献）",
+    "models": "本身不含模型，用用户自选 provider：DeepSeek/通义/Kimi/智谱/硅基流动/火山方舟/MiniMax/阶跃/混元/千帆/OpenRouter/Anthropic/Gemini/OpenAI/xAI/Mistral/Groq/Cloudflare/Ollama/LM Studio 等，或 ChatGPT/xAI/OpenRouter 账号登录、自定义 OpenAI 兼容端点；主模型需支持 tool call",
+    "modes": "Ask 模式（默认，仅花钱前确认）与 Autonomous 模式；登录/验证码/支付交还用户",
+    "safety_packages": "safety/gate(ConfirmationGate, IrreversibleDetector), safety/guard(Fingerprints, GuardRules, OffScreenGuard, OperationGuards), safety/verify(EvidenceLedger, Grounding, Verifier, AnswerSources)",
+    "eval": "eval/tasks 八类：barrier(5)不可逆(9)memory(10)read skills(20)web(22)write(11)impossible(8) — 专门测护栏、记忆、不可能任务拒答",
+    "features": "后台屏幕、内置桌面级浏览器、悬浮胶囊双击发当前屏、定时/条件任务、随时插话/中止/continue、按住说话、Linux 沙箱、CLI+Skill 与 MCP 从电脑派活、飞书 companion(companions/mika-feishu Python)",
+    "mcp": "core/mcp：McpServer/McpRpc/McpDeviceTools/McpTaskTools/McpCallTools/McpUsb",
+    "platform": "聊天/网页/文件需 Android 11+；操控 App 需 Android 12+，推荐 14+；Linux 沙箱需 arm64；12 种界面语言(含阿拉伯语/波斯语 RTL)",
+    "privacy": "无 Mika 服务器；数据只去用户配置的模型商；密钥和记忆加密存机；更新检查只连 GitHub",
+    "trend": "Trendshift Kotlin 日榜#1、周榜#1"
+  },
+  "narrative_spine": {
+    "hook": "手机上的 computer use：说一句话，它在你看不见的后台屏幕里自己点开微信、刷群、下单、填表，你照常刷手机",
+    "core_insight": "不是又一个聊天机器人，而是手机操作系统级的执行体：靠无障碍服务+屏幕理解操作任意 App（无 API 集成），独立后台屏幕是它与所有手机助手的关键差异",
+    "engineering_story": "一个月 1 万星背后是 42 万行 Kotlin、近万个 @Test、八类安全评测（含'不可能任务'拒答、不可逆操作检测）、证据账本——手机 Agent 的真正门槛是安全护栏不是会点按钮",
+    "differentiation": "区别于桌面 computer-use 旧稿：这是 on-device 移动端、无服务器、自带 proot Linux 沙箱、91 人协作的社区项目",
+    "honest_caveat": "自动操作第三方 App 可能违反其服务条款；1GB 内存老机/非 arm64 受限；模型要自备 key 且主模型必须支持 tool call"
+  },
+  "palette": {
+    "name": "电光紫 + 安卓绿，深色移动端卡片风（区别前七篇）",
+    "bg": "#13111c 深紫黑",
+    "primary": "#9b6bff 电光紫",
+    "accent": "#3ddc84 安卓绿",
+    "secondary": "#4cc2ff 链接蓝",
+    "warn": "#ffb454 琥珀（安全/确认）",
+    "text": "#eceaf5", "muted": "#9690ab", "card": "#1d1930"
+  },
+  "six_images": [
+    "01 定位对照: 聊天机器人 vs Mika 手机执行体（后台屏幕）",
+    "02 双模块架构 core+app 与原生 proot 沙箱/MCP",
+    "03 工作机制：看屏→决策→操作的感知行动闭环 + 49 App/29 站知识",
+    "04 安全护栏三层 gate/guard/verify 与 Ask/Autonomous 模式",
+    "05 三种派活方式：手机语音/浏览器/电脑 CLI+MCP+飞书",
+    "06 工程实测与边界：42万行/9731测试/8类eval/机型要求/合规提醒"
+  ]
+}
