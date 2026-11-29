@@ -1,9 +1,9 @@
 {
   "version": 1,
   "site": "jackssybin.cn",
-  "lastRunAt": "2026-11-28T08:38:07.167Z",
+  "lastRunAt": "2026-11-29T08:10:48.844Z",
   "daily": {
-    "date": "2026-11-28",
+    "date": "2026-11-29",
     "pushed": 8
   },
   "urls": {
@@ -1243,9 +1243,9 @@
       "pushedAt": "2026-10-19T05:31:54.078Z"
     },
     "https://jackssybin.cn/articles/2019/08/15/1565804778217.html": {
-      "pushes": 1,
-      "lastmod": "2026-06-07T09:42:45+08:00",
-      "pushedAt": "2026-10-19T05:31:54.078Z"
+      "pushes": 2,
+      "lastmod": "2026-11-27T00:00:00Z",
+      "pushedAt": "2026-11-29T08:10:48.844Z"
     },
     "https://jackssybin.cn/articles/2019/09/12/1568275296571.html": {
       "pushes": 1,
@@ -1373,9 +1373,9 @@
       "pushedAt": "2026-10-23T05:37:33.152Z"
     },
     "https://jackssybin.cn/articles/2019/10/28/1572254233777.html": {
-      "pushes": 1,
-      "lastmod": "2026-06-07T09:42:45+08:00",
-      "pushedAt": "2026-10-23T05:37:33.152Z"
+      "pushes": 2,
+      "lastmod": "2026-11-27T00:00:00Z",
+      "pushedAt": "2026-11-29T08:10:48.844Z"
     },
     "https://jackssybin.cn/articles/2019/10/29/1572329735795.html": {
       "pushes": 1,
@@ -1463,9 +1463,9 @@
       "pushedAt": "2026-10-25T05:32:57.395Z"
     },
     "https://jackssybin.cn/articles/2019/11/30/1575088937927.html": {
-      "pushes": 1,
-      "lastmod": "2026-06-07T09:42:45+08:00",
-      "pushedAt": "2026-10-25T05:32:57.395Z"
+      "pushes": 2,
+      "lastmod": "2026-11-27T00:00:00Z",
+      "pushedAt": "2026-11-29T08:10:48.844Z"
     },
     "https://jackssybin.cn/articles/2019/11/30/1575091289510.html": {
       "pushes": 1,
@@ -1513,9 +1513,9 @@
       "pushedAt": "2026-10-26T05:38:28.351Z"
     },
     "https://jackssybin.cn/articles/2020/01/04/1578123919824.html": {
-      "pushes": 1,
-      "lastmod": "2026-06-07T09:42:45+08:00",
-      "pushedAt": "2026-10-26T05:38:28.351Z"
+      "pushes": 2,
+      "lastmod": "2026-11-27T00:00:00Z",
+      "pushedAt": "2026-11-29T08:10:48.844Z"
     },
     "https://jackssybin.cn/articles/2020/01/10/1578637135722.html": {
       "pushes": 1,
@@ -1553,9 +1553,9 @@
       "pushedAt": "2026-10-27T05:51:59.709Z"
     },
     "https://jackssybin.cn/articles/2020/04/03/1585929213226.html": {
-      "pushes": 1,
-      "lastmod": "2026-06-07T09:42:45+08:00",
-      "pushedAt": "2026-10-27T05:51:59.709Z"
+      "pushes": 2,
+      "lastmod": "2026-11-27T00:00:00Z",
+      "pushedAt": "2026-11-29T08:10:48.844Z"
     },
     "https://jackssybin.cn/articles/2020/04/11/1586596278773.html": {
       "pushes": 1,
@@ -1563,9 +1563,9 @@
       "pushedAt": "2026-10-27T05:51:59.709Z"
     },
     "https://jackssybin.cn/articles/2020/04/11/1586608404790.html": {
-      "pushes": 1,
-      "lastmod": "2026-06-07T09:42:45+08:00",
-      "pushedAt": "2026-10-27T05:51:59.709Z"
+      "pushes": 2,
+      "lastmod": "2026-11-27T00:00:00Z",
+      "pushedAt": "2026-11-29T08:10:48.844Z"
     },
     "https://jackssybin.cn/articles/2026/10/27/openbot-local-multiagent-workspace/": {
       "pushes": 2,
@@ -1613,9 +1613,9 @@
       "pushedAt": "2026-10-29T02:24:58.635Z"
     },
     "https://jackssybin.cn/articles/2020/06/14/1592112174081.html": {
-      "pushes": 1,
-      "lastmod": "2026-06-07T09:42:45+08:00",
-      "pushedAt": "2026-10-29T06:41:09.709Z"
+      "pushes": 2,
+      "lastmod": "2026-11-27T00:00:00Z",
+      "pushedAt": "2026-11-29T08:10:48.844Z"
     },
     "https://jackssybin.cn/articles/2020/06/16/1592317763420.html": {
       "pushes": 1,
@@ -2101,14 +2101,14 @@
       "pushes": 1,
       "lastmod": "2026-11-28T00:00:00Z",
       "pushedAt": "2026-11-28T08:05:40.708Z"
+    },
+    "https://jackssybin.cn/articles/2026/11/28/ghost-downloader-3/": {
+      "pushes": 1,
+      "lastmod": "2026-11-28T21:20:00+08:00",
+      "pushedAt": "2026-11-29T08:10:48.844Z"
     }
   },
   "history": [
-    {
-      "date": "2026-09-21",
-      "pushed": 8,
-      "source": "daily"
-    },
     {
       "date": "2026-09-22",
       "pushed": 1,
@@ -2552,6 +2552,11 @@
     {
       "date": "2026-11-28",
       "pushed": 1,
+      "source": "daily"
+    },
+    {
+      "date": "2026-11-29",
+      "pushed": 8,
       "source": "daily"
     }
   ]
