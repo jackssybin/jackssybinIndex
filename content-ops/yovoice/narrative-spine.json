@@ -1,0 +1,48 @@
+{
+  "repo": "leemysw/yovoice",
+  "verified_facts": {
+    "stars": 2389, "forks": 194, "open_issues": 10,
+    "created_at": "2026-09-15", "age": "约2.5个月的快速成长项目",
+    "license": "Apache-2.0", "github_language": "TypeScript（实际 Go 后端为主的混合栈）",
+    "go_version": "1.26.0", "latest_release": "v0.9.0 (2026-11-22)",
+    "releases": 19, "release_downloads": 44631, "contributors": 6,
+    "code": "Go 293 文件 50749 行（internal 18 模块+3 个 cmd 二进制）；TS/TSX 280 文件 28875 行（React 19 + Vite 前端）",
+    "tests": "117 个 Go 测试文件、374 个 Test 函数；本地装 Go1.26 实跑 go test ./... ：18 个包全部 ok、0 失败；另有 45 个 Playwright spec",
+    "models": "catalog.json 68 个模型条目、25 个 family、合计 265.9GB（32MB~24.6GB），GGUF 量化，多数带 sha256 校验",
+    "model_families": ["qwen3_tts(9)","index_tts2(6)","stable_audio(6)","ace_step(4)","voxcpm2/omnivoice/breeze/xtts/fish_drama/kokoro/yue2/soundfont 各3", "ASR/分轨/MIDI 等"],
+    "capabilities": "TTS 语音合成、零样本音色克隆、情绪控制、故事配音分角色、ASR 转写 SRT/WebVTT、AI 音乐(ACE-Step/YuE2/Stable Audio3)、General MIDI 编曲渲染、6 轨分轨(HTDemucs)、转 MIDI",
+    "local_first": "100% 本地推理，无云端 API 调用、无按字按秒计费；可选 LLM 助手(DeepSeek/通义/Claude/OpenAI/Ollama)密钥仅存本机",
+    "engine": "基于 audio.cpp v0.9.3 原生 C++ 引擎，免 Python/Conda/PyTorch；macOS Metal、Windows CUDA12.4/13.3、Linux Vulkan",
+    "mcp": "原生 modelcontextprotocol/go-sdk，yovoice serve 提供带认证 HTTP API + MCP 服务；可在 Cursor/Claude Code 调用；Glama/mcpservers.org 已收录",
+    "cli": "10 个子命令: setup/models/voices/generate/transcribe/separate/to-midi/score/mcp/serve 等",
+    "platforms": "macOS14+ Apple Silicon / Windows10-11 x64(含两种 CUDA 安装包) / Linux x64(deb+tar.gz, WebKitGTK)",
+    "i18n": "12 种界面语言，无需重启切换",
+    "storage": "modernc.org/sqlite 纯 Go 无 CGO；作品与模型在 ~/.yovoice，卸载保留",
+    "skill": "skills/yovoice 含 SKILL.md + 7 个 references，Agent 可自主安装环境",
+    "license_caveat": "代码 Apache-2.0，但部分模型权重限非商业（OmniVoice/YuE2/Breeze/Voxtral/MuScriptor）；XTTS/Drama3/Stable Audio3 各自许可，Stable Audio 年收入<100万美元免费"
+  },
+  "narrative_spine": {
+    "hook": "把 ElevenLabs+Suno+专业 DAW 的活，全塞进一个离线桌面应用，还不收按秒计费",
+    "core_insight": "本地优先不是卖点话术而是架构事实：Go 单体后端+纯Go SQLite+原生C++推理引擎(audio.cpp)+GGUF量化模型，彻底绕开 Python AI 依赖地狱；374个测试保证工程可信",
+    "differentiation_vs_omnivoice_old": "旧稿 omnivoice 是单一 TTS 模型的本地平替；yovoice 是 68 模型、25 个家族的全流程创作工作站（配音→音乐→编曲→分轨→转写→MIDI），且带 MCP 服务化能力，是'工作室'而非'一个模型壳'",
+    "unique_angle": "模型许可分层是最容易被忽略的坑：代码 Apache 开源 ≠ 模型可商用，68 个模型里多个权重限非商业，创作者必须分清",
+    "engineering_story": "Go 5万行+TS 2.9万行双栈、18 内部模块、3 二进制(CLI/serve/delta 更新)、MCP 原生 SDK、桌面三端各有原生壳(Swift/Windows 安装器/Linux WebKitGTK)"
+  },
+  "palette": {
+    "name": "声波青蓝 + 暖珊瑚，深色录音棚氛围（区别前六篇）",
+    "bg": "#12151c 深蓝黑",
+    "primary": "#4cc2ff 声波青蓝",
+    "accent": "#ff7a59 暖珊瑚（人声/情绪）",
+    "secondary": "#9d7bff 紫（音乐/编曲）",
+    "tertiary": "#3ddc97 绿（本地/隐私）",
+    "text": "#e9edf5", "muted": "#8b93a5", "card": "#1a1f2b"
+  },
+  "six_images": [
+    "01 定位对照: 云端付费栈(ElevenLabs/Suno/DAW) vs yovoice 本地一体化",
+    "02 双栈架构图: Go后端18模块 + React前端 + audio.cpp引擎 + 桌面壳",
+    "03 68模型/25家族能力矩阵(TTS/克隆/ASR/音乐/编曲/分轨)",
+    "04 本地优先数据流 + 隐私边界(可选LLM密钥本地)",
+    "05 三种用法: 桌面GUI / CLI十命令 / MCP服务(Cursor/Claude Code)",
+    "06 许可证分层 + 硬件门槛 + 实测374测试"
+  ]
+}
