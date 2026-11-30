@@ -1,0 +1,49 @@
+{
+  "repo": "storytold/craft-anything",
+  "verified_facts": {
+    "stars": 45961, "forks": 9060, "open_issues": 432,
+    "created_at": "2026-10-31", "age": "约1个月的现象级新项目(一个月4.6万星)",
+    "license": "MIT OR Apache-2.0 双许可，LICENSE-MIT 与 LICENSE-APACHE 文件齐全(合规规范，与 cfw-mailbox 形成对比)",
+    "language": "纯 Rust (badge 100% Rust, edition 2024, rust-version 1.97), 当前版本 0.6.1, 状态 early alpha",
+    "contributors": "首页100+，头部 bflatastic 528/Afloat16 322/Plastic-time 305/Chr0mium24 146 等，今天(11-30)仍在高频合并 PR(#2587-2590)",
+    "releases": "10 个(含 nightly)，提供 Windows x64/arm64 msi+portable、macOS universal dmg(签名公证)、Linux、FreeBSD 安装包，带 SHA256SUMS 校验",
+    "code": "901 个 .rs 文件、333061 行(33万行)；13 个 crate：ai/analysis/disasm/engine/engines/evidence/formats/js/mcp/platform/setup/testkit/ui-egui + 3 个 app(desktop egui / cli / web-wasm) + xtask",
+    "tests": "源码内 #[test]/#[tokio::test] 共 5908 个；分布 formats 2108/engine 1052/ai 917/ui-egui 435/analysis 273...；CI 门禁 cargo xtask ci = status+layers+locks+i18n+secrets+fmt-check+clippy(-D warnings)+cargo test --workspace+wasm 特性测试+tools/schemas/wasm 校验",
+    "ci_observed": "GitHub Actions 最近 11 个已完成 CI run 全部 success(2026-11-30 当天多个 main 与 bugfix 分支)，另有 SonarCloud 扫描、CodeRabbit AI review、cargo-deny、clippy.toml、sonar-project.properties",
+    "local_test_limitation": "本机无 Rust 工具链且仅 1.9GB 内存/2核，编译33万行 Rust 不现实会 OOM；测试结论依据 5908 个测试源码 + CI 11 连绿的公开运行记录 + 源码结构核验，文中诚实标注未本地编译",
+    "positioning": "看任意网站/App/游戏/文件如何工作，再让 AI 用干净室(clean-room)方式复刻一个你自己的版本；纯 Rust 逆向引擎 + 编码 agent",
+    "four_steps": "Study(真实检查工具研究目标,带证据)→Build(编码 agent 用你指定语言/框架/引擎新建项目)→Check(与原始对比:网页三种屏宽、游戏自测、app运行,列出不匹配)→Ready(打开/预览/继续要求修改)",
+    "two_modes": "Clean room(默认):不读目标内部代码/文件/页面源码,只从访客可见的截图/可见文本/实测布局/颜色字体间距/菜单来重建,会拒绝深入工具; Deep(私有):用内置引擎和 Ghidra 读代码文件、读 JS、监视启动页",
+    "clean_room_nuance": "clean-room 是'提供/拒绝哪些工具'的规则,不是操作系统沙箱;agent 仍以你的身份运行,权限取决于 agent 自身;这点 README 明确说明,文章要讲清不能误以为是安全沙箱",
+    "tools": "320 个工具(引擎内 300 + AI/setup 层),每个同时是 CLI 子命令和 MCP 工具;docs/tools.md 17 个工具集合计 311(core37/native55/apple14/formats37/managed8/android14/java6/adb24/browser24/javascript11/runtime14/frida9/application17/database1/projects22/setup11/build7);支持 native/.NET/Java/Android/Apple/Electron-JS/网站/固件/抓包/数据库/游戏存档,自带解码器/反汇编器/反编译器无需外部程序,Deep 模式可挂 Ghidra",
+    "ai_agents": "构建需要本机编码 agent;首选 Claude Code(跑你自己未修改的 claude,用你自己登录,项目不碰账号);另有 Copilot CLI(ACP)、Grok Build、Kimi Code、Codex 适配器(部分未实机验证);支持 ACP 的 Gemini/Qwen/opencode/goose/Hermes/Maki/Devin 可切换;问答分析可用 Anthropic/OpenAI/OpenRouter/xAI/本地兼容端点;检查(inspect)不需要 AI",
+    "evidence": "所有结果是带 confidence/coverage/limitations 的证据记录,大结果先摘要再 core_evidence_browse 分页;高级工作台有函数列表/pseudo-C/反汇编/hex/调用图/证据账本/unknowns",
+    "platforms": "macOS/Windows/Linux/FreeBSD 桌面 + 部分编译为 WebAssembly 在浏览器跑;egui 即时模式 GUI",
+    "responsible_use": "只用于你拥有或被授权检查的软件;不绕过 DRM/登录/反作弊;复刻只重布局/风格/行为,agent 被要求不拷贝 logo/照片/文本除非你确认有权;装依赖会运行代码(npm/cargo build script),遇到没见过的命令类型会先问,可 npm install --ignore-scripts",
+    "project_layout": "新项目存 Documents/Craft Anything;每项目含 craft.json(请求/目标/状态/历史)、capture/(目标记录)、app/(生成项目)、checks/(对比)、investigation.cany/(证据)、inbox/(待答问题)"
+  },
+  "narrative_spine": {
+    "hook": "一个月冲上 4.6 万星,它想做的事很激进:给任意网站/App/游戏拍个'CT',纯 Rust 引擎先逆向理解它,再让 AI 在干净室里给你重写一个可拥有的版本",
+    "core_insight": "核心不是'又一个 AI 脚手架',而是把严肃逆向工程(自带反汇编/反编译/320工具/证据账本)和 clean-room 工程合规(只看外部表现、拒绝读内部、规避版权)结合,让'照着做一个'从灰色地带变成有证据、有边界、可审计的流程",
+    "engineering_story": "33万行纯Rust/13 crate/5908个测试/CI 11连绿/clippy -D warnings/Sonar+CodeRabbit/双LICENSE/四平台签名安装包——一个月4.6万星背后是工业级质量基建,不是玩票;区别于贴壳套 prompt 的项目,它的护城河在自研逆向引擎",
+    "differentiation_vs_rea": "本号之前实测过 morluto/rea(83k星,Ghidra MCP,让 AI 调用现成逆向工具做分析);craft-anything 的差异:rea 偏'分析理解既有二进制',craft 偏'理解→自动复刻新项目'的闭环,且自带干净室合规层和跨 target(网站/app/游戏/文件)的重建+对比校验,工具是自研纯Rust而非外挂Ghidra(Deep才可选挂)",
+    "honest_caveat": "①early alpha,README 自陈部分 agent 适配器'built not run live'、行为检查部分完成、少数引擎工具只用替身测过;②本机无法本地编译(无工具链+1.9GB内存),测试结论靠5908源码+CI公开绿记录,非我亲手跑;③clean-room 不是安全沙箱,agent 以你身份运行,装依赖会执行第三方代码;④强依赖本机已登录的编码 agent(主要 Claude Code),本身不含大模型;⑤复刻有版权/合规边界,不绕过DRM,商用仍需自己清权;④一个月新项目、432 open issues,成熟度需观察"
+  },
+  "palette": {
+    "name": "Rust 橙红 + 乌鸦蓝(项目图标是蓝底雕刻乌鸦 raven),浅色工程图纸风",
+    "bg": "#f4f5f8 浅灰",
+    "primary": "#b7410e Rust 橙(rust badge 同色)",
+    "accent": "#2d81ff 乌鸦蓝(平台 badge 蓝)",
+    "deep": "#1f2937 石墨",
+    "green": "#15803d", "warn": "#b91c1c", "purple": "#7c3aed",
+    "text": "#16181d", "muted": "#6b7280", "card": "#ffffff", "line": "#e5e7eb"
+  },
+  "six_images": [
+    "01 定位: 传统逆向(rea/Ghidra分析) vs 脚手架(只生成模板) vs craft-anything(理解→干净室复刻→对比闭环)",
+    "02 四步工作流: Study→Build→Check→Ready + 项目目录结构(craft.json/capture/app/checks/inbox)",
+    "03 双模式: Clean room(只看外部表现,拒绝深入) vs Deep(内置引擎+Ghidra读内部),含'非沙箱'澄清",
+    "04 320工具矩阵: 17工具集按 target(native/web/apple/android/java/.NET/db...)分组,CLI=MCP 三位一体",
+    "05 AI agent 生态: Claude Code 首选 + ACP 群(Copilot/Grok/Kimi/Gemini/Qwen...),BYO登录,inspect 不需AI",
+    "06 实测证据与边界: 33万行/5908测试/CI11连绿/双LICENSE/四平台,对比 alpha 局限/无法本地编译/合规边界"
+  ]
+}

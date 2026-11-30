@@ -1,0 +1,41 @@
+[
+  {
+    "slug": "craft-anything-c1",
+    "pose": "委屈",
+    "accent": "#07C160",
+    "theme": "black",
+    "kicker": "GitHub 开源 · 源码实测",
+    "title": [
+      "Rust 复刻任意软件"
+    ],
+    "subtitle": "craft-anything · 干净室引擎",
+    "hook": "33万行 5908 测试，也有 alpha 边界",
+    "giant": "4.6万星"
+  },
+  {
+    "slug": "craft-anything-c2",
+    "pose": "大笑",
+    "accent": "#3B82F6",
+    "theme": "paper",
+    "kicker": "GitHub 开源 · 源码实测",
+    "title": [
+      "Rust 复刻任意软件"
+    ],
+    "subtitle": "craft-anything · 干净室引擎",
+    "hook": "33万行 5908 测试，也有 alpha 边界",
+    "giant": "4.6万星"
+  },
+  {
+    "slug": "craft-anything-c3",
+    "pose": "喜爱",
+    "accent": "#07C160",
+    "theme": "amber",
+    "kicker": "GitHub 开源 · 源码实测",
+    "title": [
+      "Rust 复刻任意软件"
+    ],
+    "subtitle": "craft-anything · 干净室引擎",
+    "hook": "33万行 5908 测试，也有 alpha 边界",
+    "giant": "4.6万星"
+  }
+]
