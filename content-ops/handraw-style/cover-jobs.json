@@ -1,0 +1,41 @@
+[
+  {
+    "slug": "handraw-style-c1",
+    "pose": "得意",
+    "accent": "#3B82F6",
+    "theme": "paper",
+    "kicker": "GitHub 开源 · 源码实测",
+    "title": [
+      "把 AI 画风变成编号"
+    ],
+    "subtitle": "handraw · 手绘提示词库",
+    "hook": "372 风格实测，也抓到测试瑕疵",
+    "giant": "8372星"
+  },
+  {
+    "slug": "handraw-style-c2",
+    "pose": "疲惫",
+    "accent": "#F97316",
+    "theme": "cream-grad",
+    "kicker": "GitHub 开源 · 源码实测",
+    "title": [
+      "把 AI 画风变成编号"
+    ],
+    "subtitle": "handraw · 手绘提示词库",
+    "hook": "372 风格实测，也抓到测试瑕疵",
+    "giant": "8372星"
+  },
+  {
+    "slug": "handraw-style-c3",
+    "pose": "开心",
+    "accent": "#07C160",
+    "theme": "ink",
+    "kicker": "GitHub 开源 · 源码实测",
+    "title": [
+      "把 AI 画风变成编号"
+    ],
+    "subtitle": "handraw · 手绘提示词库",
+    "hook": "372 风格实测，也抓到测试瑕疵",
+    "giant": "8372星"
+  }
+]
