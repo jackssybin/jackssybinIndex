@@ -1,10 +1,10 @@
 {
   "version": 1,
   "site": "jackssybin.cn",
-  "lastRunAt": "2026-11-29T23:07:18.353Z",
+  "lastRunAt": "2026-11-30T09:18:21.660Z",
   "daily": {
     "date": "2026-11-30",
-    "pushed": 1
+    "pushed": 8
   },
   "urls": {
     "https://jackssybin.cn/articles/2026/06/07/ai-ming-xing-gong-si-pai-dui-shang-shi-pu-tong-ren-zui-gai-jing-ti-shen-me.html": {
@@ -1618,19 +1618,19 @@
       "pushedAt": "2026-11-29T08:10:48.844Z"
     },
     "https://jackssybin.cn/articles/2020/06/16/1592317763420.html": {
-      "pushes": 1,
-      "lastmod": "2026-06-07T09:42:45+08:00",
-      "pushedAt": "2026-10-29T06:41:09.709Z"
+      "pushes": 2,
+      "lastmod": "2026-11-27T00:00:00Z",
+      "pushedAt": "2026-11-30T09:18:21.660Z"
     },
     "https://jackssybin.cn/articles/2020/06/18/1592473791199.html": {
-      "pushes": 1,
-      "lastmod": "2026-06-07T09:42:45+08:00",
-      "pushedAt": "2026-10-29T06:41:09.709Z"
+      "pushes": 2,
+      "lastmod": "2026-11-27T00:00:00Z",
+      "pushedAt": "2026-11-30T09:18:21.660Z"
     },
     "https://jackssybin.cn/articles/2020/08/28/1598616084150.html": {
-      "pushes": 1,
-      "lastmod": "2026-06-07T09:42:45+08:00",
-      "pushedAt": "2026-10-29T06:41:09.709Z"
+      "pushes": 2,
+      "lastmod": "2026-11-27T00:00:00Z",
+      "pushedAt": "2026-11-30T09:18:21.660Z"
     },
     "https://jackssybin.cn/articles/2020/09/10/1599717501006.html": {
       "pushes": 1,
@@ -1643,9 +1643,9 @@
       "pushedAt": "2026-10-30T06:41:22.162Z"
     },
     "https://jackssybin.cn/articles/2020/10/29/1603968711195.html": {
-      "pushes": 1,
-      "lastmod": "2026-06-07T09:42:45+08:00",
-      "pushedAt": "2026-10-30T06:41:22.162Z"
+      "pushes": 2,
+      "lastmod": "2026-11-27T00:00:00Z",
+      "pushedAt": "2026-11-30T09:18:21.660Z"
     },
     "https://jackssybin.cn/articles/2020/11/04/1604469398210.html": {
       "pushes": 1,
@@ -1668,9 +1668,9 @@
       "pushedAt": "2026-10-30T06:41:22.162Z"
     },
     "https://jackssybin.cn/articles/2020/12/25/1608861326670.html": {
-      "pushes": 1,
-      "lastmod": "2026-06-07T09:42:45+08:00",
-      "pushedAt": "2026-10-30T06:41:22.162Z"
+      "pushes": 2,
+      "lastmod": "2026-11-27T00:00:00Z",
+      "pushedAt": "2026-11-30T09:18:21.660Z"
     },
     "https://jackssybin.cn/articles/2020/12/25/1608861698265.html": {
       "pushes": 1,
@@ -2111,14 +2111,19 @@
       "pushes": 1,
       "lastmod": "2026-11-30T06:50:00+08:00",
       "pushedAt": "2026-11-29T23:07:18.353Z"
+    },
+    "https://jackssybin.cn/articles/2026/11/29/mika/": {
+      "pushes": 1,
+      "lastmod": "2026-11-29T20:30:00+08:00",
+      "pushedAt": "2026-11-30T09:18:21.660Z"
+    },
+    "https://jackssybin.cn/articles/2026/11/29/yovoice/": {
+      "pushes": 1,
+      "lastmod": "2026-11-29T19:05:00+08:00",
+      "pushedAt": "2026-11-30T09:18:21.660Z"
     }
   },
   "history": [
-    {
-      "date": "2026-09-22",
-      "pushed": 1,
-      "source": "changed"
-    },
     {
       "date": "2026-09-22",
       "pushed": 6,
@@ -2563,6 +2568,11 @@
       "date": "2026-11-30",
       "pushed": 1,
       "source": "changed"
+    },
+    {
+      "date": "2026-11-30",
+      "pushed": 7,
+      "source": "daily"
     }
   ]
 }
