@@ -10,7 +10,7 @@
 {{- else if or (eq .Params.contentType "article") (hasPrefix .RelPermalink "/articles/") -}}
   {{- $topicSlug := .Params.topicSlug -}}
   {{- with $topicSlug -}}
-    {{- range $.Site.Data.topics -}}
+    {{- range hugo.Data.topics -}}
       {{- if eq .slug $topicSlug -}}
         {{- $parentName = .title -}}
         {{- $parentURL = .url | absURL -}}

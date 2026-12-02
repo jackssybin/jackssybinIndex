@@ -17,7 +17,7 @@
         <div class="home-portal-grid">
           <section>
             <h3>最新实测与源码拆解</h3>
-            {{ range first 6 (where site.Data.topics "slug" "open-source-review") }}
+            {{ range first 6 (where hugo.Data.topics "slug" "open-source-review") }}
               {{ range first 6 .articles }}
               <a href="{{ .url }}"><strong>{{ .title }}</strong><span>{{ .date }}</span></a>
               {{ end }}
@@ -56,13 +56,13 @@
         <section class="home-recent-updates">
           <h3>最近更新</h3>
           <div>
-            {{ range site.Data.home.recentUpdates }}
+            {{ range hugo.Data.home.recentUpdates }}
               <a href="{{ .url }}"><strong>{{ .title }}</strong><span>{{ .type }}{{ with .date }} / {{ . }}{{ end }}</span></a>
             {{ end }}
           </div>
         </section>
       </section>
-      {{ range site.Data.home.articles }}
+      {{ range hugo.Data.home.articles }}
         <article class="post post--summary">
           <header>
             <h2><a rel="bookmark" href="{{ .url }}">{{ .title }}</a></h2>
@@ -81,7 +81,7 @@
       <section class="module">
         <header><h2>专题</h2></header>
         <main class="topic-list">
-          {{ range site.Data.home.topics }}<a href="{{ .url }}">{{ .title }}</a>{{ end }}
+          {{ range hugo.Data.home.topics }}<a href="{{ .url }}">{{ .title }}</a>{{ end }}
         </main>
       </section>
       <section class="module tutorial-sidebar">

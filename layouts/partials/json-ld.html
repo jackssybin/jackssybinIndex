@@ -114,7 +114,7 @@
 
 {{- if eq .Layout "topics" }}
 {{- $topicItems := slice }}
-{{- range $index, $topic := site.Data.topics }}
+{{- range $index, $topic := hugo.Data.topics }}
   {{- $topicItems = $topicItems | append (dict
       "@type" "ListItem"
       "position" (add $index 1)
@@ -129,7 +129,7 @@
 {{- if eq .Layout "topic-detail" }}
 {{- $topicArticles := slice }}
 {{- $topicTitle := .Title }}
-{{- range site.Data.topics }}
+{{- range hugo.Data.topics }}
   {{- if eq .slug $.Params.topicSlug }}
     {{- $topicArticles = first 8 .articles }}
     {{- $topicTitle = .title }}
