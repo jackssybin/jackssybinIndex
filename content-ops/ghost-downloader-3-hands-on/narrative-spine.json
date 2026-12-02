@@ -1,0 +1,44 @@
+{
+  "repo": "XiaoYouChR/Ghost-Downloader-3",
+  "article_type": "A_实操任务稿（新版技能 hands-on-task-playbook 首篇实战）",
+  "verified_facts": {
+    "stars": 22892, "forks": 1612, "open_issues": 122,
+    "created_at": "2023-08-16（约3年成熟项目，非新星）", "pushed": "2026-12-01",
+    "license": "GPL-3.0（强 copyleft，二开须开源，区别于 MIT/Apache）",
+    "language": "Python，PySide6/Qt 桌面 GUI + 14 个 feature pack 插件化 + 浏览器扩展",
+    "version": "pyproject 4.6.2，GitHub 最新 release v4.6.3(2026-12-01)；98 个 release；18 贡献者（作者 XiaoYouChR 1733 commits 主导）",
+    "python": "requires-python >=3.13；本机用 python3.13.18 + uv 建 venv",
+    "scale": "284 个 .py、57206 行（不含 venv）；650 个测试函数；14 个功能包(http/bittorrent/m3u8/yt_dlp/bili/ftp/ed2k/ffmpeg/github/huggingface/arxiv/zip/wrapped_link/jack_yao)",
+    "protocols": "HTTP、磁力/BT、FTP、M3U8、MPEG-DASH、eD2k；YouTube/Bilibili 片段框选；GitHub/HuggingFace 镜像加速；兼容 aria2 RPC",
+    "cli": "ghd 八个子命令 add/wait/tasks/task/pause/start/remove/probe，输出 JSON 契约，stdout result/error，退出码 0/1/2",
+    "platforms": "Win10+/macOS13+/Linux glibc2.35+/Android9；Qt6.6+ 需 AVX 指令集 CPU"
+  },
+  "hands_on_six_evidence": {
+    "1_environment": "无显示器 Linux 服务器，Python 3.13.18，uv 建 .venv；QT_QPA_PLATFORM=offscreen 跑 Qt；依赖含 pyside6 6.10.3、定制 pyside6-fluent-widgets(git tag v1.11.3.6，PyPI 无此版本)、wreq 0.13、libtorrent 2.1.3、pytest-qt 等",
+    "2_input": "自构造 2MB(2097152 字节)确定性文件 bytes(i%256)，本地 aiohttp 起 127.0.0.1 HTTP 服务，支持 Range 206；素材自有可公开，无网络/账号依赖",
+    "3_process": "真实踩坑链：①conftest 全局 import PySide6→装 Qt；②fluent-widgets PyPI 版本不满足需 git 源；③缺 wreq/libtorrent/pytest-qt 逐个补；④首版 e2e 脚本用 runner.server.sockets 取端口报 AttributeError，改 runner.addresses 修复（保留第一次失败）；最终驱动真实 features.http_pack.task.HttpTask/HttpTaskStep",
+    "4_output": "/tmp/ghd-e2e/demo.bin 真实落盘 2097152 字节，task.status=COMPLETED；单线程与8线程两次产物 sha256 前16位均 91d3beb88a9b2f77，与源完全一致",
+    "5_verification": "对照实验：subworkers=1 时 range_requests=0（整文件拉取，0.0389s）；subworkers=8 时 range_requests=7（分块，0.0194s），直观验证多线程分块机制；全量 pytest 847 passed/10 skipped/0 failed/152.47s（本地环回耗时仅相对参考，不外推真实网速）",
+    "6_boundary": "①GUI/ghd 命令行依赖主实例与桌面环境，无显示器服务器无法端到端跑 GUI，改用引擎级脚本+offscreen；②本地环回耗时不能代表真实网络提速；③GPL-3.0 强传染性，商用二开须开源；④Qt6.6+ 要 AVX，老 CPU 跑不了；⑤filterwarnings=error 严格模式，uvloop 关闭有 teardown 噪音但不影响结果"
+  },
+  "narrative_spine": {
+    "hook": "不看广告看疗效：我没装它的 GUI，而是在一台无显示器服务器上把 Ghost-Downloader 的真实下载引擎跑起来，用本地服务器实测它的多线程分块到底怎么工作，再跑完全部 847 个测试",
+    "core_insight": "集大成下载器的工程含量在插件化架构：14 个 feature pack 按协议/站点拆分，HTTP 引擎把智能分块、断点续传(.ghd 记录)、Range 容错、浏览器 TLS 指纹做成可独立测试的纯逻辑；这解释了它为何能多协议通吃还保持可维护",
+    "engineering_story": "对比常见'套壳 yt-dlp/aria2'下载器，它自研 HttpTaskStep 状态机+subworker 分块，测试用本地 aiohttp 服务器做真下载而非 mock；847 测试 0 失败、14 包插件化、CLI 走 JSON 契约可被第三方编排，是 22.9k 星的真实底气",
+    "honest_caveat": "GUI 无法在无头环境演示、本地环回耗时不等于真实网络、GPL 限制商用、AVX 门槛、122 open issues；赞助广告(代理)存在但不影响核心；不盲目吹'快'，只报告能验证的分块行为与测试结果"
+  },
+  "differentiation": "本号实测多为'读源码'，本篇是新技能要求的'带任务跑出结果'：有真实输入文件、可复现脚本、落盘产物、sha 校验、单/多线程对照、失败修复全过程",
+  "palette": {
+    "name": "下载/终端质感：深色石墨底 + 幽灵青 + 信号橙，区别前几篇浅色",
+    "bg_dark": "#11151c", "card": "#1a212c", "cyan": "#39d0d8 幽灵青", "orange": "#ff7849 信号橙",
+    "green": "#3fb96f", "red": "#e5484d", "purple": "#9d7bff", "text": "#e8edf4", "muted": "#8b97a7", "line": "#2a3340"
+  },
+  "six_images": [
+    "01 定位：套壳下载器 vs 通用IDM vs Ghost(14插件包+全协议+引擎可独立测)",
+    "02 实操环境与依赖踩坑链(python3.13/uv/Qt/fluent-git源/wreq/libtorrent/pytest-qt)",
+    "03 端到端任务流程：本地HTTP服务→HttpTask引擎→demo.bin落盘→sha256校验",
+    "04 分块对照实测：1线程0个Range整拉 vs 8线程7个Range分块，耗时与请求数",
+    "05 架构：14 feature pack 插件化 + HttpTaskStep状态机 + .ghd断点 + ghd CLI(JSON契约)",
+    "06 验证总览与边界：847过/10跳/0失败 + GPL/AVX/无头限制/122issue/环回耗时免责"
+  ]
+}

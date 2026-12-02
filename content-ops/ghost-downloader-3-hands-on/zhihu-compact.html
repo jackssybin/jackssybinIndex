@@ -1,0 +1,36 @@
+<p><b>先给结论</b>：评价一个下载器，不该只看它支持多少协议，而要看下载内核能否被独立验证。我没有安装 Ghost-Downloader-3 的图形界面，而是在一台无显示器的 Linux 服务器上，用本地 HTTP 服务驱动它的真实下载引擎完成端到端任务，并跑完全部测试。可核验的结果是：单线程与 8 线程下载的产物 sha256 与源文件完全一致，全量 pytest <b>847 通过、10 跳过、0 失败</b>。它的插件化架构和可离线测试的引擎是 22.9k 星的真实底气，但 GPL-3.0、AVX 指令集门槛和无头环境限制也需要客观看待。</p>
+<img class="content_image" src="https://pic1.zhimg.com/v2-a609799f0b6a50413f4a17f74588ebcd.png">
+<h2>一、为什么选择"引擎实测"而不是 GUI 演示</h2>
+<p>这是一个 2023 年创建、已发布 98 个 release、18 位贡献者参与的成熟项目，采用 GPL-3.0 协议，主语言 Python，基于 PySide6/Qt 提供跨四平台的桌面界面，并附带浏览器扩展与 <code>ghd</code> 命令行。它宣称支持 HTTP、磁力/BT、FTP、M3U8、MPEG-DASH、eD2k 全协议。</p>
+<img class="content_image" src="https://pic1.zhimg.com/v2-b09ab329fd18aa6e5171257e2eca39b3.png">
+<p>宣传语无法证伪，而 GUI 在无头服务器上又无法启动。因此我把验证目标收敛到下载器最核心、也最适合离线验证的能力：<b>多线程分块是否真实发生、分块合并后文件是否无损、断点续传与容错是否有测试保障</b>。设计上完全使用本地环回地址，不依赖公网和账号，从而排除网络环境对结论的污染。</p>
+<h2>二、环境与最小任务定义（证据①②）</h2>
+<p>运行环境为无显示器 Linux、Python CPython 3.13.18（项目要求 <code>&gt;=3.13</code>），用 <code>uv</code> 建立独立虚拟环境，Qt 通过 <code>QT_QPA_PLATFORM=offscreen</code> 离屏初始化。</p>
+<p>最小任务的成功标准是可客观验证的：在 <code>127.0.0.1</code> 启动一个支持 Range/206 的 HTTP 文件服务，让项目自身的 <code>HttpTask</code> 引擎下载一个 2MB（2097152 字节）的确定性文件（内容为 <code>bytes(i % 256)</code>），校验落盘文件哈希，并通过改变工作线程数观察分块请求。对照基线为单线程与多线程的请求差异，以及项目自带测试套件的整体通过率。</p>
+<h2>三、真实的依赖安装过程（证据③，含失败）</h2>
+<img class="content_image" src="https://picx.zhimg.com/v2-5fbd75f1ffd3b734883eae8577e9eb63.png">
+<p>安装并非一次成功，我保留了完整踩坑链。</p>
+<p>第一，<code>tests/conftest.py</code> 在顶层导入 PySide6，即使只测后端下载逻辑也会因 <code>ModuleNotFoundError: PySide6</code> 中断，说明 Qt 是全局硬依赖。第二，<code>pyside6-fluent-widgets</code> 指定的 <code>1.11.3.6</code> 在 PyPI 不存在，<code>pyproject.toml</code> 的 <code>[tool.uv.sources]</code> 指向作者 fork 的 git 仓库，必须用 git 源安装，离线镜像环境需提前准备。第三，继续补齐 <code>wreq</code>、<code>libtorrent</code>、<code>pytest-qt</code>，其中缺少 pytest-qt 时会报 <code>Unknown config option: qt_api</code>。</p>
+<p>这个过程本身是一个工程信号：GUI、CLI 与测试共用同一套引擎、耦合较深，换来的是行为一致性，代价是后端独立测试的依赖门槛偏高。</p>
+<h2>四、端到端任务与完整性校验（证据④）</h2>
+<img class="content_image" src="https://picx.zhimg.com/v2-8b3743861cc67217c4677e8dc595b1c8.png">
+<p>我编写了约 60 行脚本，直接调用 <code>features.http_pack.task.HttpTask</code> 与 <code>HttpTaskStep</code>，全程不使用 mock。期间脚本首次运行因误用 <code>runner.server.sockets</code> 取端口而抛出 <code>AttributeError</code>，改为 <code>runner.addresses[0][1]</code> 后通过——这是真实的调试过程，而非理想路径。</p>
+<p>最终两种线程配置下任务状态均为 <code>COMPLETED</code>，产物 <code>/tmp/ghd-e2e/demo.bin</code> 大小为 2097152 字节，sha256 前 16 位均为 <code>91d3beb88a9b2f77</code>，与源文件逐字节相等。</p>
+<h2>五、分块行为的对照实验（证据⑤）</h2>
+<img class="content_image" src="https://picx.zhimg.com/v2-ce809d4332957c569106103ebb6c07dd.png">
+<p>在服务端记录每个请求的 Range 头，得到一组干净的对照：<code>subworkerCount=1</code> 时 Range 请求数为 0，即整文件一次拉取；<code>subworkerCount=8</code> 时出现 7 个 Range 请求（首块整拉、其余 7 块携带字节区间并发）。两次产物哈希一致，证明分块合并无损。</p>
+<p>需要严格界定结论边界：本地环回的绝对耗时（0.0389s 对 0.0194s）<b>不能外推为公网提速</b>，因为真实网络还受带宽、对端限速、TLS 与代理影响，这些在本次环境中未测，文中不做"快一倍"之类的断言。这组实验能证明的是分块机制真实存在且合并正确，而不是公网性能排名。</p>
+<h2>六、全量测试与边界（证据⑥）</h2>
+<img class="content_image" src="https://picx.zhimg.com/v2-11ef267bdb5cadfd6e82c6dcbe53b31a.png">
+<p>在 offscreen 模式下执行完整测试套件，结果为 <b>847 passed、10 skipped、0 failed，耗时 152.47 秒</b>。仓库含 650 个测试函数，经参数化展开为 847 个用例，覆盖 14 个功能包。值得肯定的是，它大量使用本地 aiohttp 服务器模拟真实下载，专门构造了服务器忽略 Range、返回 403、发送 trailer、gzip 字节数不一致等边界，而非简单断言函数返回值。</p>
+<p>客观限制同样需要列清：</p>
+<ul><li>无头环境无法启动 GUI 与桌面主实例，结论限定在引擎与离屏测试层。</li><li>协议为 GPL-3.0 强 copyleft，嵌入闭源商业产品存在开源义务，需法务评估。</li><li>基于 Qt 6.6+，官方明确不支持无 AVX 指令集的老 CPU。</li><li>BT/eD2k 等 P2P 能力本次仅运行单元测试，未做公网做种实测，属于未测项。</li><li>仓库当前有 122 个 open issue；README 含代理赞助广告，与核心能力无关。</li><li>严格告警模式下 uvloop 事件循环关闭会产生 teardown 噪音，但不影响用例结果。</li></ul>
+<h2>七、架构原理：为什么引擎可独立测试</h2>
+<img class="content_image" src="https://picx.zhimg.com/v2-ae533dce1f32b694982cf6d588248e85.png">
+<p>理解了前面的现象，再看架构会更具体。它把能力拆成 14 个 feature pack，按协议和站点独立分包，HTTP 逻辑收敛在 <code>HttpTaskStep</code> 状态机中，因此下载、重试、续传是不依赖界面生命周期的纯逻辑对象，GUI、CLI、测试得以复用同一任务模型。</p>
+<p>断点续传依赖一个 <code>.ghd</code> 文件记录各子块字节区间，恢复时只请求缺失字节，并有 <code>test_resume_requests_only_missing_bytes</code> 等用例守护。当服务器不支持 Range 时，引擎回退为整文件拉取（<code>test_run_falls_back_when_range_is_ignored</code>），形成"优先分块、兜底整拉"的容错策略。命令行 <code>ghd</code> 的八个子命令统一输出单个 JSON 对象，约定 <code>result/error</code> 结构与 0/1/2 退出码，并兼容 aria2 RPC，使其适合被脚本和第三方系统编排。</p>
+<h2>八、适用建议</h2>
+<p><b>推荐使用或研究</b>：需要开源、跨平台、全协议桌面下载器的用户；希望系统学习多线程分块、断点续传、Range 容错工程实现的开发者；需要通过 CLI/RPC 将下载能力纳入自动化流程的团队。847 个测试零失败、引擎可离线验证，是其工程可信度的支撑。</p>
+<p><b>建议谨慎或等待</b>：计划闭源商用的团队（GPL-3.0 传染性）、无 AVX 指令集的老旧硬件、以及追求零依赖单文件的用户。至于它在真实公网相比 aria2 等工具的性能优劣，本文未测，建议用同一资源在自身网络环境对照，而非采信任何单一跑分。</p>
+<p>项目地址：https://github.com/XiaoYouChR/Ghost-Downloader-3</p>
+<p>本文按照"先跑任务、再写文章"的实操规范完成：给出可复现的最小任务、真实落盘产物、可核对的哈希，以及明确标注的未测项。相比复述 README，这种方式让"智能分块""稳定可靠"之类的描述变成了可证伪的事实。</p>
