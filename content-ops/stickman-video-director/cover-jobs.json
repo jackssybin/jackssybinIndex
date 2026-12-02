@@ -1,0 +1,41 @@
+[
+  {
+    "slug": "stickman-video-director-c1",
+    "pose": "喜爱",
+    "accent": "#F97316",
+    "theme": "ink",
+    "kicker": "GitHub 开源 · 源码实测",
+    "title": [
+      "本地渲染火柴人视频"
+    ],
+    "subtitle": "stickman · Agent Skill 实跑",
+    "hook": "不配AI key，mp4真实落盘",
+    "giant": "603测试"
+  },
+  {
+    "slug": "stickman-video-director-c2",
+    "pose": "疲惫",
+    "accent": "#F97316",
+    "theme": "cream",
+    "kicker": "GitHub 开源 · 源码实测",
+    "title": [
+      "本地渲染火柴人视频"
+    ],
+    "subtitle": "stickman · Agent Skill 实跑",
+    "hook": "不配AI key，mp4真实落盘",
+    "giant": "603测试"
+  },
+  {
+    "slug": "stickman-video-director-c3",
+    "pose": "大笑",
+    "accent": "#F97316",
+    "theme": "cream-grad",
+    "kicker": "GitHub 开源 · 源码实测",
+    "title": [
+      "本地渲染火柴人视频"
+    ],
+    "subtitle": "stickman · Agent Skill 实跑",
+    "hook": "不配AI key，mp4真实落盘",
+    "giant": "603测试"
+  }
+]

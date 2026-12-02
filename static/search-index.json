@@ -4219,6 +4219,27 @@
     "content": "AI 视频这两年不缺热闹，缺的是\"可控\"。一类产品是黑盒 SaaS：丢一句提示词进去，吐一条成片出来，想改一个字幕、换一个镜头节奏，往往只能重新生成，素材还得上传到别人的服务器；另一类是传统时间线软件，专业但门槛高，AI 充其量是个点缀插件。程序员群体其实还有第三个诉求：能不能让我每天在用的 Claude Code、Codex 这类 coding agent，直接像写代码一样把视频做出来，而且每一步我都能插手改？ 这次读者让我看的 OpenFilm，瞄准的就是这个缝。它自我定位是\"开源的 AI 视频智能体\"，2026 年 10 月 4 日才创建，到我核验时 GitHub Star 已经涨到 9959、Fork 993 ，npm 包版本迭代到 0.5.2，两个月冲进近万星。我照例把整个仓库克隆到本地，读架构、翻源码、数测试、看插件机制，下面的结论都基于一手核验，没实际渲染完整成片的部分我会明确标注。 先给结论：它不是又一个\"文本转视频\"模型 和 Sora、可灵这类直接生成像素的生成式视频模型不同，OpenFilm 自己不造视频内容，它做的是\"视频生产的协作与编排层\" 。一句话概括它的心智模型： 把视频当成一个网页来做（video as a web page） 。 一部片子在它这里是一个带 window.film 对象的 HTML 文件（film.html），画面元素、时间线、字幕、动画都用网页技术栈描述。任何 coding agent 通过一套技能（SKILL）和 MCP 工具去修改这个网页，而人可以在桌面编辑器里对同一个文件做手动调整——你和 agent 操作的是同一份工程文件，谁改了什么，对方实时能看到。它的 README 把这种关系说得很直白：agent 干大部分活，你可以指着任何东西（一个片段、时间线上的一段、画面里的一个点、一行字幕）要求修改，也可以自己动手。 这个定位决定了它的目标用户首先是 已经习惯用 coding agent 的开发者和技术型创作者 ，而不是想\"一句话出大片\"的纯小白。 源码级证据：这是一个严肃的工程，不是套壳 Demo 判断一个 Agent 项目成色，我先看仓库结构和测试，而不是宣传页。本地克隆后实测：这是一个用 pnpm 9.15.9 管理的 TypeScript monorepo ，工作区包含 packages/ 、apps/ 、plugins/ 和 e2e，全仓 570 个 JS/TS 文件、170 个测试文件、5 个 GitHub Actions 工作流 （ci、desktop、release、test os、agents），核心包 packages/openfilm/src 下有 71 个 .mjs 模块，整个仓库 114MB。README 被翻译成 21 种语言，这种国际化投入也侧面说明社区活跃度。 主包的运行时依赖异常克制，dependencies 只有三个：@mediapipe/tasks vision、onnxruntime web、playwright core。这透露了它的技术路线—— 重能力尽量靠浏览器运行时和本地推理，而不是堆一堆云端 SDK 。Node 引擎要求 =22.2，monorepo 层面要求 =22.18。 再看模块命名，能直接读出产品能力：engine.mjs（渲染引擎）、encoders.mjs（364 行，编码封装）、local asr.mjs（本地语音识别）、local cutout.mjs（本地抠图）、sound engine.mjs（音频引擎）、webvtt.mjs（字幕）、mcp server.mjs（MCP 服务）、trust.mjs（信任签名）、doctor.mjs（250 行环境自检）、media fingerprint.mjs（媒体指纹）。这不是一个只有前端界面的壳，而是一套完整的视频工具链。 四个非显而易见的工程设计，是它真正的护城河 翻源码过程中，有四个设计让我觉得这个团队是真的踩过 Agent 工程化的坑，值得单独讲。 1. 锁定同一个 Chromium 版本，保证\"预览所见即导出所得\" 视频工具最让人崩溃的问题之一，是编辑器里看着好好的，导出后字体、动画、颜色全变了。OpenFilm 在 engine.mjs 里的解法非常硬核：它定义了常量 ENGINE CHROMIUM = 156，让桌面端 Electron 内嵌的 Chromium 和导出时用的 Playwright headless shell 强制使用同一大版本、同一组渲染开关 ，并且有专门的 engine match.test.mjs 测试——任何一方升级 Chromium，版本对不上测试就会失败。 源码注释里还记录了一个真实的性能坑：在 Mac 上通过 Skia Graphite 用 GPU 画 2D canvas 时，逐笔画的 ctx.filter='blur()' 会让单帧在 GPU 进程堆积 7 到 9GB 中间纹理，两个这样的浏览器就能把 16GB 内存的 Mac 冻僵；他们用 Canvas2DAutoFlushParams 开关把显存压到几百 MB。这种细节只有真在用户机器上跑崩过才写得出来。 2. Ed25519 签名机制：第三方插件不能偷偷获得..."
   },
   {
+    "title": "他用自己写的求职 Agent 海投 740 个岗位拿到 offer，然后开源：8.6 万 Star 的 career-ops 我在本机跑了一遍",
+    "url": "/articles/2026/12/02/career-ops-ai-job-agent/",
+    "type": "blog",
+    "date": "2026-12-02",
+    "description": "本地克隆实测 career-ops（canonical: career-ops-hq/career-ops）：一个本地优先的开源 AI 求职 Agent，MIT、8.6 万 Star、187 个招聘渠道、2021 个测试、运行依赖仅 5 个。扫描岗位并按 CV 打 1-5 分、定制 ATS 简历、面试准备与漏斗追踪，坚持人工在环绝不自动投递，含防提示注入、PII 防护与履历溯源校验。附上手路径与适用边界。",
+    "excerpt": "本地克隆实测 career-ops（canonical: career-ops-hq/career-ops）：一个本地优先的开源 AI 求职 Agent，MIT、8.6 万 Star、187 个招聘渠道、2021 个测试、运行依赖仅 5 个。扫描岗位并按 CV 打 1-5 分、定制 ATS 简历、面试准备与漏斗追踪，坚持人工在环绝不自动投递，含防提示注入、PII 防护与履历溯源校验。附上手路径与适用边界。",
+    "topic": "",
+    "topicSlug": "",
+    "series": "",
+    "tags": [
+      "开源",
+      "AI Agent",
+      "求职",
+      "ATS",
+      "Claude Code",
+      "本地优先"
+    ],
+    "priority": 0,
+    "content": "找工作这件事，这几年变得越来越不公平。公司一侧早就在用 ATS（申请人追踪系统）和 AI 筛简历，关键词不匹配、格式不对，简历可能根本到不了人眼前；而求职者一侧，大多数人还在用最原始的方式：同一份 PDF 海投，然后对着已读不回的邮箱发呆。信息和工具的不对称，是很多人投了几百份简历却石沉大海的根源。 这次读者让我看的 career ops，想做的就是把筛选能力还给求职者。它是一个本地优先的开源 AI 求职 Agent，口号很直接——\"公司用 AI 过滤候选人，我就给候选人 AI 去筛选公司\"。这个项目如今在 canonical 组织 career ops hq 下已经涨到 86031 Star、15704 Fork、800 多位贡献者 。我把仓库完整克隆到本机，装依赖、跑自检、读架构和测试，下面的结论都基于一手核验。 先讲一个真实的起源故事，这决定了它的产品性格 很多开源项目是\"先有技术再找场景\"，career ops 正好反过来。作者 Santiago 在 README 里写下了自己的求职数据： 评估了 740 个岗位，实际投递 68 个，拿到 12 个面试，最终 1 个 offer 。他是这个工具的第一个用户，先用它帮自己找到了工作，才把它开源；六个月后他甚至离开了那份工作，全职投入这个项目。 \"740 评估、68 投递\"这个比例很关键——它说明这个工具的核心价值不是让你投得更多，而是让你 少投、精准投 。这也解释了为什么它后面所有设计都透着一股\"克制\"。 本机实测：doctor 体检真实跑通 我没有只看文档。克隆后执行 npm install（只装了 7 个包，很干净），再跑 node doctor.mjs，拿到了一份真实的环境体检报告，挑几个关键输出： ✓ Node.js = 22.13 (v22.23.3)、✓ Dependencies installed、✓ Playwright chromium installed； ✓ 第三方页面在系统 Chrome 打开，且开启 Chromium 沙箱——这是一条安全相关的检查； 它检测到我环境里 PATH 上有 qwen、hermes 两个 agent CLI，提示需要用 remember cli.mjs 选定一个； 明确列出还缺 4 个用户文件：cv.md、config/profile.yml、modes/ profile.md、portals.yml，并给出各自的创建命令。 这个体检的细致程度超出我的预期：它不是简单检查依赖装没装，而是把\"系统层\"和\"用户层\"分开验证，告诉你工具本身就绪了、但你的个人数据还没喂进去。整个过程没有任何联网账号注册，核心能力不需要登录任何服务。 源码级证据：这是一个工程纪律极强的项目 看体量和结构，能直接排除\"小作坊脚本\"的判断： 纯 Node .mjs 实现（Python 文件数为 0），版本已到 1.41.0 ，要求 Node 22.13 以上； 根目录有 199 个单一职责的 .mjs 脚本 ，一个脚本干一件事； tests/ 目录下实测有 2021 个测试文件 ，外加 evals/ 黄金评测集； providers/ 目录里有 187 个招聘渠道适配器 ，从 Hacker News、WeWorkRemotely 到各大 ATS（Ashby、Greenhouse、BambooHR 等）都有； README 翻译成 20 种语言，连 modes/zh 提示文件都做了中文本地化。 更让我意外的是运行依赖极简，package.json 的 dependencies 只有 5 个：@google/generative ai、dotenv、js yaml、playwright、undici。在一个动辄装几百个包的 AI 项目里，这种克制很罕见。 它的架构文档（ARCHITECTURE.md）写得相当成熟，确立了三条原则： 本地优先（Local first）、模型无关（AI agnostic）、人工在环（Human in the loop） 。还有一条我特别认同的工程纪律——\"文件是唯一真相源，数据库只是派生索引\"：所有求职数据都存在人类可读、可用 git diff 的 Markdown 文件里（data/applications.md、reports/），SQLite 只做加速查询、永远不会成为主存储。这意味着你的求职数据不会被锁进某个专有格式或云端。 \"模型无关\"这条也值得展开：核心评分和工作流逻辑写在 modes/ 目录的 Markdown 提示文件里，而不是硬编码进某个模型的 API 调用。所以同一套流程可以在 Claude Code、Codex、OpenCode、Gemini、Qwen、Grok 之间切换，你不会因为换了模型供应商就让整个求职系统作废。对一个要处理高度敏感个人数据、又希望长期使用的工具来说，这种不绑定的设计本身就是一种风险控制。 四个非显而易见的设计，是它真正的护城河 1. 人工在环：它刻意不替你点\"提交\" 在一个人人都在卷\"全自动\"的赛道，career ops 反其道而行。架构文档把 Human in the loop 列为三大承诺之一： 工具负责评估和准备材料，人负责审查和点击，它永远不会代你提交任何一份申请..."
+  },
+  {
     "title": "我在无显示器服务器上把 Ghost-Downloader 跑起来了：847 个测试全过，实测它怎么分块下载",
     "url": "/articles/2026/12/02/ghost-downloader-3-hands-on/",
     "type": "blog",
@@ -4238,6 +4259,27 @@
     ],
     "priority": 0,
     "content": "先说我做了什么、结果如何。这次我没有装 Ghost Downloader 3 的图形界面，而是在一台没有显示器的 Linux 服务器上，把它的 真实下载引擎 跑了起来：用本地 HTTP 服务器喂给它一个 2MB 文件，分别用单线程和 8 线程下载，核对落盘文件的哈希，再把它仓库里的测试整套跑完。最终结果是——端到端下载两次的 sha256 与源文件完全一致，全量 847 个 pytest 通过、10 个跳过、0 失败 。如果你只想判断要不要用，看这一段和文末\"谁该用/谁先等等\"就够；想自己复现，跟着第二、三节走；想了解它为什么这么设计，直接跳到第六节。 这个项目在 GitHub 上有 22892 个 Star、1612 个 Fork，是个 2023 年就开始、已经发了 98 个 release 的成熟项目，不是一夜爆红的新玩具。它自称\"下载器的集大成者\"，支持 HTTP、磁力/BT、FTP、M3U8、MPEG DASH、eD2k 等协议，还有浏览器扩展和 ghd 命令行。但宣传谁都会说，我更关心两件事：它的下载内核是不是真能稳定工作，以及这套代码在脱离 GUI 后还能不能被独立验证。 一、环境与这次的最小任务 先说清楚运行环境（证据①），不拿读者的环境冒充我的： 系统：无显示器的 Linux 服务器，2 核，约 1.9GB 内存 Python：CPython 3.13.18（项目 pyproject.toml 明确要求 =3.13），用 uv 建立独立 .venv 关键依赖：PySide6 6.10.3、定制版 pyside6 fluent widgets（git tag v1.11.3.6）、wreq 0.13、libtorrent 2.1.3、pytest qt 4.5 因为没有 X11，所有 Qt 初始化都用 QT QPA PLATFORM=offscreen 离屏模式 我定义的 最小任务 （成功标准可客观验证）：不碰公网、不用账号，在 127.0.0.1 起一个支持 Range 请求的本地 HTTP 文件服务，让项目自己的 HTTP 下载引擎把文件拉下来，验证字节完整，并通过改变线程数观察分块行为。对照基线有两个：一是单线程 vs 多线程的请求差异，二是项目自带测试套件的整体通过率。 之所以选这个任务，是因为 GUI 和真实公网测速在无头环境里做不了，但\"下载引擎如何分块、如何保证完整\"恰恰是一个下载器最核心、也最适合离线验证的能力。 二、完整实操：依赖踩坑链是真实的 这一步我特意保留了第一次失败，而不是只给你一条理想路径。 第一个坑：测试配置全局依赖 Qt。 我本想只测下载逻辑、跳过 GUI，结果一跑 pytest 就在 tests/conftest.py 第 16 行报 ModuleNotFoundError: No module named 'PySide6'。原因是 conftest 在最顶层就 from PySide6.QtCore import QStandardPaths，哪怕你测的是纯后端，也必须先把 Qt 装齐。 第二个坑：UI 组件库在 PyPI 上装不到指定版本。 直接 uv pip install 'pyside6 fluent widgets =1.11.3.6' 会报 No solution found，因为 PyPI 上最高只有 1.113，而项目锁的是作者 fork 出来的定制版。看 pyproject.toml 的 [tool.uv.sources] 才发现它指向作者自己的 git 仓库，必须按 git 源安装： 第三个坑：网络与 BT 库也是硬依赖。 接着缺 wreq（HTTP 客户端）、libtorrent（BT 内核）、pytest qt（提供 qt api 配置，否则 pytest 报 Unknown config option: qt api），逐个补齐后，再用 offscreen 模式就能跑起来了。 这套依赖链给我的第一个工程判断是：它不是一个薄封装的脚本，Qt、网络、BT、UI 是深度耦合的，好处是 GUI、CLI、测试共用同一套引擎，代价是后端逻辑的独立测试门槛偏高。 三、端到端任务：真实下载一个文件并校验 我写了一个独立脚本（约 60 行），直接调用项目的 features.http pack.task.HttpTask 和 HttpTaskStep，而不是 mock： 1. 造输入素材（证据②） ：生成一个 2MB（2097152 字节）的确定性文件，内容是 bytes(i % 256 for i in range(SIZE))，用 aiohttp 在本地起服务，响应 Accept Ranges: bytes 和 206 分块。这个输入素材由我自己构造、可公开、无版权问题。 2. 引擎执行（证据③） ：构造 HttpTaskStep(subworkerCount=N)，让真实状态机跑到 COMPLETED。 3. 产物落盘（证据④） ：文件写到 /tmp/ghd e2e/demo.bin，大小正好 2097152 字节。 4. 完整性校验 ：对比源文件与产物的 sha256。 第一次运行其实还报了一个我自己脚本的错——我误用 runner.server.so..."
+  },
+  {
+    "title": "我没配 AI key，在服务器上本地渲染出一支火柴人视频：9.5k 星 stickman-video-director 实测",
+    "url": "/articles/2026/12/02/stickman-video-director/",
+    "type": "blog",
+    "date": "2026-12-02",
+    "description": "实操任务稿：不配任何云端 AI key，在普通 Linux 服务器上把 9.5k 星的火柴人视频 Agent Skill stickman-video-director 跑通，本地渲染出带旁白、字幕、音效的 h264+aac mp4，ffprobe 与联系表双重验证；跑完全部 603 个测试，602 过 1 挂并定位上游断言滞后。含 doctor 自检、project.json 声明式分镜、三层审查与真实边界。",
+    "excerpt": "实操任务稿：不配任何云端 AI key，在普通 Linux 服务器上把 9.5k 星的火柴人视频 Agent Skill stickman-video-director 跑通，本地渲染出带旁白、字幕、音效的 h264+aac mp4，ffprobe 与联系表双重验证；跑完全部 603 个测试，602 过 1 挂并定位上游断言滞后。含 doctor 自检、project.json 声明式分镜、三层审查与真实边界。",
+    "topic": "",
+    "topicSlug": "",
+    "series": "",
+    "tags": [
+      "开源",
+      "AI视频",
+      "Agent Skill",
+      "实操",
+      "ffmpeg",
+      "Node.js"
+    ],
+    "priority": 0,
+    "content": "先说我做了什么、结果如何。这次我没有配置任何云端 AI 的 API key，就在一台普通 Linux 服务器上，把 9.5k 星的火柴人视频项目 stickman video director 的 本地渲染器 真实跑了一遍：用 ffmpeg 合成一段旁白，写一个两镜头的分镜文件，让它渲染出一支带旁白、字幕、音效的 mp4，再用 ffprobe 和逐帧联系表验证产物。结果是——视频 33109 字节、11 帧、h264 视频流加 aac 音频流都真实存在；随后我跑完全部 603 个自动化测试， 602 个通过、1 个失败 ，而且这个失败我定位到了具体原因。如果你只想判断要不要用，看这一段加文末\"谁该用/谁先等等\"就够；想自己复现，跟第二、三节走；想了解它的架构设计，直接看第六节。 这个项目在 GitHub 有 9545 个 Star、1619 个 Fork，2026 年 8 月才创建，四个月做到近万星，是个增长很快的新项目。它的定位不是一个剪辑软件，而是一个 AI Agent Skill ——安装到 Claude Code、Codex 这类智能体里，把脚本文案变成无真人出镜（faceless）的火柴人解说视频，主打 YouTube Shorts、TikTok 这类平台，内置 8 大风格族（B1–B8，对外宣称 20+ 子风格），许可证是宽松的 MIT。但\"AI 视频\"这四个字水很深，我更想验证的是：去掉云端 AI 之后，它本地那部分到底能不能独立产出视频，工程质量又如何。 一、环境与这次的最小任务 先说清运行环境（证据①），不拿读者的环境冒充我的： 系统：普通 Linux 服务器，Node v22.22.0（项目要求 =20）、npm 10.9.4 系统依赖：ffmpeg、ffprobe 已安装 npm 依赖：@napi rs/canvas 0.1.100 与 sharp 0.35.5，npm install 一次装好，11 个包、0 漏洞 未配置任何 API key：doctor 自检明确返回 gemini key present: false 我定义的 最小任务 （成功标准可客观验证）：全程不碰网络、不用云端 AI，在本地用合成音频和一个两镜头分镜，让它的渲染器产出一支可被 ffprobe 解析、含视频流和音频流的 mp4，并验证逐帧画面真的不同（不是黑屏或静态图）。对照基线有两个：一是同一项目二次渲染的缓存行为，二是项目自带的 603 个测试套件整体通过率。 为什么这样设计？因为云端文生视频是黑盒，结果随机、要联网付费、没法本地回归；而这个项目的差异化恰恰是\"本地渲染 + 工程化审查\"。把 AI 创意环节剥离掉、只压测它的确定性渲染内核，才能看清它真正的工程含量。 二、完整实操：doctor 自检与一个真实的导入坑 安装比我预期顺利，npm install 没有踩编译坑（canvas 和 sharp 都有预编译二进制）。它提供了一个很实用的 npm run doctor 自检命令，返回结构化 JSON，七项检查——node、ffmpeg、ffprobe、canvas、sharp、字体、b4 专用字体——全部为 true，同时诚实标注 Gemini key 不存在，并附带一句\"key 存在不等于配额/账单可用\"。这种\"先体检再干活\"的设计，是它区别于散装脚本的第一个信号。 但我自己写端到端脚本时踩了一个真实的坑：第一版用了 from '../scripts/autopilot core.mjs' 这样的相对导入，Node 直接抛 ERR MODULE NOT FOUND——因为脚本放在 Skill 根目录，正确路径应当是 ./scripts/。改成 ./scripts/autopilot core.mjs 后通过。我把这个第一次失败保留下来，是想说明再成熟的项目，自己写胶水代码时路径解析依然是常见拦路虎。 三、端到端任务：从一段静音频到一支 mp4 我写了一个约 70 行的 ESM 脚本，直接调用项目真实的 autopilot render.mjs 的 render()，全程无 mock，分四步： 1. 合成输入素材（证据②） ：用 ffmpeg f lavfi i sine=frequency=310:duration=0.85 生成一段 0.85 秒的正弦音作为旁白占位。素材由我本地合成、无版权问题、不依赖网络。 2. 声明式分镜 ：构造一个 B1 风格（极简手绘网格纸）的 project.json，640×360、12fps、两个镜头——第一个镜头有手绘文字\"A GOOD IDEA\"和一个带关键帧位移的灯泡图，第二个镜头有火柴人 pose 和文字\"BECOMES A VIDEO.\"，再配上字幕、一个 tap 音效和环境音床。 3. 本地渲染（证据③） ：调用 render()，由 canvas 逐帧绘制、sharp 后处理、ffmpeg 合成，整个过程没有任何 API key 参与。 4. 产物验证（证据④） ：检查输出的 mp4。 最终产物落在 output/preview.mp4， 33109 字节、11 帧 （正好等于 0.85 秒 × 12fps 向上取整），full decode 校验为 pass。除..."
   },
   {
     "title": "关于本站",

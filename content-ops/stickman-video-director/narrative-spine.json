@@ -1,0 +1,44 @@
+{
+  "repo": "kaomei/stickman-video-director",
+  "article_type": "A_实操任务稿（hands-on-task-playbook 流程）",
+  "verified_facts": {
+    "stars": 9545, "forks": 1619, "open_issues": 6,
+    "created_at": "2026-08-03（约4个月的快速成长项目）", "pushed": "2026-11-30",
+    "license": "MIT（宽松，二开商用友好，区别于 GPL 项目）",
+    "language": "JavaScript（ESM .mjs）+ 部分 Python 验证脚本",
+    "nature": "AI Agent Skill（Claude Code/Codex 等），把脚本文案转成火柴人解说视频，含旁白/字幕/音效，主打 faceless YouTube/Shorts/TikTok",
+    "releases": "37 个，最新 v2026.11.28；5 位贡献者，作者 kaomei 279 commits 主导",
+    "styles": "B1-B8 共 8 大风格族（README 对外宣称 20+ 子风格），assets 下 b1..b8 目录齐全",
+    "runtime": "Node>=20（本机 v22.22.0），依赖 @napi-rs/canvas + sharp，外部工具 ffmpeg/ffprobe；doctor 七项检查",
+    "scale": "JS/MJS 99 文件 15367 行 + Python 89 文件 16802 行；50 个 node 测试文件、14 个 python verify 脚本",
+    "cli": "autopilot.mjs：workflow/doctor/probe/init/captions/validate/preview/approve/render/draft/preflight/review-pack 等，JSON 输出"
+  },
+  "hands_on_six_evidence": {
+    "1_environment": "Linux 服务器，Node v22.22.0/npm 10.9.4，ffmpeg+ffprobe 已装；npm install 一次成功，11 包 0 漏洞；doctor 七项 node/ffmpeg/ffprobe/canvas/sharp/fonts/b4_hook_font 全 true，gemini_key_present=false（未配 API key，诚实记录）",
+    "2_input": "ffmpeg lavfi 合成 0.85 秒正弦音 sine=frequency=310 作为旁白（自有可公开无版权）；构造 B1 风格 640x360@12fps 两镜头 project.json，含手绘文字、内置灯泡图关键帧位移、pose 火柴人、字幕、tap 音效、ambience",
+    "3_process": "真实踩坑：首版 e2e 脚本用 ../scripts/ 相对导入报 ERR_MODULE_NOT_FOUND，改 ./scripts/ 修复（保留第一次失败）；最终调用真实 autopilot-render.mjs 的 render()，无 mock",
+    "4_output": "/tmp/sv-e2e/output/preview.mp4 真实落盘 33109 字节，ffprobe 确认 h264 视频流(640x360,11帧)+aac 音频流；同时产出 contact-sheet.png、srt/vtt 字幕、checkpoint、render report、cache 目录",
+    "5_verification": "全量 node --test 603 用例：602 通过、1 失败、0 跳过（513秒）；唯一失败 b4-typography-review.test.mjs:84，测试期望报错匹配 actual local micro-animation 但实现实际抛 exported typography frame 0 differs，属上游测试断言文案与实现不同步，干净 main 连跑两次稳定复现，非环境抖动、非我引入；端到端二次渲染 cache_hits=2 且 sha 稳定，验证缓存机制；vision 确认 contact-sheet 9 帧灯泡位移+场景切换+火柴人真实渲染",
+    "6_boundary": "①Gemini key 未配，AI 生成/云端 TTS 路径未测，仅验证本地渲染器；②合成正弦音非真实旁白，语音质量/口播未测；③上游 1 个失败测试说明 B4 字体微动画审查存在测试维护缺口；④本质是 Agent Skill 不是独立 GUI 软件，价值在结构化工作流+渲染器+审查门禁，需配合 Claude Code/Codex 使用；⑤视频平台传播效果/涨粉无法实测"
+  },
+  "narrative_spine": {
+    "hook": "我没配任何 AI API key，在一台普通服务器上用这个 9.5k 星的火柴人视频 Skill 本地渲染出了一支带旁白、字幕、音效的 mp4，并跑了它全部 603 个测试——结果 602 过 1 挂，挂的那个还挺能说明问题",
+    "core_insight": "它的核心不是又一个套壳文生视频，而是把做视频拆成可审计的工程流水线：project.json 声明式分镜→本地 canvas/sharp 逐帧渲染→ffmpeg 合成→多层 review 门禁（text/picture/visual 三审 + checkpoint + 缓存哈希），AI 只在故事/提示词环节可选，渲染完全本地确定可复现",
+    "engineering_story": "对比直接调云端文生视频 API 的黑盒，它用关键帧插值、pose atlas、风格资产隔离、渲染缓存(cache_hits/sha 稳定)和独立审查人机制，把玄学出片变成可回归测试的软件；603 个测试和 doctor 自检是 9.5k 星的工程底气",
+    "honest_caveat": "有 1 个上游测试真实失败（断言文案滞后）、未配 key 没测 AI 环节、合成音非真人旁白、它是 Skill 不是开箱即用的 GUI、MIT 但音频资产有单独 license archive 需注意"
+  },
+  "differentiation": "本号第二次用 hands-on 新流程：真实渲染出 mp4 并 ffprobe+vision 双重验证、全量测试找到上游真实失败用例、二次渲染验证缓存，而非只读 README",
+  "palette": {
+    "name": "火柴人手账风：暖纸米白 + 涂鸦墨黑 + 灯泡黄 + 番茄红，呼应 B1 手绘网格纸",
+    "paper": "#f7f3ea", "ink": "#1f2430", "grid": "#d9d2c3", "bulb": "#f4b942",
+    "tomato": "#e85d4b", "teal": "#3b9d9a", "purple": "#8a6fb0", "muted": "#6b7280", "card": "#fffdf7"
+  },
+  "six_images": [
+    "01 定位：云端文生视频黑盒 vs 通用剪辑软件 vs stickman Skill(声明式分镜+本地渲染+三审门禁)",
+    "02 环境与doctor自检：node22/npm/ffmpeg/canvas/sharp七项全绿，gemini key未配",
+    "03 端到端流程：合成旁白→project.json两镜头→render()→preview.mp4(h264+aac)+字幕+contact-sheet",
+    "04 验证对照：603测试602过1失败(断言文案滞后)，二次渲染cache_hits=2 sha稳定，ffprobe双流",
+    "05 架构：B1-B8风格资产 + project.json声明式 + canvas/sharp逐帧 + ffmpeg + 三层review门禁",
+    "06 证据与边界：mp4 33KB/11帧/contact-sheet九帧 + 未配key/合成音/Skill非GUI/音频license"
+  ]
+}
