@@ -1,9 +1,9 @@
 {
   "version": 1,
   "site": "jackssybin.cn",
-  "lastRunAt": "2026-12-02T22:16:38.078Z",
+  "lastRunAt": "2026-12-04T01:39:08.107Z",
   "daily": {
-    "date": "2026-12-03",
+    "date": "2026-12-04",
     "pushed": 8
   },
   "urls": {
@@ -1863,9 +1863,9 @@
       "pushedAt": "2026-11-04T07:08:13.438Z"
     },
     "https://jackssybin.cn/articles/2026/11/05/agent-desktop-computer-use/": {
-      "pushes": 2,
-      "lastmod": "2026-11-22T01:25:07+08:00",
-      "pushedAt": "2026-11-21T17:34:22.020Z"
+      "pushes": 3,
+      "lastmod": "2026-11-05T00:00:00Z",
+      "pushedAt": "2026-12-04T01:39:08.107Z"
     },
     "https://jackssybin.cn/mysql/05/20.html": {
       "pushes": 1,
@@ -1903,9 +1903,9 @@
       "pushedAt": "2026-11-05T07:34:53.479Z"
     },
     "https://jackssybin.cn/articles/2026/11/05/mediacrawler-architecture-teardown/": {
-      "pushes": 1,
-      "lastmod": "2026-11-05T18:57:23+08:00",
-      "pushedAt": "2026-11-06T07:33:04.840Z"
+      "pushes": 2,
+      "lastmod": "2026-11-05T00:00:00Z",
+      "pushedAt": "2026-12-04T01:39:08.107Z"
     },
     "https://jackssybin.cn/mysql/07/27.html": {
       "pushes": 1,
@@ -1988,29 +1988,29 @@
       "pushedAt": "2026-11-08T06:52:13.735Z"
     },
     "https://jackssybin.cn/articles/2026/11/08/reveric-ai-native-studio/": {
-      "pushes": 1,
-      "lastmod": "2026-11-08T21:32:43+08:00",
-      "pushedAt": "2026-11-08T13:37:01.159Z"
+      "pushes": 2,
+      "lastmod": "2026-11-08T00:00:00Z",
+      "pushedAt": "2026-12-04T01:39:08.107Z"
     },
     "https://jackssybin.cn/articles/2026/11/09/lightpanda-zig-headless-browser/": {
-      "pushes": 1,
-      "lastmod": "2026-11-09T19:57:25+08:00",
-      "pushedAt": "2026-11-09T12:01:30.097Z"
+      "pushes": 2,
+      "lastmod": "2026-11-09T00:00:00Z",
+      "pushedAt": "2026-12-04T01:39:08.107Z"
     },
     "https://jackssybin.cn/articles/2026/11/09/postbot-architecture-v141/": {
-      "pushes": 1,
-      "lastmod": "2026-11-09T20:18:29+08:00",
-      "pushedAt": "2026-11-09T12:22:34.821Z"
+      "pushes": 2,
+      "lastmod": "2026-11-09T00:00:00Z",
+      "pushedAt": "2026-12-04T01:39:08.107Z"
     },
     "https://jackssybin.cn/articles/2026/11/10/aperant-multi-agent-coding/": {
-      "pushes": 2,
-      "lastmod": "2026-11-22T01:25:07+08:00",
-      "pushedAt": "2026-11-21T17:34:22.020Z"
+      "pushes": 3,
+      "lastmod": "2026-11-10T00:00:00Z",
+      "pushedAt": "2026-12-04T01:39:08.107Z"
     },
     "https://jackssybin.cn/articles/2026/11/10/yingce-ai-film-canvas/": {
-      "pushes": 1,
-      "lastmod": "2026-11-10T17:54:41+08:00",
-      "pushedAt": "2026-11-10T09:58:27.321Z"
+      "pushes": 2,
+      "lastmod": "2026-11-10T00:00:00Z",
+      "pushedAt": "2026-12-04T01:39:08.107Z"
     },
     "https://jackssybin.cn/articles/2026/11/11/novel-to-game-skills/": {
       "pushes": 2,
@@ -2141,14 +2141,14 @@
       "pushes": 1,
       "lastmod": "2026-11-30T16:40:00+08:00",
       "pushedAt": "2026-12-02T22:16:38.078Z"
+    },
+    "https://jackssybin.cn/articles/2026/12/03/wechat-mp-tools/": {
+      "pushes": 1,
+      "lastmod": "2026-12-03T16:45:00+08:00",
+      "pushedAt": "2026-12-04T01:39:08.107Z"
     }
   },
   "history": [
-    {
-      "date": "2026-09-24",
-      "pushed": 8,
-      "source": "daily"
-    },
     {
       "date": "2026-09-25",
       "pushed": 8,
@@ -2591,6 +2591,11 @@
     },
     {
       "date": "2026-12-03",
+      "pushed": 8,
+      "source": "daily"
+    },
+    {
+      "date": "2026-12-04",
       "pushed": 8,
       "source": "daily"
     }
