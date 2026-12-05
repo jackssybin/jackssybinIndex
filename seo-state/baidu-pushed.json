@@ -1,9 +1,9 @@
 {
   "version": 1,
   "site": "jackssybin.cn",
-  "lastRunAt": "2026-12-04T01:39:08.107Z",
+  "lastRunAt": "2026-12-05T08:41:21.011Z",
   "daily": {
-    "date": "2026-12-04",
+    "date": "2026-12-05",
     "pushed": 8
   },
   "urls": {
@@ -1088,9 +1088,9 @@
       "pushedAt": "2026-10-15T05:27:35.471Z"
     },
     "https://jackssybin.cn/articles/2026/10/16/superpowers-agent-skills-methodology/": {
-      "pushes": 2,
-      "lastmod": "2026-11-22T01:25:07+08:00",
-      "pushedAt": "2026-11-21T17:34:22.020Z"
+      "pushes": 3,
+      "lastmod": "2026-10-16T00:00:00Z",
+      "pushedAt": "2026-12-05T08:41:21.011Z"
     },
     "https://jackssybin.cn/articles/2026/06/08/odysseus-user-manual.html": {
       "pushes": 1,
@@ -1568,9 +1568,9 @@
       "pushedAt": "2026-11-29T08:10:48.844Z"
     },
     "https://jackssybin.cn/articles/2026/10/27/openbot-local-multiagent-workspace/": {
-      "pushes": 2,
-      "lastmod": "2026-10-29T10:51:06+08:00",
-      "pushedAt": "2026-10-29T02:55:12.689Z"
+      "pushes": 3,
+      "lastmod": "2026-10-27T00:00:00Z",
+      "pushedAt": "2026-12-05T08:41:21.011Z"
     },
     "https://jackssybin.cn/articles/2020/04/13/1586772814684.html": {
       "pushes": 1,
@@ -1608,9 +1608,9 @@
       "pushedAt": "2026-11-27T06:49:42.154Z"
     },
     "https://jackssybin.cn/articles/2026/10/29/paperclip-ai-agent-company/": {
-      "pushes": 2,
-      "lastmod": "2026-10-29T10:20:36+08:00",
-      "pushedAt": "2026-10-29T02:24:58.635Z"
+      "pushes": 3,
+      "lastmod": "2026-10-29T00:00:00Z",
+      "pushedAt": "2026-12-05T08:41:21.011Z"
     },
     "https://jackssybin.cn/articles/2020/06/14/1592112174081.html": {
       "pushes": 2,
@@ -1678,14 +1678,14 @@
       "pushedAt": "2026-10-30T06:41:22.162Z"
     },
     "https://jackssybin.cn/articles/2026/10/30/douyin-favorites-to-knowledge/": {
-      "pushes": 1,
-      "lastmod": "2026-10-31T12:30:08+08:00",
-      "pushedAt": "2026-10-31T04:34:20.795Z"
+      "pushes": 2,
+      "lastmod": "2026-10-30T00:00:00Z",
+      "pushedAt": "2026-12-05T08:41:21.011Z"
     },
     "https://jackssybin.cn/articles/2026/10/30/filmcraft-rust-nle/": {
-      "pushes": 1,
-      "lastmod": "2026-10-30T21:38:39+08:00",
-      "pushedAt": "2026-10-31T06:29:56.419Z"
+      "pushes": 2,
+      "lastmod": "2026-10-30T00:00:00Z",
+      "pushedAt": "2026-12-05T08:41:21.011Z"
     },
     "https://jackssybin.cn/articles/2020/12/25/1608882277320.html": {
       "pushes": 1,
@@ -1758,9 +1758,9 @@
       "pushedAt": "2026-11-01T07:02:42.939Z"
     },
     "https://jackssybin.cn/articles/2026/11/01/impeccable-ai-design-anti-slop/": {
-      "pushes": 1,
-      "lastmod": "2026-11-02T10:56:48+08:00",
-      "pushedAt": "2026-11-02T03:01:01.332Z"
+      "pushes": 2,
+      "lastmod": "2026-11-01T00:00:00Z",
+      "pushedAt": "2026-12-05T08:41:21.011Z"
     },
     "https://jackssybin.cn/mysql/01/01-mysql.html": {
       "pushes": 1,
@@ -1823,9 +1823,9 @@
       "pushedAt": "2026-11-03T05:32:56.137Z"
     },
     "https://jackssybin.cn/articles/2026/11/03/charles-video-maker/": {
-      "pushes": 2,
-      "lastmod": "2026-11-22T01:25:07+08:00",
-      "pushedAt": "2026-11-21T17:34:22.020Z"
+      "pushes": 3,
+      "lastmod": "2026-11-03T00:00:00Z",
+      "pushedAt": "2026-12-05T08:41:21.011Z"
     },
     "https://jackssybin.cn/mysql/03/13.html": {
       "pushes": 1,
@@ -1943,9 +1943,9 @@
       "pushedAt": "2026-11-06T07:33:04.840Z"
     },
     "https://jackssybin.cn/articles/2026/11/05/moyin-creator-ai-film/": {
-      "pushes": 1,
-      "lastmod": "2026-11-07T07:04:04+08:00",
-      "pushedAt": "2026-11-06T23:08:18.499Z"
+      "pushes": 2,
+      "lastmod": "2026-11-05T00:00:00Z",
+      "pushedAt": "2026-12-05T08:41:21.011Z"
     },
     "https://jackssybin.cn/mysql/mysql.html": {
       "pushes": 1,
@@ -2149,11 +2149,6 @@
     }
   },
   "history": [
-    {
-      "date": "2026-09-25",
-      "pushed": 8,
-      "source": "daily"
-    },
     {
       "date": "2026-09-26",
       "pushed": 8,
@@ -2596,6 +2591,11 @@
     },
     {
       "date": "2026-12-04",
+      "pushed": 8,
+      "source": "daily"
+    },
+    {
+      "date": "2026-12-05",
       "pushed": 8,
       "source": "daily"
     }
