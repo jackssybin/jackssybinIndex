@@ -1,10 +1,10 @@
 {
   "version": 1,
   "site": "jackssybin.cn",
-  "lastRunAt": "2026-12-05T08:41:21.011Z",
+  "lastRunAt": "2026-12-06T06:55:49.016Z",
   "daily": {
-    "date": "2026-12-05",
-    "pushed": 8
+    "date": "2026-12-06",
+    "pushed": 1
   },
   "urls": {
     "https://jackssybin.cn/articles/2026/06/07/ai-ming-xing-gong-si-pai-dui-shang-shi-pu-tong-ren-zui-gai-jing-ti-shen-me.html": {
@@ -2146,14 +2146,14 @@
       "pushes": 1,
       "lastmod": "2026-12-03T16:45:00+08:00",
       "pushedAt": "2026-12-04T01:39:08.107Z"
+    },
+    "https://jackssybin.cn/articles/2026/12/06/stream-tube-desktop/": {
+      "pushes": 1,
+      "lastmod": "2026-12-06T14:20:00+08:00",
+      "pushedAt": "2026-12-06T06:55:49.016Z"
     }
   },
   "history": [
-    {
-      "date": "2026-09-26",
-      "pushed": 8,
-      "source": "daily"
-    },
     {
       "date": "2026-09-27",
       "pushed": 8,
@@ -2598,6 +2598,11 @@
       "date": "2026-12-05",
       "pushed": 8,
       "source": "daily"
+    },
+    {
+      "date": "2026-12-06",
+      "pushed": 1,
+      "source": "changed"
     }
   ]
 }
