@@ -1,0 +1,42 @@
+{
+  "repo": "Avaneesh-Inamdar/Stream-Tube-Desktop",
+  "article_type": "A_实操任务稿（hands-on-task-playbook 流程）",
+  "verified_facts": {
+    "stars": 2308, "forks": 242, "open_issues": 111,
+    "created_at": "2026-11-22（仅约两周的超新项目，增长极快）", "pushed": "2026-12-05",
+    "license": "MIT", "language": "Rust（edition 2024）+ Android 端 Kotlin",
+    "nature": "原生 YouTube 桌面客户端（Windows/Linux/Android），无浏览器、无广告、无追踪，内置 SponsorBlock、DeArrow、Return YouTube Dislike；UI 用 GPUI GPU 绘制，视频走 libmpv",
+    "version": "1.0.5；25 个 release（含 Android v1.2.0）；28 位贡献者，作者 Avaneesh-Inamdar 246 commits 主导",
+    "runtime": "Rust 1.100.1 实测编译；GPUI(gpui-kit 0.10) + libmpv + rusqlite(bundled SQLite) + rquickjs(内置解 YouTube JS challenge) + ureq；Linux 依赖 fontconfig/wayland/xkbcommon/vulkan/openssl/zstd 开发库",
+    "scale": "Rust 67 文件 44312 行（不含 vendor）+ Kotlin 89 文件 18208 行；167 个 #[test]（实际跑 200 个测试项含参数化，169 通过/31 忽略）；vendor 内是打补丁的 GPUI 4 个 fork + xim-ctext",
+    "key_tech": "GPUI GPU 渲染 UI、libmpv 硬解(AV1/VP9/H264,360p-4K)、本地 SQLite 订阅/历史、内置 QuickJS 解流地址 JS challenge、MPRIS/Wayland 触摸、HLS range 预取代理、aspect 黑边裁剪(类 Ultrawidify)"
+  },
+  "hands_on_six_evidence": {
+    "1_environment": "OpenCloudOS 9.4（RPM 系，非 Ubuntu），2 核 1.9G 内存，50G 磁盘；本机无 Rust，用 rustup minimal 装 stable 1.100.1；CARGO_BUILD_JOBS=1 CARGO_INCREMENTAL=0 控内存磁盘",
+    "2_input": "不跑 GUI（无头服务器无显示），最小任务定为：让整个 Rust crate 真实编译链接通过 + 跑完全部单元测试 + 验证产出二进制的动态依赖与内置功能，这是桌面应用在无头环境最硬的可验证目标",
+    "3_process": "真实踩坑链（保留全部失败）：①yeslogic-fontconfig-sys 编译失败——运行库在但缺 fontconfig.pc，dnf 装 fontconfig-devel；②顺带补齐 wayland/libxkbcommon/vulkan-loader/openssl/libzstd 开发包；③第一次全量编译磁盘写满 No space left（GPUI debug 产物 6G+，磁盘 100%），清理 /tmp 临时构建、go-build、uv 缓存、删 incremental 目录腾出空间；④代码全编译过但链接失败 rust-lld: unable to find -lxkbcommon-x11，补 libxkbcommon-x11-devel 后通过",
+    "4_output": "target/debug/streamtube 真实 ELF 64-bit PIE 可执行文件（1.1G 含调试符号，未 strip）；file 确认 x86-64；ldd 无 not found，动态库全部可解析；strings 验证二进制内确含 SponsorBlock、returnyoutubedislikeapi.com、DeArrow branding 代码路径与完整设置项",
+    "5_verification": "cargo test --locked 全量：首次 168 通过/1 失败/31 忽略，失败项 proxy::range_prefetch_tests 是真实 TCP 线程的并发时序断言（要求第二个 range 请求在首个 body 写完前发出）；该测试单独连跑 3 次全过、全量重跑 169 通过 0 失败，定性为 2 核高负载下的 flaky test（时序敏感）而非功能 bug；核心纯逻辑模块 aspect/proxy/links/store 子集 45 通过 0 失败",
+    "6_boundary": "①无头服务器无法启动 GPUI 窗口，GUI/实际播放/登录未测，二进制无显示环境静默退出属预期；②libmpv 是运行时动态加载，本机未装 libmpv 故未做真实视频解码；③YouTube 反爬/真实流解析依赖网络与账号，未实测；④1 个 flaky 测试说明并发预取测试在低配机不稳定；⑤111 个 open issues、项目仅两周，成熟度需观察；⑥debug 二进制 1.1G 不代表发布体积（release LTO+strip 后小得多，CI 有打包）"
+  },
+  "narrative_spine": {
+    "hook": "一个两周做到 2.3k 星的 Rust 桌面 YouTube 客户端，我在一台连 Rust 都没装、磁盘还差点写满的小服务器上，把它整个编译链接出来、跑完全部测试，还从二进制里抠出了它内置三大插件的证据",
+    "core_insight": "它的护城河不是界面，而是把'看 YouTube'拆成原生工程：GPUI 在 GPU 上画 UI 取代 Electron 的浏览器内核、libmpv 直连视频流绕过广告加载、本地 SQLite 存订阅实现无账号、内置 QuickJS 亲自解 YouTube 的 JS 挑战而非依赖外部运行时——这是一套不依赖浏览器的完整替代栈",
+    "engineering_story": "对比 Electron 套壳和每周失效的 web frontend，它用 Rust 单二进制 + 打补丁的 GPUI fork（修 RTL/触摸/输入法）+ 167 个单测 + 五个 CI 工作流(win/linux/android/release)，把'容易坏的 YouTube 客户端'做成可回归测试的原生软件；依赖补丁都写明 issue 编号和原因，工程素养不像两周新手项目",
+    "honest_caveat": "无头环境没测真实播放和 GUI、libmpv 未装无法验证解码、有一个并发 flaky 测试、项目极年轻 issue 多、debug 体积大；不吹'替代官网'，只报告能验证的编译/测试/二进制事实"
+  },
+  "differentiation": "本号第三个 hands-on 实操：前两个是 Node/Python 脚本类项目，这次是 Rust+GPUI 原生 GUI 桌面应用，重点展示无头环境编译大型 Rust 项目的完整依赖/磁盘/链接踩坑链，以及用 ldd/strings 验证二进制的方法",
+  "palette": {
+    "name": "Rust 铁锈 + 终端绿 + 碳黑，工程硬朗风，区别前两篇",
+    "bg_dark": "#16181d", "card": "#1f232b", "rust": "#ce422b 铁锈红(Rust品牌)", "green": "#57b86b 终端绿",
+    "amber": "#e8a33d", "blue": "#5aa7e0", "purple": "#9d7bff", "text": "#e8eaed", "muted": "#8b929e", "line": "#2c313a"
+  },
+  "six_images": [
+    "01 定位：Electron套壳 vs web前端(易失效) vs Stream Tube(Rust原生GPUI+libmpv单二进制)",
+    "02 环境踩坑链：无Rust→rustup装1.100→fontconfig.pc缺失→补7个devel包→磁盘写满→链接缺xkbcommon-x11",
+    "03 端到端目标：cargo build/test 全流程→streamtube ELF二进制→ldd无缺失+strings抠出三大插件",
+    "04 测试验证：200项169过31忽略，1个flaky(range预取时序)单测3次过，核心模块45过0失败",
+    "05 架构：GPUI画UI+libmpv放视频+SQLite本地订阅+QuickJS解JS挑战+range代理预取+aspect黑边裁剪",
+    "06 证据与边界：ELF 1.1G/ldd/strings实证 + 无头不能测GUI/libmpv未装/两周新项目/111issue/flaky"
+  ]
+}

@@ -4282,6 +4282,69 @@
     "content": "先说我做了什么、结果如何。这次我没有配置任何云端 AI 的 API key，就在一台普通 Linux 服务器上，把 9.5k 星的火柴人视频项目 stickman video director 的 本地渲染器 真实跑了一遍：用 ffmpeg 合成一段旁白，写一个两镜头的分镜文件，让它渲染出一支带旁白、字幕、音效的 mp4，再用 ffprobe 和逐帧联系表验证产物。结果是——视频 33109 字节、11 帧、h264 视频流加 aac 音频流都真实存在；随后我跑完全部 603 个自动化测试， 602 个通过、1 个失败 ，而且这个失败我定位到了具体原因。如果你只想判断要不要用，看这一段加文末\"谁该用/谁先等等\"就够；想自己复现，跟第二、三节走；想了解它的架构设计，直接看第六节。 这个项目在 GitHub 有 9545 个 Star、1619 个 Fork，2026 年 8 月才创建，四个月做到近万星，是个增长很快的新项目。它的定位不是一个剪辑软件，而是一个 AI Agent Skill ——安装到 Claude Code、Codex 这类智能体里，把脚本文案变成无真人出镜（faceless）的火柴人解说视频，主打 YouTube Shorts、TikTok 这类平台，内置 8 大风格族（B1–B8，对外宣称 20+ 子风格），许可证是宽松的 MIT。但\"AI 视频\"这四个字水很深，我更想验证的是：去掉云端 AI 之后，它本地那部分到底能不能独立产出视频，工程质量又如何。 一、环境与这次的最小任务 先说清运行环境（证据①），不拿读者的环境冒充我的： 系统：普通 Linux 服务器，Node v22.22.0（项目要求 =20）、npm 10.9.4 系统依赖：ffmpeg、ffprobe 已安装 npm 依赖：@napi rs/canvas 0.1.100 与 sharp 0.35.5，npm install 一次装好，11 个包、0 漏洞 未配置任何 API key：doctor 自检明确返回 gemini key present: false 我定义的 最小任务 （成功标准可客观验证）：全程不碰网络、不用云端 AI，在本地用合成音频和一个两镜头分镜，让它的渲染器产出一支可被 ffprobe 解析、含视频流和音频流的 mp4，并验证逐帧画面真的不同（不是黑屏或静态图）。对照基线有两个：一是同一项目二次渲染的缓存行为，二是项目自带的 603 个测试套件整体通过率。 为什么这样设计？因为云端文生视频是黑盒，结果随机、要联网付费、没法本地回归；而这个项目的差异化恰恰是\"本地渲染 + 工程化审查\"。把 AI 创意环节剥离掉、只压测它的确定性渲染内核，才能看清它真正的工程含量。 二、完整实操：doctor 自检与一个真实的导入坑 安装比我预期顺利，npm install 没有踩编译坑（canvas 和 sharp 都有预编译二进制）。它提供了一个很实用的 npm run doctor 自检命令，返回结构化 JSON，七项检查——node、ffmpeg、ffprobe、canvas、sharp、字体、b4 专用字体——全部为 true，同时诚实标注 Gemini key 不存在，并附带一句\"key 存在不等于配额/账单可用\"。这种\"先体检再干活\"的设计，是它区别于散装脚本的第一个信号。 但我自己写端到端脚本时踩了一个真实的坑：第一版用了 from '../scripts/autopilot core.mjs' 这样的相对导入，Node 直接抛 ERR MODULE NOT FOUND——因为脚本放在 Skill 根目录，正确路径应当是 ./scripts/。改成 ./scripts/autopilot core.mjs 后通过。我把这个第一次失败保留下来，是想说明再成熟的项目，自己写胶水代码时路径解析依然是常见拦路虎。 三、端到端任务：从一段静音频到一支 mp4 我写了一个约 70 行的 ESM 脚本，直接调用项目真实的 autopilot render.mjs 的 render()，全程无 mock，分四步： 1. 合成输入素材（证据②） ：用 ffmpeg f lavfi i sine=frequency=310:duration=0.85 生成一段 0.85 秒的正弦音作为旁白占位。素材由我本地合成、无版权问题、不依赖网络。 2. 声明式分镜 ：构造一个 B1 风格（极简手绘网格纸）的 project.json，640×360、12fps、两个镜头——第一个镜头有手绘文字\"A GOOD IDEA\"和一个带关键帧位移的灯泡图，第二个镜头有火柴人 pose 和文字\"BECOMES A VIDEO.\"，再配上字幕、一个 tap 音效和环境音床。 3. 本地渲染（证据③） ：调用 render()，由 canvas 逐帧绘制、sharp 后处理、ffmpeg 合成，整个过程没有任何 API key 参与。 4. 产物验证（证据④） ：检查输出的 mp4。 最终产物落在 output/preview.mp4， 33109 字节、11 帧 （正好等于 0.85 秒 × 12fps 向上取整），full decode 校验为 pass。除..."
   },
   {
+    "title": "3.5 万 Star 的开源自主渗透 Agent：我读完 24 万行 Go 代码，看它怎么把黑客能力关进笼子",
+    "url": "/articles/2026/12/03/pentagi-autonomous-pentest-agent/",
+    "type": "blog",
+    "date": "2026-12-03",
+    "description": "源码级拆解 vxcontrol/pentagi：一个自托管的自主渗透测试多 Agent 系统（MIT+EULA、3.5 万 Star、Go 24.6 万行、258 个测试、18 个 LLM 适配）。重点不是炫技，而是它如何用 EULA 授权红线、独立 dind 沙箱防逃逸、密钥脱敏、本地模型和执行监督，把高风险攻防能力工程化约束。仅面向合法授权测试，附适用边界。",
+    "excerpt": "源码级拆解 vxcontrol/pentagi：一个自托管的自主渗透测试多 Agent 系统（MIT+EULA、3.5 万 Star、Go 24.6 万行、258 个测试、18 个 LLM 适配）。重点不是炫技，而是它如何用 EULA 授权红线、独立 dind 沙箱防逃逸、密钥脱敏、本地模型和执行监督，把高风险攻防能力工程化约束。仅面向合法授权测试，附适用边界。",
+    "topic": "",
+    "topicSlug": "",
+    "series": "",
+    "tags": [
+      "开源",
+      "AI Agent",
+      "网络安全",
+      "渗透测试",
+      "Go",
+      "Docker",
+      "多智能体"
+    ],
+    "priority": 0,
+    "content": "先把最重要的话说在前面：本文拆解的 PentAGI 是一个 只能用于合法授权渗透测试和安全研究 的开源项目。它的 EULA（最终用户许可协议）写得非常明确——使用者必须获得网络所有者的明确授权，且要自行承担 agent 全部行为的法律责任。我这篇文章只谈架构和工程设计，不提供任何可用于未授权攻击的操作细节。如果你没有自己的靶场或书面授权，这个工具不适合你。 为什么还要认真拆解它？因为\"如何把一个危险的 AI Agent 约束住\"，可能是当下 Agent 工程里最有价值、也最少被讲透的命题。PentAGI 在 GitHub 上已经拿到 35566 Star、5798 Fork ，由迪拜安全工程公司 VXControl 维护，是一个自托管的自主渗透测试多智能体系统。我把整个仓库克隆下来，读了它的 Go 后端、Docker 隔离层、EULA 和测试，下面的结论都基于一手源码。 它要解决的矛盾：自动化与可控不可兼得 渗透测试是一门高度依赖资深工程师经验的手艺：信息收集、漏洞识别、利用、提权、横向移动，每一步都要判断，重复劳动多，知识还难以沉淀。让 AI 来做听起来很美，但真实环境里风险极大——模型可能对生产系统误操作、可能越权、可能把一次授权测试打成安全事故。 市面上现有方案各有短板：nmap、sqlmap 这类单点工具只会执行命令，不会规划和推理；通用 AI Agent 没有攻防领域知识、也没有隔离环境，让它在真实网络里直接跑命令等同于裸奔；传统红队平台是工具集合，而不是能自主\"规划—执行—记忆—复盘\"的智能体。 PentAGI 的切入点，是在 完全隔离、自托管、模型自选 的前提下，用一组专职 AI agent 模拟一支渗透小队的协作。 源码级事实：这是一个 24 万行的严肃工程 先看体量，排除\"玩具项目\"的可能。克隆后实测： 后端是纯 Go， 761 个 Go 文件、约 24.6 万行非测试代码 ，外加 258 个 Go 测试文件； 前端用 React 19，423 个源文件、167 个前端测试； 后端依赖里能看到 gqlgen（GraphQL）、Gin、GORM、pgx、Docker SDK、gorm、OIDC 等成熟组件，不是拼凑； 最新正式版 v2.2.0（2026 年 10 月），从 2025 年 1 月立项至今迭代稳定。 它的存储和可观测性也按企业级搭：PostgreSQL 加 pgvector 做向量记忆，可选 Neo4j（通过 Graphiti）构建主机、服务、漏洞的知识图谱；可观测栈包含 Grafana、Loki、Jaeger、ClickHouse、OpenTelemetry，还能接 Langfuse 做 LLM 链路追踪。LLM 提供商适配目录有 18 个，覆盖 OpenAI、Anthropic、Gemini、AWS Bedrock，以及 DeepSeek、GLM、Kimi、Qwen、MiniMax 等国产模型，更关键的是支持 Ollama 和 vLLM 本地推理 ，意味着整套系统可以完全离线、数据不出内网。 多智能体是怎么分工的 项目根目录的 CLAUDE.md 把协作机制讲得很清楚，权威角色枚举在数据库模型里。它不是一个大模型包打天下，而是一条有层级的 agent 流水线： primary agent 驱动整个流程，把目标拆解成任务； generator 为每个任务生成子任务，refiner 在每完成一步后重新规划，实现动态调整； 子任务一次只跑一个，再分派给专职 agent 执行，包括 pentester（渗透执行）、coder（写代码/脚本）、searcher（检索）、installer（装工具）、memorist（记忆管理）、adviser（顾问建议）、reflector（反思校验）、enricher（信息补充）、reporter（报告）、summarizer（摘要）、tool call fixer（工具调用纠错）等。 工具调用层在 pkg/tools，注册了 terminal、code、browser、memory、web search、graphiti search 等工具，所有 agent 都在 每个流程独立的 Docker 容器 里执行命令，而不是直接跑在宿主机上。这种\"规划者—执行者—反思者\"分离的设计，本身就是一种对单点幻觉的工程化对冲。 最值得讲的部分：五层约束，把能力关进笼子 对安全工具来说，能做什么远没有\"不能做什么\"重要。PentAGI 在五个层面做了约束，这也是我认为它最有参考价值的地方。 第一层：法律边界写进 EULA 它在 MIT 开源协议之外，额外配了一份 EULA。核心条款包括：仅限获得明确授权的渗透测试与安全评估；使用者对 agent 的所有执行和后果负全责，开发方不监督也不承担 agent 行为后果；禁止用于未授权网络访问，违规将被吊销许可并可能面临执法；不得未经充分安全评估就用于关键基础设施和应急系统。它还特别声明： 软件本身不内置网络攻击工具，只是协助下载 Kali Linux 等公开分发的渗透工具 。这等于在法律层面先划清了红线。 第二层：容器隔离与防逃逸，威胁模型写在注释里 这是最见功力的一块。worker daemon.go 里有大段注释直接陈述威胁模..."
+  },
+  {
+    "title": "公众号文章别只存链接：wechat-mp-tools 把正文、图片和 RSS 一起归档",
+    "url": "/articles/2026/12/03/wechat-mp-tools/",
+    "type": "blog",
+    "date": "2026-12-03",
+    "description": "wechat-mp-tools 公众号归档与 RSS 教程：桌面版、Docker 精简服务和源码部署怎么选，附 v2.3.10 健康检查、56 项离线测试、数据库与公网安全边界。",
+    "excerpt": "wechat-mp-tools 公众号归档与 RSS 教程：桌面版、Docker 精简服务和源码部署怎么选，附 v2.3.10 健康检查、56 项离线测试、数据库与公网安全边界。",
+    "topic": "开源实测",
+    "topicSlug": "open-source-review",
+    "series": "",
+    "tags": [
+      "微信公众号",
+      "RSS",
+      "内容归档",
+      "Docker",
+      "开源项目"
+    ],
+    "priority": 0,
+    "content": "收藏公众号文章时，很多人只留下一个链接。真到要查资料时，才发现原文已经删除，图片加载不出来，或者记得读过却再也搜不到。 单篇另存为能解决一时的问题，却很难长期维护。文章多了以后，你还会遇到重复下载、历史文章翻页、图片散落、导出格式不统一和更新漏看。 wechat mp tools 想做的事情更完整：把公众号文章、图片、导出文件、下载历史和 RSS 更新放进一套本地服务。抖音、快手、小红书、B 站和视频号下载是后来扩展的能力，公众号与 RSS 才是这条教程的主线。 它解决的是一条归档链，而不是一个下载按钮 项目由 Flask 提供接口，前端是一套无需构建步骤的单页界面。公众号部分可以拆成四个环节。 登录和账号池是入口。界面显示的是“微信读书账号池”，扫码说明也明确写着使用手机微信授权。源码中的 app mp.py 将这项能力列为“公众号登录（微信读书扫码）”。这与公众号管理员后台的官方授权不是一回事，使用前需要看清登录方式和账号风险。 公众号与文章列表负责找到内容。可以搜索、添加公众号，按时间或数量采集，也可以执行全部关注公众号的增量采集。README 标注了“自动跳过本地已下载文章”和列表缓存，这些设计主要用来减少重复请求。 离线文件决定文章能否真正脱离平台。下载器会保存正文与图片，生成离线 HTML、Markdown 和 PDF，并留下元数据。PDF 依赖 Chromium，这一点后面会单独说明。 RSS 负责后续更新。项目支持按公众号输出 Feed，也有聚合入口，后台调度器可以定时增量抓取。backend/rss feed.py 还实现了输出条数限制、进程内缓存和 ETag/304，阅读器频繁轮询时不必每次重新读取全部历史。 v2.3.10 的启动与离线检查 这次核对的是提交 7d013ac445f5238775a0d74036ac497fa7a5bcb8，backend/config.py 中的版本号为 2.3.10。为了避免读到本机账号配置，验证使用 git archive 生成的干净副本，不包含原有 data/ 目录。 启动公众号专用入口 app mp.py 后，首页返回 HTTP 200，健康接口返回： /api/capabilities 返回 mode=mp only，并列出公众号登录、账号与文章列表、下载导出、RSS 和代理配置。抖音、快手、小红书、B 站、视频号等模块处于禁用状态。 另外运行了文章列表缓存、RSS 头像、微信短链、Markdown/PDF 导出逻辑和图片下载相关的五个测试文件，结果是 56 项全部通过。 这些测试包含本地模拟服务和离线用例，能说明相关模块的一部分回归行为。它们不能证明真实扫码、线上文章列表、微信图片 CDN、账号频控或 Chromium PDF 导出都已经跑通。真实使用仍要从一个账号、一个公众号和少量文章开始。 桌面版、公众号服务和全功能版怎么选 项目提供三类主要形态，选择时先看你要解决的是桌面偶发下载，还是长期运行的更新服务。 形态 能力范围 适合场景 注意事项 桌面 Full 完整平台能力，内置 Chromium 想在 Windows 或 macOS 上直接使用 安装包较大，本次未下载验证 桌面 Lite 完整平台能力，不内置浏览器 本机已有 Chrome 或 Edge 体积较小，PDF 和风控兜底依赖本机浏览器 Docker 公众号版 公众号、文章导出与 RSS NAS、家用服务器、长期定时抓取 默认无 Chromium，PDF 需要额外构建参数 Docker 全功能版 公众号及其他平台、视频转码 确实需要多平台下载和本地转码 依赖更多，资源占用和维护成本更高 如果目标只是公众号归档与 RSS，没有必要一开始就上全功能版。app mp.py 只注册认证、账号、文章、账号池和代理五个相关蓝图。Dockerfile 还在独立构建阶段删除其他平台的后端代码，减少的不只是前端菜单。 最小部署路径 方案一：直接使用桌面客户端 到项目的 Releases 页面 选择对应系统的安装包。README 建议大多数用户选择内置 Chromium 的 Full 版；网络条件有限且本机已有 Chrome 或 Edge 时，可以考虑 Lite 版。 本次没有下载和安装 Release 包，因此安装包是否能在特定系统上正常启动，仍需以对应版本的发布说明和实际安装结果为准。 方案二：源码运行公众号专用服务 需要 PDF 导出或浏览器风控兜底时，再安装 Playwright Chromium： 服务启动后，先检查： macOS 或 Linux 可以把 Invoke RestMethod 换成 curl。确认返回版本和 mp only 后，再打开 http://127.0.0.1:5200。 方案三：Docker Compose 长期运行 Windows PowerShell 对应写法： Compose 默认把端口绑定在 127.0.0.1，数据目录挂载到 deploy/docker/data。升级或重建容器时要保留这个目录。DB TYPE=sqlite 是默认值，数据库文件位于 data/wechat tools.db。 如果必须导出 PDF，把 .env 中的： 然后重新构建。默认的 INST..."
+  },
+  {
+    "title": "两周 2.3k 星的 Rust 原生 YouTube 客户端 Stream Tube：我在无头服务器把它完整编译并跑了 169 个测试",
+    "url": "/articles/2026/12/06/stream-tube-desktop/",
+    "type": "blog",
+    "date": "2026-12-06",
+    "description": "实操任务稿：在一台连 Rust 都没装的无头小服务器上，把 2.3k 星的 Rust+GPUI 原生 YouTube 客户端 Stream-Tube-Desktop 完整编译链接，跑完全部 200 个测试项（169 通过、31 平台忽略、0 失败），并用 file/ldd/strings 验证二进制与内置 SponsorBlock/DeArrow/RYD。完整记录 fontconfig 开发包缺失、磁盘写满、xkbcommon-x11 链接失败、并发 flaky 测试四大真实坑。",
+    "excerpt": "实操任务稿：在一台连 Rust 都没装的无头小服务器上，把 2.3k 星的 Rust+GPUI 原生 YouTube 客户端 Stream-Tube-Desktop 完整编译链接，跑完全部 200 个测试项（169 通过、31 平台忽略、0 失败），并用 file/ldd/strings 验证二进制与内置 SponsorBlock/DeArrow/RYD。完整记录 fontconfig 开发包缺失、磁盘写满、xkbcommon-x11 链接失败、并发 flaky 测试四大真实坑。",
+    "topic": "",
+    "topicSlug": "",
+    "series": "",
+    "tags": [
+      "开源",
+      "Rust",
+      "桌面应用",
+      "实操",
+      "GPUI",
+      "YouTube"
+    ],
+    "priority": 0,
+    "content": "先说我做了什么、结果如何。Stream Tube 是一个 2026 年 11 月 22 日才创建、约两周就涨到 2308 星的 Rust 原生 YouTube 桌面客户端，主打无浏览器、无广告、无追踪，内置 SponsorBlock、DeArrow、Return YouTube Dislike 三大插件。我没有图形界面、也没法真的播放视频，于是把验证目标定在最硬的部分：在一台连 Rust 都没装的无头小服务器上，把它 完整编译链接出来、跑完全部单元测试、再用二进制分析工具验证功能确实被编进去了 。最终结果是——cargo build 产出真实的 x86 64 ELF 可执行文件，cargo test 共 200 个测试项， 169 通过、31 平台相关忽略、0 失败 ，ldd 检查动态库零缺失，strings 从二进制里抠出了三大插件的 API 端点。如果你只想判断它靠不靠谱，看这一段加文末\"谁该用/谁先等等\"；想自己在低配机器上编译，第二、三节的踩坑链能帮你省几个小时。 需要先讲清楚为什么这么测。它是个 GUI 程序，界面用 GPUI 在 GPU 上绘制、视频走 libmpv，无头服务器既没有显示器也没装 libmpv，强行启动窗口没有意义。但一个桌面客户端真正的工程质量——能不能在干净环境编译、依赖是否完整、核心逻辑有没有测试、功能是否真的编译进了二进制——这些恰恰可以在无界面环境客观验证。这比截几张界面图更能说明问题。 一、环境与这次的最小任务 先说清运行环境（证据①），不拿读者的环境冒充我的： 系统：OpenCloudOS 9.4（RPM 系，不是常见的 Ubuntu），2 核、1.9GB 内存、50GB 磁盘 初始状态： 没有 Rust 工具链 ，用 rustup 以 minimal profile 装 stable，实测版本 rustc/cargo 1.100.1 项目：Rust edition 2024，67 个 Rust 源文件、44312 行代码（不含 vendor），依赖 GPUI（gpui kit 0.10）、libmpv、rusqlite、rquickjs、ureq 等 为控制内存和磁盘，全程用 CARGO BUILD JOBS=1 CARGO INCREMENTAL=0 单任务编译 我定义的 最小任务 （成功标准可客观验证）：第一，整个 crate 在干净环境编译链接通过、产出可执行文件；第二，全部单元测试跑通并如实记录结果；第三，用 file、ldd、strings 这些二进制工具证明产物架构正确、动态依赖完整、三大插件功能确实内置。对照基线是项目自带的 200 个测试项，以及 GitHub Actions 里五个 CI 工作流（Windows/Linux/Android/release）的构建方式。 二、完整实操：四个真实的坑 这一节我保留了每一次失败，因为在 RPM 系小机器上编译大型 GPUI 项目，踩的坑和 Ubuntu 完全不同。 第一个坑：运行库在，但开发包缺失。 编译一开始就在 yeslogic fontconfig sys 的 build.rs 崩溃，报 Package fontconfig was not found in the pkg config search path。原因是系统装了 fontconfig 运行库（程序能跑），但没有 fontconfig.pc 这个开发描述文件（编译时 pkg config 要用）。RPM 系里运行库和 devel 包是分开的，我用 dnf 一次性补齐 CI 要求的开发包：fontconfig devel wayland devel libxkbcommon devel vulkan loader devel openssl devel libzstd devel。注意 zstd 的 pkg config 名字是 libzstd 不是 zstd，我中途还专门核对了一次。 第二个坑：磁盘被 GPUI 调试产物写满。 编译到 gpui component 时直接报 No space left on device (os error 28)，磁盘 100% 占满。GPUI 全家桶的 debug 产物非常大，target 目录一度超过 6GB，而这台机器只有 50GB 盘。我的处理是清理可重建的缓存：删掉 /tmp 下的历史 Hugo 构建目录、go build 缓存、uv 包缓存，再删掉 target/debug/incremental 增量编译目录（占 1.3GB，依赖的 build 产物保留），腾出约 5GB 后用 CARGO INCREMENTAL=0 关闭增量编译重新跑。 第三个坑：代码全编译过，却卡在最后链接。 依赖和本 crate 的 Rust 代码都编译成功后，链接器报错 rust lld: error: unable to find library lxkbcommon x11。这是又一个\"运行库 vs 开发库\"问题，补装 libxkbcommon x11 devel 后链接通过。这个坑很典型：编译错误和链接错误是两回事，前者看 Rust 代码，后者看系统 .so 开发库齐不齐。 第四个不是环境坑，是测试本身的问题 ，放到..."
+  },
+  {
     "title": "关于本站",
     "url": "/about.html",
     "type": "page",
@@ -11346,25 +11409,5 @@
     ],
     "priority": 0,
     "content": "附录E：常见问题 FAQ 概述 本附录收集了 Spring Boot 4 升级和使用过程中的常见问题及解决方案。 E.1 升级相关 Q1: 必须升级到 Java 21 吗？ A : 是的，Spring Boot 4 要求最低 Java 21。 原因 : 虚拟线程是 Java 21 的核心特性 Record 模式匹配需要 Java 21 性能优化依赖 Java 21 的改进 迁移建议 : Q2: 升级后应用无法启动？ A : 检查以下几点： 1. JDK 版本 : 2. Maven/Gradle 版本 : 3. 依赖冲突 : Q3: 第三方库不兼容怎么办？ A : 三种解决方案： 1. 升级库版本 : 2. 排除冲突依赖 : 3. 暂时降级 Spring Boot （不推荐） E.2 虚拟线程问题 Q4: 如何验证虚拟线程已启用？ A : 多种验证方法： 方法1: 代码检查 : 方法2: 日志检查 : 方法3: Actuator : Q5: 虚拟线程性能没有提升？ A : 检查以下几点： 1. 应用类型 : CPU 密集型应用收益不明显 2. synchronized 使用 : 导致线程固定 3. 连接池配置 : 可能成为瓶颈 诊断 : Q6: 虚拟线程数量过多导致内存问题？ A : 虚拟线程本身占用很少（ 1KB），但要注意： 1. ThreadLocal 清理 : 2. 限制并发数 : E.3 性能问题 Q7: 启动时间没有明显改善？ A : 尝试以下优化： 1. 启用 AOT : 2. 使用 Native Image : 3. 优化依赖 : Q8: 运行时性能反而下降？ A : 可能的原因： 1. 未启用虚拟线程 : 2. 连接池配置不当 : 3. synchronized 过多 : 使用 Lock 替代 E.4 数据库问题 Q9: 数据库连接池耗尽？ A : 虚拟线程下需要调整配置： 原因 : 虚拟线程可以用更少的连接处理更多请求 Q10: 事务超时？ A : 检查事务配置： E.5 安全问题 Q11: Security 配置报错？ A : 使用新的 Lambda DSL： 错误代码 : 正确代码 : Q12: JWT 验证失败？ A : 检查密钥配置： E.6 部署问题 Q13: Docker 镜像过大？ A : 使用多阶段构建： 或使用 Native Image : Q14: Kubernetes 健康检查失败？ A : 配置正确的探针： Kubernetes : E.7 监控问题 Q15: Prometheus 指标缺失？ A : 确保配置正确： Q16: 追踪信息不显示？ A : 启用追踪： E.8 迁移问题 Q17: 迁移需要多长时间？ A : 根据项目规模： 项目规模 预估时间 说明 小型 ( 50K 行) 6 8 周 分模块迁移 Q18: 可以部分迁移吗？ A : 可以，建议策略： 1. 先迁移独立模块 2. 逐步迁移核心服务 3. 最后迁移遗留系统 E.9 最佳实践 Q19: 什么时候应该升级？ A : 推荐场景： ✅ 立即升级 : I/O 密集型应用 高并发服务 微服务架构 ⚠️ 谨慎评估 : CPU 密集型应用 大量使用废弃 API 第三方库依赖多 ❌ 暂缓升级 : 稳定运行的遗留系统 团队不熟悉 Java 21 第三方库不兼容 Q20: 如何最大化性能收益？ A : 关键点： 1. 启用虚拟线程 2. 优化连接池 3. 使用 Native Image 4. 监控和调优 预期收益 : 吞吐量: 2 5 倍 延迟: 50 80% 降低 内存: 30 50% 节省 E.10 获取帮助 官方资源 Spring Boot 文档 Spring Framework 文档 Java 21 文档 社区支持 Stack Overflow Spring 论坛 GitHub Issues 最后更新 : 2024 12 24 版本 : Spring Boot 4.0.0 相关章节 : 第17章：从 Spring Boot 3 迁移 附录A：完整对比表 附录B：虚拟线程最佳实践"
-  },
-  {
-    "title": "公众号文章别只存链接：wechat-mp-tools 把正文、图片和 RSS 一起归档",
-    "url": "/articles/2026/12/03/wechat-mp-tools/",
-    "type": "blog",
-    "date": "2026-12-03",
-    "description": "wechat-mp-tools 公众号归档与 RSS 教程：桌面版、Docker 精简服务和源码部署怎么选，附 v2.3.10 健康检查、56 项离线测试、数据库与公网安全边界。",
-    "excerpt": "wechat-mp-tools 公众号归档与 RSS 教程：桌面版、Docker 精简服务和源码部署怎么选，附 v2.3.10 健康检查、56 项离线测试、数据库与公网安全边界。",
-    "topic": "开源实测",
-    "topicSlug": "open-source-review",
-    "series": "",
-    "tags": [
-      "微信公众号",
-      "RSS",
-      "内容归档",
-      "Docker",
-      "开源项目"
-    ],
-    "priority": 0,
-    "content": "收藏公众号文章时，很多人只留下一个链接。真到要查资料时，才发现原文已经删除，图片加载不出来，或者记得读过却再也搜不到。 单篇另存为能解决一时的问题，却很难长期维护。文章多了以后，你还会遇到重复下载、历史文章翻页、图片散落、导出格式不统一和更新漏看。 wechat mp tools 想做的事情更完整：把公众号文章、图片、导出文件、下载历史和 RSS 更新放进一套本地服务。抖音、快手、小红书、B 站和视频号下载是后来扩展的能力，公众号与 RSS 才是这条教程的主线。 它解决的是一条归档链，而不是一个下载按钮 项目由 Flask 提供接口，前端是一套无需构建步骤的单页界面。公众号部分可以拆成四个环节。 登录和账号池是入口。界面显示的是“微信读书账号池”，扫码说明也明确写着使用手机微信授权。源码中的 app mp.py 将这项能力列为“公众号登录（微信读书扫码）”。这与公众号管理员后台的官方授权不是一回事，使用前需要看清登录方式和账号风险。 公众号与文章列表负责找到内容。可以搜索、添加公众号，按时间或数量采集，也可以执行全部关注公众号的增量采集。README 标注了“自动跳过本地已下载文章”和列表缓存，这些设计主要用来减少重复请求。 离线文件决定文章能否真正脱离平台。下载器会保存正文与图片，生成离线 HTML、Markdown 和 PDF，并留下元数据。PDF 依赖 Chromium，这一点后面会单独说明。 RSS 负责后续更新。项目支持按公众号输出 Feed，也有聚合入口，后台调度器可以定时增量抓取。backend/rss feed.py 还实现了输出条数限制、进程内缓存和 ETag/304，阅读器频繁轮询时不必每次重新读取全部历史。 v2.3.10 的启动与离线检查 这次核对的是提交 7d013ac445f5238775a0d74036ac497fa7a5bcb8，backend/config.py 中的版本号为 2.3.10。为了避免读到本机账号配置，验证使用 git archive 生成的干净副本，不包含原有 data/ 目录。 启动公众号专用入口 app mp.py 后，首页返回 HTTP 200，健康接口返回： /api/capabilities 返回 mode=mp only，并列出公众号登录、账号与文章列表、下载导出、RSS 和代理配置。抖音、快手、小红书、B 站、视频号等模块处于禁用状态。 另外运行了文章列表缓存、RSS 头像、微信短链、Markdown/PDF 导出逻辑和图片下载相关的五个测试文件，结果是 56 项全部通过。 这些测试包含本地模拟服务和离线用例，能说明相关模块的一部分回归行为。它们不能证明真实扫码、线上文章列表、微信图片 CDN、账号频控或 Chromium PDF 导出都已经跑通。真实使用仍要从一个账号、一个公众号和少量文章开始。 桌面版、公众号服务和全功能版怎么选 项目提供三类主要形态，选择时先看你要解决的是桌面偶发下载，还是长期运行的更新服务。 形态 能力范围 适合场景 注意事项 桌面 Full 完整平台能力，内置 Chromium 想在 Windows 或 macOS 上直接使用 安装包较大，本次未下载验证 桌面 Lite 完整平台能力，不内置浏览器 本机已有 Chrome 或 Edge 体积较小，PDF 和风控兜底依赖本机浏览器 Docker 公众号版 公众号、文章导出与 RSS NAS、家用服务器、长期定时抓取 默认无 Chromium，PDF 需要额外构建参数 Docker 全功能版 公众号及其他平台、视频转码 确实需要多平台下载和本地转码 依赖更多，资源占用和维护成本更高 如果目标只是公众号归档与 RSS，没有必要一开始就上全功能版。app mp.py 只注册认证、账号、文章、账号池和代理五个相关蓝图。Dockerfile 还在独立构建阶段删除其他平台的后端代码，减少的不只是前端菜单。 最小部署路径 方案一：直接使用桌面客户端 到项目的 Releases 页面 选择对应系统的安装包。README 建议大多数用户选择内置 Chromium 的 Full 版；网络条件有限且本机已有 Chrome 或 Edge 时，可以考虑 Lite 版。 本次没有下载和安装 Release 包，因此安装包是否能在特定系统上正常启动，仍需以对应版本的发布说明和实际安装结果为准。 方案二：源码运行公众号专用服务 需要 PDF 导出或浏览器风控兜底时，再安装 Playwright Chromium： 服务启动后，先检查： macOS 或 Linux 可以把 Invoke RestMethod 换成 curl。确认返回版本和 mp only 后，再打开 http://127.0.0.1:5200。 方案三：Docker Compose 长期运行 Windows PowerShell 对应写法： Compose 默认把端口绑定在 127.0.0.1，数据目录挂载到 deploy/docker/data。升级或重建容器时要保留这个目录。DB TYPE=sqlite 是默认值，数据库文件位于 data/wechat tools.db。 如果必须导出 PDF，把 .env 中的： 然后重新构建。默认的 INST..."
   }
 ]

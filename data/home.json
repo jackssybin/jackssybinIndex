@@ -1,6 +1,49 @@
 {
   "allArticles": [
     {
+      "title": "两周 2.3k 星的 Rust 原生 YouTube 客户端 Stream Tube：我在无头服务器把它完整编译并跑了 169 个测试",
+      "url": "/articles/2026/12/06/stream-tube-desktop/",
+      "type": "blog",
+      "date": "2026-12-06",
+      "description": "实操任务稿：在一台连 Rust 都没装的无头小服务器上，把 2.3k 星的 Rust+GPUI 原生 YouTube 客户端 Stream-Tube-Desktop 完整编译链接，跑完全部 200 个测试项（169 通过、31 平台忽略、0 失败），并用 file/ldd/strings 验证二进制与内置 SponsorBlock/DeArrow/RYD。完整记录 fontconfig 开发包缺失、磁盘写满、xkbcommon-x11 链接失败、并发 flaky 测试四大真实坑。",
+      "excerpt": "实操任务稿：在一台连 Rust 都没装的无头小服务器上，把 2.3k 星的 Rust+GPUI 原生 YouTube 客户端 Stream-Tube-Desktop 完整编译链接，跑完全部 200 个测试项（169 通过、31 平台忽略、0 失败），并用 file/ldd/strings 验证二进制与内置 SponsorBlock/DeArrow/RYD。完整记录 fontconfig 开发包缺失、磁盘写满、xkbcommon-x11 链接失败、并发 flaky 测试四大真实坑。",
+      "topic": "",
+      "topicSlug": "",
+      "series": "",
+      "tags": [
+        "开源",
+        "Rust",
+        "桌面应用",
+        "实操",
+        "GPUI",
+        "YouTube"
+      ],
+      "priority": 0,
+      "content": "先说我做了什么、结果如何。Stream Tube 是一个 2026 年 11 月 22 日才创建、约两周就涨到 2308 星的 Rust 原生 YouTube 桌面客户端，主打无浏览器、无广告、无追踪，内置 SponsorBlock、DeArrow、Return YouTube Dislike 三大插件。我没有图形界面、也没法真的播放视频，于是把验证目标定在最硬的部分：在一台连 Rust 都没装的无头小服务器上，把它 完整编译链接出来、跑完全部单元测试、再用二进制分析工具验证功能确实被编进去了 。最终结果是——cargo build 产出真实的 x86 64 ELF 可执行文件，cargo test 共 200 个测试项， 169 通过、31 平台相关忽略、0 失败 ，ldd 检查动态库零缺失，strings 从二进制里抠出了三大插件的 API 端点。如果你只想判断它靠不靠谱，看这一段加文末\"谁该用/谁先等等\"；想自己在低配机器上编译，第二、三节的踩坑链能帮你省几个小时。 需要先讲清楚为什么这么测。它是个 GUI 程序，界面用 GPUI 在 GPU 上绘制、视频走 libmpv，无头服务器既没有显示器也没装 libmpv，强行启动窗口没有意义。但一个桌面客户端真正的工程质量——能不能在干净环境编译、依赖是否完整、核心逻辑有没有测试、功能是否真的编译进了二进制——这些恰恰可以在无界面环境客观验证。这比截几张界面图更能说明问题。 一、环境与这次的最小任务 先说清运行环境（证据①），不拿读者的环境冒充我的： 系统：OpenCloudOS 9.4（RPM 系，不是常见的 Ubuntu），2 核、1.9GB 内存、50GB 磁盘 初始状态： 没有 Rust 工具链 ，用 rustup 以 minimal profile 装 stable，实测版本 rustc/cargo 1.100.1 项目：Rust edition 2024，67 个 Rust 源文件、44312 行代码（不含 vendor），依赖 GPUI（gpui kit 0.10）、libmpv、rusqlite、rquickjs、ureq 等 为控制内存和磁盘，全程用 CARGO BUILD JOBS=1 CARGO INCREMENTAL=0 单任务编译 我定义的 最小任务 （成功标准可客观验证）：第一，整个 crate 在干净环境编译链接通过、产出可执行文件；第二，全部单元测试跑通并如实记录结果；第三，用 file、ldd、strings 这些二进制工具证明产物架构正确、动态依赖完整、三大插件功能确实内置。对照基线是项目自带的 200 个测试项，以及 GitHub Actions 里五个 CI 工作流（Windows/Linux/Android/release）的构建方式。 二、完整实操：四个真实的坑 这一节我保留了每一次失败，因为在 RPM 系小机器上编译大型 GPUI 项目，踩的坑和 Ubuntu 完全不同。 第一个坑：运行库在，但开发包缺失。 编译一开始就在 yeslogic fontconfig sys 的 build.rs 崩溃，报 Package fontconfig was not found in the pkg config search path。原因是系统装了 fontconfig 运行库（程序能跑），但没有 fontconfig.pc 这个开发描述文件（编译时 pkg config 要用）。RPM 系里运行库和 devel 包是分开的，我用 dnf 一次性补齐 CI 要求的开发包：fontconfig devel wayland devel libxkbcommon devel vulkan loader devel openssl devel libzstd devel。注意 zstd 的 pkg config 名字是 libzstd 不是 zstd，我中途还专门核对了一次。 第二个坑：磁盘被 GPUI 调试产物写满。 编译到 gpui component 时直接报 No space left on device (os error 28)，磁盘 100% 占满。GPUI 全家桶的 debug 产物非常大，target 目录一度超过 6GB，而这台机器只有 50GB 盘。我的处理是清理可重建的缓存：删掉 /tmp 下的历史 Hugo 构建目录、go build 缓存、uv 包缓存，再删掉 target/debug/incremental 增量编译目录（占 1.3GB，依赖的 build 产物保留），腾出约 5GB 后用 CARGO INCREMENTAL=0 关闭增量编译重新跑。 第三个坑：代码全编译过，却卡在最后链接。 依赖和本 crate 的 Rust 代码都编译成功后，链接器报错 rust lld: error: unable to find library lxkbcommon x11。这是又一个\"运行库 vs 开发库\"问题，补装 libxkbcommon x11 devel 后链接通过。这个坑很典型：编译错误和链接错误是两回事，前者看 Rust 代码，后者看系统 .so 开发库齐不齐。 第四个不是环境坑，是测试本身的问题 ，放到..."
+    },
+    {
+      "title": "3.5 万 Star 的开源自主渗透 Agent：我读完 24 万行 Go 代码，看它怎么把黑客能力关进笼子",
+      "url": "/articles/2026/12/03/pentagi-autonomous-pentest-agent/",
+      "type": "blog",
+      "date": "2026-12-03",
+      "description": "源码级拆解 vxcontrol/pentagi：一个自托管的自主渗透测试多 Agent 系统（MIT+EULA、3.5 万 Star、Go 24.6 万行、258 个测试、18 个 LLM 适配）。重点不是炫技，而是它如何用 EULA 授权红线、独立 dind 沙箱防逃逸、密钥脱敏、本地模型和执行监督，把高风险攻防能力工程化约束。仅面向合法授权测试，附适用边界。",
+      "excerpt": "源码级拆解 vxcontrol/pentagi：一个自托管的自主渗透测试多 Agent 系统（MIT+EULA、3.5 万 Star、Go 24.6 万行、258 个测试、18 个 LLM 适配）。重点不是炫技，而是它如何用 EULA 授权红线、独立 dind 沙箱防逃逸、密钥脱敏、本地模型和执行监督，把高风险攻防能力工程化约束。仅面向合法授权测试，附适用边界。",
+      "topic": "",
+      "topicSlug": "",
+      "series": "",
+      "tags": [
+        "开源",
+        "AI Agent",
+        "网络安全",
+        "渗透测试",
+        "Go",
+        "Docker",
+        "多智能体"
+      ],
+      "priority": 0,
+      "content": "先把最重要的话说在前面：本文拆解的 PentAGI 是一个 只能用于合法授权渗透测试和安全研究 的开源项目。它的 EULA（最终用户许可协议）写得非常明确——使用者必须获得网络所有者的明确授权，且要自行承担 agent 全部行为的法律责任。我这篇文章只谈架构和工程设计，不提供任何可用于未授权攻击的操作细节。如果你没有自己的靶场或书面授权，这个工具不适合你。 为什么还要认真拆解它？因为\"如何把一个危险的 AI Agent 约束住\"，可能是当下 Agent 工程里最有价值、也最少被讲透的命题。PentAGI 在 GitHub 上已经拿到 35566 Star、5798 Fork ，由迪拜安全工程公司 VXControl 维护，是一个自托管的自主渗透测试多智能体系统。我把整个仓库克隆下来，读了它的 Go 后端、Docker 隔离层、EULA 和测试，下面的结论都基于一手源码。 它要解决的矛盾：自动化与可控不可兼得 渗透测试是一门高度依赖资深工程师经验的手艺：信息收集、漏洞识别、利用、提权、横向移动，每一步都要判断，重复劳动多，知识还难以沉淀。让 AI 来做听起来很美，但真实环境里风险极大——模型可能对生产系统误操作、可能越权、可能把一次授权测试打成安全事故。 市面上现有方案各有短板：nmap、sqlmap 这类单点工具只会执行命令，不会规划和推理；通用 AI Agent 没有攻防领域知识、也没有隔离环境，让它在真实网络里直接跑命令等同于裸奔；传统红队平台是工具集合，而不是能自主\"规划—执行—记忆—复盘\"的智能体。 PentAGI 的切入点，是在 完全隔离、自托管、模型自选 的前提下，用一组专职 AI agent 模拟一支渗透小队的协作。 源码级事实：这是一个 24 万行的严肃工程 先看体量，排除\"玩具项目\"的可能。克隆后实测： 后端是纯 Go， 761 个 Go 文件、约 24.6 万行非测试代码 ，外加 258 个 Go 测试文件； 前端用 React 19，423 个源文件、167 个前端测试； 后端依赖里能看到 gqlgen（GraphQL）、Gin、GORM、pgx、Docker SDK、gorm、OIDC 等成熟组件，不是拼凑； 最新正式版 v2.2.0（2026 年 10 月），从 2025 年 1 月立项至今迭代稳定。 它的存储和可观测性也按企业级搭：PostgreSQL 加 pgvector 做向量记忆，可选 Neo4j（通过 Graphiti）构建主机、服务、漏洞的知识图谱；可观测栈包含 Grafana、Loki、Jaeger、ClickHouse、OpenTelemetry，还能接 Langfuse 做 LLM 链路追踪。LLM 提供商适配目录有 18 个，覆盖 OpenAI、Anthropic、Gemini、AWS Bedrock，以及 DeepSeek、GLM、Kimi、Qwen、MiniMax 等国产模型，更关键的是支持 Ollama 和 vLLM 本地推理 ，意味着整套系统可以完全离线、数据不出内网。 多智能体是怎么分工的 项目根目录的 CLAUDE.md 把协作机制讲得很清楚，权威角色枚举在数据库模型里。它不是一个大模型包打天下，而是一条有层级的 agent 流水线： primary agent 驱动整个流程，把目标拆解成任务； generator 为每个任务生成子任务，refiner 在每完成一步后重新规划，实现动态调整； 子任务一次只跑一个，再分派给专职 agent 执行，包括 pentester（渗透执行）、coder（写代码/脚本）、searcher（检索）、installer（装工具）、memorist（记忆管理）、adviser（顾问建议）、reflector（反思校验）、enricher（信息补充）、reporter（报告）、summarizer（摘要）、tool call fixer（工具调用纠错）等。 工具调用层在 pkg/tools，注册了 terminal、code、browser、memory、web search、graphiti search 等工具，所有 agent 都在 每个流程独立的 Docker 容器 里执行命令，而不是直接跑在宿主机上。这种\"规划者—执行者—反思者\"分离的设计，本身就是一种对单点幻觉的工程化对冲。 最值得讲的部分：五层约束，把能力关进笼子 对安全工具来说，能做什么远没有\"不能做什么\"重要。PentAGI 在五个层面做了约束，这也是我认为它最有参考价值的地方。 第一层：法律边界写进 EULA 它在 MIT 开源协议之外，额外配了一份 EULA。核心条款包括：仅限获得明确授权的渗透测试与安全评估；使用者对 agent 的所有执行和后果负全责，开发方不监督也不承担 agent 行为后果；禁止用于未授权网络访问，违规将被吊销许可并可能面临执法；不得未经充分安全评估就用于关键基础设施和应急系统。它还特别声明： 软件本身不内置网络攻击工具，只是协助下载 Kali Linux 等公开分发的渗透工具 。这等于在法律层面先划清了红线。 第二层：容器隔离与防逃逸，威胁模型写在注释里 这是最见功力的一块。worker daemon.go 里有大段注释直接陈述威胁模..."
+    },
+    {
       "title": "公众号文章别只存链接：wechat-mp-tools 把正文、图片和 RSS 一起归档",
       "url": "/articles/2026/12/03/wechat-mp-tools/",
       "type": "blog",
@@ -6126,6 +6169,49 @@
   ],
   "articles": [
     {
+      "title": "两周 2.3k 星的 Rust 原生 YouTube 客户端 Stream Tube：我在无头服务器把它完整编译并跑了 169 个测试",
+      "url": "/articles/2026/12/06/stream-tube-desktop/",
+      "type": "blog",
+      "date": "2026-12-06",
+      "description": "实操任务稿：在一台连 Rust 都没装的无头小服务器上，把 2.3k 星的 Rust+GPUI 原生 YouTube 客户端 Stream-Tube-Desktop 完整编译链接，跑完全部 200 个测试项（169 通过、31 平台忽略、0 失败），并用 file/ldd/strings 验证二进制与内置 SponsorBlock/DeArrow/RYD。完整记录 fontconfig 开发包缺失、磁盘写满、xkbcommon-x11 链接失败、并发 flaky 测试四大真实坑。",
+      "excerpt": "实操任务稿：在一台连 Rust 都没装的无头小服务器上，把 2.3k 星的 Rust+GPUI 原生 YouTube 客户端 Stream-Tube-Desktop 完整编译链接，跑完全部 200 个测试项（169 通过、31 平台忽略、0 失败），并用 file/ldd/strings 验证二进制与内置 SponsorBlock/DeArrow/RYD。完整记录 fontconfig 开发包缺失、磁盘写满、xkbcommon-x11 链接失败、并发 flaky 测试四大真实坑。",
+      "topic": "",
+      "topicSlug": "",
+      "series": "",
+      "tags": [
+        "开源",
+        "Rust",
+        "桌面应用",
+        "实操",
+        "GPUI",
+        "YouTube"
+      ],
+      "priority": 0,
+      "content": "先说我做了什么、结果如何。Stream Tube 是一个 2026 年 11 月 22 日才创建、约两周就涨到 2308 星的 Rust 原生 YouTube 桌面客户端，主打无浏览器、无广告、无追踪，内置 SponsorBlock、DeArrow、Return YouTube Dislike 三大插件。我没有图形界面、也没法真的播放视频，于是把验证目标定在最硬的部分：在一台连 Rust 都没装的无头小服务器上，把它 完整编译链接出来、跑完全部单元测试、再用二进制分析工具验证功能确实被编进去了 。最终结果是——cargo build 产出真实的 x86 64 ELF 可执行文件，cargo test 共 200 个测试项， 169 通过、31 平台相关忽略、0 失败 ，ldd 检查动态库零缺失，strings 从二进制里抠出了三大插件的 API 端点。如果你只想判断它靠不靠谱，看这一段加文末\"谁该用/谁先等等\"；想自己在低配机器上编译，第二、三节的踩坑链能帮你省几个小时。 需要先讲清楚为什么这么测。它是个 GUI 程序，界面用 GPUI 在 GPU 上绘制、视频走 libmpv，无头服务器既没有显示器也没装 libmpv，强行启动窗口没有意义。但一个桌面客户端真正的工程质量——能不能在干净环境编译、依赖是否完整、核心逻辑有没有测试、功能是否真的编译进了二进制——这些恰恰可以在无界面环境客观验证。这比截几张界面图更能说明问题。 一、环境与这次的最小任务 先说清运行环境（证据①），不拿读者的环境冒充我的： 系统：OpenCloudOS 9.4（RPM 系，不是常见的 Ubuntu），2 核、1.9GB 内存、50GB 磁盘 初始状态： 没有 Rust 工具链 ，用 rustup 以 minimal profile 装 stable，实测版本 rustc/cargo 1.100.1 项目：Rust edition 2024，67 个 Rust 源文件、44312 行代码（不含 vendor），依赖 GPUI（gpui kit 0.10）、libmpv、rusqlite、rquickjs、ureq 等 为控制内存和磁盘，全程用 CARGO BUILD JOBS=1 CARGO INCREMENTAL=0 单任务编译 我定义的 最小任务 （成功标准可客观验证）：第一，整个 crate 在干净环境编译链接通过、产出可执行文件；第二，全部单元测试跑通并如实记录结果；第三，用 file、ldd、strings 这些二进制工具证明产物架构正确、动态依赖完整、三大插件功能确实内置。对照基线是项目自带的 200 个测试项，以及 GitHub Actions 里五个 CI 工作流（Windows/Linux/Android/release）的构建方式。 二、完整实操：四个真实的坑 这一节我保留了每一次失败，因为在 RPM 系小机器上编译大型 GPUI 项目，踩的坑和 Ubuntu 完全不同。 第一个坑：运行库在，但开发包缺失。 编译一开始就在 yeslogic fontconfig sys 的 build.rs 崩溃，报 Package fontconfig was not found in the pkg config search path。原因是系统装了 fontconfig 运行库（程序能跑），但没有 fontconfig.pc 这个开发描述文件（编译时 pkg config 要用）。RPM 系里运行库和 devel 包是分开的，我用 dnf 一次性补齐 CI 要求的开发包：fontconfig devel wayland devel libxkbcommon devel vulkan loader devel openssl devel libzstd devel。注意 zstd 的 pkg config 名字是 libzstd 不是 zstd，我中途还专门核对了一次。 第二个坑：磁盘被 GPUI 调试产物写满。 编译到 gpui component 时直接报 No space left on device (os error 28)，磁盘 100% 占满。GPUI 全家桶的 debug 产物非常大，target 目录一度超过 6GB，而这台机器只有 50GB 盘。我的处理是清理可重建的缓存：删掉 /tmp 下的历史 Hugo 构建目录、go build 缓存、uv 包缓存，再删掉 target/debug/incremental 增量编译目录（占 1.3GB，依赖的 build 产物保留），腾出约 5GB 后用 CARGO INCREMENTAL=0 关闭增量编译重新跑。 第三个坑：代码全编译过，却卡在最后链接。 依赖和本 crate 的 Rust 代码都编译成功后，链接器报错 rust lld: error: unable to find library lxkbcommon x11。这是又一个\"运行库 vs 开发库\"问题，补装 libxkbcommon x11 devel 后链接通过。这个坑很典型：编译错误和链接错误是两回事，前者看 Rust 代码，后者看系统 .so 开发库齐不齐。 第四个不是环境坑，是测试本身的问题 ，放到..."
+    },
+    {
+      "title": "3.5 万 Star 的开源自主渗透 Agent：我读完 24 万行 Go 代码，看它怎么把黑客能力关进笼子",
+      "url": "/articles/2026/12/03/pentagi-autonomous-pentest-agent/",
+      "type": "blog",
+      "date": "2026-12-03",
+      "description": "源码级拆解 vxcontrol/pentagi：一个自托管的自主渗透测试多 Agent 系统（MIT+EULA、3.5 万 Star、Go 24.6 万行、258 个测试、18 个 LLM 适配）。重点不是炫技，而是它如何用 EULA 授权红线、独立 dind 沙箱防逃逸、密钥脱敏、本地模型和执行监督，把高风险攻防能力工程化约束。仅面向合法授权测试，附适用边界。",
+      "excerpt": "源码级拆解 vxcontrol/pentagi：一个自托管的自主渗透测试多 Agent 系统（MIT+EULA、3.5 万 Star、Go 24.6 万行、258 个测试、18 个 LLM 适配）。重点不是炫技，而是它如何用 EULA 授权红线、独立 dind 沙箱防逃逸、密钥脱敏、本地模型和执行监督，把高风险攻防能力工程化约束。仅面向合法授权测试，附适用边界。",
+      "topic": "",
+      "topicSlug": "",
+      "series": "",
+      "tags": [
+        "开源",
+        "AI Agent",
+        "网络安全",
+        "渗透测试",
+        "Go",
+        "Docker",
+        "多智能体"
+      ],
+      "priority": 0,
+      "content": "先把最重要的话说在前面：本文拆解的 PentAGI 是一个 只能用于合法授权渗透测试和安全研究 的开源项目。它的 EULA（最终用户许可协议）写得非常明确——使用者必须获得网络所有者的明确授权，且要自行承担 agent 全部行为的法律责任。我这篇文章只谈架构和工程设计，不提供任何可用于未授权攻击的操作细节。如果你没有自己的靶场或书面授权，这个工具不适合你。 为什么还要认真拆解它？因为\"如何把一个危险的 AI Agent 约束住\"，可能是当下 Agent 工程里最有价值、也最少被讲透的命题。PentAGI 在 GitHub 上已经拿到 35566 Star、5798 Fork ，由迪拜安全工程公司 VXControl 维护，是一个自托管的自主渗透测试多智能体系统。我把整个仓库克隆下来，读了它的 Go 后端、Docker 隔离层、EULA 和测试，下面的结论都基于一手源码。 它要解决的矛盾：自动化与可控不可兼得 渗透测试是一门高度依赖资深工程师经验的手艺：信息收集、漏洞识别、利用、提权、横向移动，每一步都要判断，重复劳动多，知识还难以沉淀。让 AI 来做听起来很美，但真实环境里风险极大——模型可能对生产系统误操作、可能越权、可能把一次授权测试打成安全事故。 市面上现有方案各有短板：nmap、sqlmap 这类单点工具只会执行命令，不会规划和推理；通用 AI Agent 没有攻防领域知识、也没有隔离环境，让它在真实网络里直接跑命令等同于裸奔；传统红队平台是工具集合，而不是能自主\"规划—执行—记忆—复盘\"的智能体。 PentAGI 的切入点，是在 完全隔离、自托管、模型自选 的前提下，用一组专职 AI agent 模拟一支渗透小队的协作。 源码级事实：这是一个 24 万行的严肃工程 先看体量，排除\"玩具项目\"的可能。克隆后实测： 后端是纯 Go， 761 个 Go 文件、约 24.6 万行非测试代码 ，外加 258 个 Go 测试文件； 前端用 React 19，423 个源文件、167 个前端测试； 后端依赖里能看到 gqlgen（GraphQL）、Gin、GORM、pgx、Docker SDK、gorm、OIDC 等成熟组件，不是拼凑； 最新正式版 v2.2.0（2026 年 10 月），从 2025 年 1 月立项至今迭代稳定。 它的存储和可观测性也按企业级搭：PostgreSQL 加 pgvector 做向量记忆，可选 Neo4j（通过 Graphiti）构建主机、服务、漏洞的知识图谱；可观测栈包含 Grafana、Loki、Jaeger、ClickHouse、OpenTelemetry，还能接 Langfuse 做 LLM 链路追踪。LLM 提供商适配目录有 18 个，覆盖 OpenAI、Anthropic、Gemini、AWS Bedrock，以及 DeepSeek、GLM、Kimi、Qwen、MiniMax 等国产模型，更关键的是支持 Ollama 和 vLLM 本地推理 ，意味着整套系统可以完全离线、数据不出内网。 多智能体是怎么分工的 项目根目录的 CLAUDE.md 把协作机制讲得很清楚，权威角色枚举在数据库模型里。它不是一个大模型包打天下，而是一条有层级的 agent 流水线： primary agent 驱动整个流程，把目标拆解成任务； generator 为每个任务生成子任务，refiner 在每完成一步后重新规划，实现动态调整； 子任务一次只跑一个，再分派给专职 agent 执行，包括 pentester（渗透执行）、coder（写代码/脚本）、searcher（检索）、installer（装工具）、memorist（记忆管理）、adviser（顾问建议）、reflector（反思校验）、enricher（信息补充）、reporter（报告）、summarizer（摘要）、tool call fixer（工具调用纠错）等。 工具调用层在 pkg/tools，注册了 terminal、code、browser、memory、web search、graphiti search 等工具，所有 agent 都在 每个流程独立的 Docker 容器 里执行命令，而不是直接跑在宿主机上。这种\"规划者—执行者—反思者\"分离的设计，本身就是一种对单点幻觉的工程化对冲。 最值得讲的部分：五层约束，把能力关进笼子 对安全工具来说，能做什么远没有\"不能做什么\"重要。PentAGI 在五个层面做了约束，这也是我认为它最有参考价值的地方。 第一层：法律边界写进 EULA 它在 MIT 开源协议之外，额外配了一份 EULA。核心条款包括：仅限获得明确授权的渗透测试与安全评估；使用者对 agent 的所有执行和后果负全责，开发方不监督也不承担 agent 行为后果；禁止用于未授权网络访问，违规将被吊销许可并可能面临执法；不得未经充分安全评估就用于关键基础设施和应急系统。它还特别声明： 软件本身不内置网络攻击工具，只是协助下载 Kali Linux 等公开分发的渗透工具 。这等于在法律层面先划清了红线。 第二层：容器隔离与防逃逸，威胁模型写在注释里 这是最见功力的一块。worker daemon.go 里有大段注释直接陈述威胁模..."
+    },
+    {
       "title": "公众号文章别只存链接：wechat-mp-tools 把正文、图片和 RSS 一起归档",
       "url": "/articles/2026/12/03/wechat-mp-tools/",
       "type": "blog",
@@ -6516,55 +6602,52 @@
       ],
       "priority": 0,
       "content": "用 AI 画图的人大概都遇到过这个卡点：模型不缺，缺的是 参考图 。你想让角色摆出某个特定姿势、穿上某套衣服、保持一张稳定的脸，光靠文字提示词往往力不从心，得去找人体素体、服装参考、人像图。而这些高质量素材原本散落在三个独立的日文站点上，标签全日文，找到图还要手动下载、再分别喂给不同的生图工具，整条链是断的。 最近 GitHub 上有个项目专门把这件事做成了闭环——ai pose gallery zh，一个把姿势、服装、人像三个日文参考图库完整汉化、并升级成\"AI 角色合成工作台\"的中文项目，目前 7869 Star、2040 Fork。我把整个仓库（不含 .git 约 1.2GB）克隆到本地逐层拆了一遍，这篇文章不讲宣传话术，只讲我实测核验到的东西：它的真实数据规模、五层架构怎么搭的、三种使用姿势分别适合谁，以及最容易被忽略的版权边界。 一、先核验家底：README 的数字有水分，我重新数了一遍 这个项目 README 写得很详尽，但也正因为信息密度高，里面的统计口径需要自己核对。我没有直接引用它顶部的合计数字，而是逐个打开 data/ 下的 JSON 和图片目录实测。 先说三大主库的记录数，这部分 README 是准确的：pose zh.json 有 1439 条姿势，costume zh.json 有 1407 条写实服装，portrait zh.json 有 1499 位人像。在此之外还有三个补充数据源：动漫服装 costume gia anime zh 1320 条、中国历代服装 costume shisei zh 57 套（合计 227 个视角）、二次元 CharaDB 440 套（与 charadb/outfits public 条数一致）。 关键的出入在图片计数。README 顶部宣称本地有 12022 张高清图 ，但我实际数 img/ 和 thumbs/ 两个目录， 各是 6011 张 。拆开看：姿势白模 PNG 1439 张、深度图 depth 1439 张、写实服装 1407 张、历代服装 227 个视角、人像 1499 张，加总正好 6011。所谓 12022，其实是把 img/ 的 6011 张原图和 thumbs/ 的 6011 张缩略图重复相加了——它们是同一批素材的两种尺寸。所以更准确的口径是： 约 6011 张原图、配套 6011 张缩略图 。引用这个项目的数据时，建议用我这个去重后的数字。 另外两个实测细节：人像图是 1600×2000 的全尺寸 WebP，质量不错；而动漫服装和二次元服装这两类，仓库里 只存元数据不存图 ，图片走原站热链，这也是它能把体积控制在 1.2GB 的原因之一。 二、它到底是什么：不只是图库，而是一个合成工作台 原站是日本作者 ギア（@giaaibusi）发布的三个独立图库，元数据全是日文。这个中文版（v2.0）做的事情，可以概括成\"三站合一 + 全量汉化 + 工作台化 + 插件化\"四步。理解它的最好方式，是看同一套静态资产是怎么被五个不同的消费端复用的。 底层唯一的数据源，是 data/ .json 全中文索引加上 img/、thumbs/ 里的本地图片。在这套静态资产之上，长出来五个互不依赖的用法：一个 React 网页合成台、一个 Cloudflare 边缘代理、一个 ComfyUI 原生插件、九个 Agent 技能，以及一个可以整体下载自托管的离线数据集。 这种\"一份数据、五端复用\"的设计，是整个项目最值得学的地方 ，也是它和普通\"图片收藏夹\"类仓库的本质区别。 三、五层架构逐层拆 第一层，三库四站的全量本地镜像。 所有图片和 JSON 都在仓库里，纯静态、可离线浏览，也能直接扔到 Cloudflare Pages 这种免费静态托管上。仓库总体积约 1.2GB、约 1.16 万个文件，单文件全部小于 2MB，正好卡在 Cloudflare 免费版\"单文件 ≤25MiB、文件数 ≤20000\"的限制内——这个尺寸控制明显是对着部署约束做的。 第二层，日译中的 i18n 流水线。 这是我认为工程上最聪明的一环。它没有靠人肉逐条翻译，而是用 scripts/i18n.py 维护一份日译中词典，配合 data/translations.csv（我实测 475 行、约 474 条对照，比如\"2人絡み→双人缠绵\"\"上半身1人→上半身单人\"），再由 apply translation.py 一键生成所有 zh.json 纯中文数据。翻译被做成了 可重跑的构建步骤 ，而不是一次性的手工活，所以上游原站更新后，重新跑一遍脚本就能再生成，一个人也维护得动 6000 多条数据。 第三层，React 合成台。 前端用 React 19 + TypeScript 7 + Vite 8（Rolldown）+ Tailwind 4 + shadcn/ui 搭成，核心是 /studio 合成页：人像、服装、姿势三个核心槽位（姿势槽还能在素体白模和深度图之间一键切换），外加任意张自定义附加参考图，支持拖拽、剪贴板 Cmd/Ctrl+V 粘贴、URL 添加。它内置 12 种画风预设（写实写真、二次元、新海诚风、3D 手办、赛博朋克等），能根据你选的素材自动组装中英文提示词，再用 Can..."
-    },
-    {
-      "title": "50 万 Star 的 public-apis：我把这个免费 API 大全克隆下来实测，顺便聊聊拿它能聚合出什么应用",
-      "url": "/articles/2026/11/21/public-apis-aggregator/",
-      "type": "blog",
-      "date": "2026-11-21",
-      "description": "public-apis/public-apis 是 GitHub 上 50 万 Star、5.6 万 Fork 的顶级仓库，一份持续维护的免费 API 索引。本文基于本地真实克隆与脚本解析的一手数据，而非读 README 复述：实测当前收录 2465 个标准 API 条目、51 个分类、60 个 MCP 服务器，约 2406 位贡献者、7019 次提交，MIT 协议、主语言 Python、2016 年建仓至今仍每日维护。文章拆三层讲清：第一，仓库的真实工程化构成——379KB 的 README.md 就是唯一数据源，format.py/links.py 校验加 31 个单元测试和 3 个 GitHub Actions 构成质量门禁，明确拒收营销 PR；第二，决定聚合可行性的认证与跨域结构——1200 个接口免认证（约 49%）、1104 个要 apiKey、150 个走 OAuth，1080 个明确支持 CORS，其中 656 个接口同时满足免认证加 CORS，可纯前端 fetch 直连；第三也是重点，基于真实分类条目数给出 8 个可落地的聚合应用方向（个人数据仪表盘、垂直行业情报台、开发者 API 集市、旅行规划、健身数据站、娱乐盲盒、加密金融看板、MCP/Agent 网关），并逐个标注依赖分类、是否需要 Key、难度与变现路径。最后如实祛魅：它是人工策展的目录而非免运维数据中台，不保证接口长期可用（2811 个 open issue）、不提供托管 SLA 鉴权缓存，生产环境必须自建健康巡检、统一缓存与鉴权代理三层。",
-      "excerpt": "public-apis/public-apis 是 GitHub 上 50 万 Star、5.6 万 Fork 的顶级仓库，一份持续维护的免费 API 索引。本文基于本地真实克隆与脚本解析的一手数据，而非读 README 复述：实测当前收录 2465 个标准 API 条目、51 个分类、60 个 MCP 服务器，约 2406 位贡献者、7019 次提交，MIT 协议、主语言 Python、2016 年建仓至今仍每日维护。文章拆三层讲清：第一，仓库的真实工程化构成——379KB 的 README.md 就是唯一数据源，format.py/links.py 校验加 31 个单元测试和 3 个 GitHub Actions 构成质量门禁，明确拒收营销 PR；第二，决定聚合可行性的认证与跨域结构——1200 个接口免认证（约 49%）、1104 个要 apiKey、150 个走 OAuth，1080 个明确支持 CORS，其中 656 个接口同时满足免认证加 CORS，可纯前端 fetch 直连；第三也是重点，基于真实分类条目数给出 8 个可落地的聚合应用方向（个人数据仪表盘、垂直行业情报台、开发者 API 集市、旅行规划、健身数据站、娱乐盲盒、加密金融看板、MCP/Agent 网关），并逐个标注依赖分类、是否需要 Key、难度与变现路径。最后如实祛魅：它是人工策展的目录而非免运维数据中台，不保证接口长期可用（2811 个 open issue）、不提供托管 SLA 鉴权缓存，生产环境必须自建健康巡检、统一缓存与鉴权代理三层。",
-      "topic": "",
-      "topicSlug": "",
-      "series": "",
-      "tags": [
-        "开源",
-        "public-apis",
-        "免费API",
-        "聚合应用",
-        "MCP",
-        "独立开发",
-        "Side Project",
-        "MIT"
-      ],
-      "priority": 0,
-      "content": "想做个小工具、搭个 Demo、或者给 Side Project 找点真实数据，第一步往往不是写代码，而是满世界找\"哪个 API 能白嫖、要不要 Key、浏览器能不能直接调\"。GitHub 上有个仓库专门解决这件事——public apis，一个收集免费公共 API 的清单，Star 数已经冲到 50 万 ，是全站 Star 量最高的项目之一。 但高 Star 不等于你真的会用它。这次我没有停留在\"收藏等于学会\"，而是把仓库完整克隆到本机、写脚本把那份 379KB 的 README 逐条解析了一遍，还跑通了它自带的测试。这篇文章讲三件事：这个仓库到底怎么组织的、哪些接口真能零成本调、以及——也是你这次最关心的—— 拿这两千多个 API 聚合起来，到底能做出什么应用、有哪些值得做的方向 。 一、先看家底：一份 README 撑起 50 万 Star 很多人以为这种\"awesome 清单\"就是随手堆链接，public apis 恰恰相反，它的工程化程度不亚于一个正经软件项目。 我本地克隆后实测的核心数据：标准 API 条目 2465 个 ，分布在 51 个分类 里，另外还有一个今年新增的 MCP Servers 专栏，收录 60 个 MCP 服务器 ；累计约 2406 位贡献者、7019 次提交 ，MIT 协议，主语言 Python，2016 年 3 月建仓，到今天仍然保持每日更新，没有归档。 它最反直觉的一点是： 整个仓库的\"数据库\"就是一份 README.md 。没有 SQLite、没有 JSON 数据文件，所有 API 信息都以 Markdown 表格的形式维护，每一行严格遵循六列契约： 其中 Auth 只接受 No、apiKey、OAuth 等固定枚举，CORS 只接受 Yes、No、Unknown 三个值。这种\"用 Markdown 当结构化数据\"的做法之所以没失控，靠的是一套强制质量门禁： scripts/validate/format.py：校验分类内字母序、字段数量、CORS 枚举值是否合法； scripts/validate/links.py：在 PR 阶段自动检查链接是否失效； scripts/tests/ 下 31 个单元测试 ，我在本地用 CI 同款方式（PYTHONPATH=. python3 m unittest）跑了一遍，结果是 Ran 31 tests … OK，全部通过 ； 3 个 GitHub Actions 分别管 push、PR 校验和链接巡检； CONTRIBUTING.md 明确写着：拒收营销性质的 PR，收录的 API 必须能被社区免费、公开调用。 换句话说，50 万 Star 的背后不是一份链接列表，而是一套\"人工策展 + 自动化校验\"的长期治理机制。理解了这一点，你才会明白为什么它能维护十年还可信。 二、能不能白嫖、能不能纯前端调：看这三张分布 对想做聚合应用的人来说，接口总数其实是最没用的指标，真正决定架构的是两个字段： 要不要认证（Auth）、浏览器能不能跨域直连（CORS） 。我把 2465 个接口全部统计了一遍。 认证维度 ：1200 个接口完全免认证（约占 49%），1104 个需要申请 apiKey（约 45%），150 个走标准 OAuth（约 6%），剩下 11 个是 Mashape Key、User Agent 之类的小众方式。也就是说，接近一半的接口连注册都不用，直接发请求就能拿数据。 跨域维度 ：1080 个接口明确支持 CORS（44%），1055 个标注为 Unknown（43%），330 个明确不支持（13%）。这个比例要特别注意——标 Unknown 的不是不能用，而是清单没验证过，需要你自己发一次请求确认；明确标 No 的，浏览器直连一定会被拦，必须走后端代理。 两个维度取交集，得到一个对独立开发者极其友好的数字： 有 656 个接口同时满足\"免认证 + 支持 CORS\" 。这意味着什么？意味着你不需要服务器、不需要申请任何 Key、不需要处理密钥泄露，纯靠一个静态网页里的 fetch() 就能直连出数据——做原型、做 Demo、做黑客马拉松作品，成本几乎为零。 为了让这个数字不只是统计，我从池子里按分类抽了几个真实接口验证它的可用性思路：天气类有 Open Meteo（面向非商业用途的全球天气预报，免 Key）、NASA POWER（太阳能与气象数据）；测试数据类有 DummyJSON（自带商品、用户、帖子的假 REST API）、FakerAPI；娱乐类有 Cat Facts、Dog Facts 这类随机事实接口；金融类甚至有 Billionaire Tracker 这种实时富豪榜。它们共同的特征是：注册零成本、文档清晰、返回标准 JSON，非常适合当聚合应用的\"第一块拼图\"。 另外提一句 HTTPS：2465 个里有 2377 个支持 HTTPS，只有 88 个还是裸 HTTP，安全基线整体不错。顺带说明一个解析时的发现：仓库里有 24 个条目的 HTTPS 字段标注了 stdio（其中部分同时支持 HTTP），这是给 MCP/本地进程类接口用的新形态，说明它的数据结构也在跟着 Agent 生态演进，而不是一成不变的老表格。 三、重点：2..."
-    },
-    {
-      "title": "1.87 万 Star 的 Concat：一个用 Rust 写的本地优先剪辑软件，还内置 MCP 让 AI 替你剪片",
-      "url": "/articles/2026/11/19/concat-video-editor/",
-      "type": "blog",
-      "date": "2026-11-19",
-      "description": "jub0t/Concat 是一个 2026 年 8 月底才建仓、三个月冲到 1.87 万 Star 的开源视频编辑器，AGPL-3.0 协议，用 Rust 写成，覆盖 macOS/Windows/Linux/Android/iOS 五平台、26 种语言，主打无水印、无账号、无订阅、素材从不上传的本地优先体验。本文基于仓库源码实测：它由 18 个 crate 组成单一 Cargo workspace、276 个 Rust 源文件约 18.9 万行，Slint+Skia 做界面、FFmpeg 7 做媒体引擎，187 个测试文件把关；22 个 AI 模型（RVM 抠像、ISNet/SAM 分割、Real-ESRGAN 超分、Chatterbox/Kokoro 语音合成与声音克隆、Whisper 转写、Spleeter 人声分离）不打进安装包而是按需下载、sha256 校验、镜像到自有 release，下载后完全离线。重点拆解它最有差异化的设计：内置 MCP 服务器（concat --mcp）让 Claude 等 Agent 通过 40 余个工具像人一样操作时间线，支持 window/headless 双模式、工程锁防双写、家目录沙箱，并提供 JSON-RPC 与源码编译可得的 gRPC/CLI；同时如实说清它仍是 v0.2.x beta、Windows 未签名会触发 SmartScreen、本地模型吃算力、以及 AGPL-3.0 强 copyleft 对闭源商用和 SaaS 二次开发的授权要求。",
-      "excerpt": "jub0t/Concat 是一个 2026 年 8 月底才建仓、三个月冲到 1.87 万 Star 的开源视频编辑器，AGPL-3.0 协议，用 Rust 写成，覆盖 macOS/Windows/Linux/Android/iOS 五平台、26 种语言，主打无水印、无账号、无订阅、素材从不上传的本地优先体验。本文基于仓库源码实测：它由 18 个 crate 组成单一 Cargo workspace、276 个 Rust 源文件约 18.9 万行，Slint+Skia 做界面、FFmpeg 7 做媒体引擎，187 个测试文件把关；22 个 AI 模型（RVM 抠像、ISNet/SAM 分割、Real-ESRGAN 超分、Chatterbox/Kokoro 语音合成与声音克隆、Whisper 转写、Spleeter 人声分离）不打进安装包而是按需下载、sha256 校验、镜像到自有 release，下载后完全离线。重点拆解它最有差异化的设计：内置 MCP 服务器（concat --mcp）让 Claude 等 Agent 通过 40 余个工具像人一样操作时间线，支持 window/headless 双模式、工程锁防双写、家目录沙箱，并提供 JSON-RPC 与源码编译可得的 gRPC/CLI；同时如实说清它仍是 v0.2.x beta、Windows 未签名会触发 SmartScreen、本地模型吃算力、以及 AGPL-3.0 强 copyleft 对闭源商用和 SaaS 二次开发的授权要求。",
-      "topic": "",
-      "topicSlug": "",
-      "series": "",
-      "tags": [
-        "开源",
-        "视频剪辑",
-        "Rust",
-        "MCP",
-        "本地优先",
-        "AI",
-        "FFmpeg",
-        "AGPL"
-      ],
-      "priority": 0,
-      "content": "视频剪辑软件长期是付费订阅的天下：Premiere、Final Cut、剪映专业版各有壁垒，而近几年打着\"AI 剪辑\"旗号的在线工具又普遍要求注册、上传素材、成品带水印。最近有个叫 Concat 的开源项目反着来——完全免费、本地运行、素材从不上传，还把一个 MCP 服务器内置进了编辑器，让 AI Agent 能直接操作时间线。 它 2026 年 8 月底才建仓，三个月就涨到 1.87 万 Star。我把仓库克隆下来逐 crate 读了一遍，这篇回答三个问题：一个本地优先的剪辑器如何用 Rust 搭起来、它的本地 AI 和 MCP 自动化到底怎么实现、以及 beta 阶段和 AGPL 协议下你该注意什么。 一、先看家底：18.9 万行 Rust，一个 workspace 管 18 个 crate Concat 不是套壳 FFmpeg 的小工具，而是一个工程化程度很高的完整编辑器。我统计了 src/ 下的代码：276 个 Rust 源文件、约 18.9 万行，组织成 18 个 crate 的单一 Cargo workspace，版本 0.2.12，要求 Rust 1.93。 从 crate 命名能清楚看出分层：concat 是 4.4 万行的主程序，用 Slint 做声明式 UI、Skia 做 GPU 渲染；concat core 放核心数据模型，concat media（1.67 万行）负责基于 FFmpeg 7 的解码，concat render 是可选的 GPU 合成器，concat effects 实现约百种特效滤镜转场；能力层有 concat vision（视觉）、concat speech（语音）、concat text（字幕标题）、concat project（2 万行的工程管理）；自动化层则是 concat mcp、concat api、concat server、concat cli 和负责 4K 导出的 concat export。 这种分层最实际的好处是引擎与界面解耦：GPU 合成器被做成可选 feature，纯引擎任务不必承担这块编译重量，而且整个编辑器能在没有窗口的 headless 模式下跑渲染。仓库里有 187 个带测试的文件，CI 还会跑 cargo fmt check 和 cargo clippy D warnings，发布的每个文件都由 GitHub Actions 从打 tag 的提交构建、测试通过后才上传，不接受任何个人机器上的构建产物。 二、22 个本地 AI 模型：能力在本机，素材不上云 现在的剪辑器都在加 AI，Concat 的不同在于所有模型都跑在你自己的机器上。我读了 models/manifest.toml，一共管理 22 个模型，分成几类： 智能抠像 ：RobustVideoMatting 做人物分割、ISNet 做通用物体、SAM（slimsam）支持笔刷手绘蒙版，外加 Real ESRGAN 做超分辨率放大； 语音与配音 ：Chatterbox 本地 TTS、几秒录音即可声音克隆，桌面端还有 Kokoro 语音库； 字幕与音频 ：Whisper 本地自动转写生成字幕、Spleeter 做人声/伴奏分离，以及一键降噪、人声增强、响度均衡。 这里有个很专业的供应链设计值得单独说。模型体积比编辑器本身大很多倍，所以安装包 不捆绑任何权重 ，而是在你第一次使用某个功能时按需下载。清单里每个模型都带 sha256 摘要，下载完必须校验通过，没有摘要的模型直接拒绝运行；Hugging Face 上游被锁定到具体 commit 而非 main，同时所有模型还镜像到项目自己的 models v1 release，第三方图床挂了也不受影响。网络请求只在你主动检查版本或下载模型时发生，真正的剪辑和推理完全离线——这就是它敢承诺\"footage never leaves your disk\"的底气。 三、内置 MCP：让 AI Agent 像剪辑师一样操作时间线 这是 Concat 最有差异化、也最契合当下 Agent 浪潮的部分。它在 App 里内置了一个 MCP（Model Context Protocol）服务器，Claude Code、Claude Desktop 或任何 MCP 客户端，只要把启动命令指向 concat mcp，就能调用和图形界面完全相同的编辑能力，无需额外安装。 我把 docs/MCP.md 读完了，它的设计有几个讲究。 一是双运行模式 ：窗口模式（window）下，Agent 走你正在运行的编辑器，但不能打开并覆盖你屏幕上的工程，导出还会和你的操作排队，更安全；无头模式（headless）下，MCP 服务器自己拉起引擎，什么窗口都不用开。每个进程用 concat.lock 锁住自己打开的工程，窗口和 Agent 同时编辑同一个工程会被直接拒绝，从根上杜绝双写冲突。 二是文件沙箱 ：Agent 写出的工程、导出、帧文件默认只能放在你的家目录，要让 headless 模式访问其他目录得显式配置 CONCAT MCP ROOTS 白名单。 在能力上，它暴露了 40 多个工具：工程的创建/打开/保存、timeline read 读时间线、素材探测导入、分割/修剪/..."
     }
   ],
   "latestArticles": [
+    {
+      "title": "两周 2.3k 星的 Rust 原生 YouTube 客户端 Stream Tube：我在无头服务器把它完整编译并跑了 169 个测试",
+      "url": "/articles/2026/12/06/stream-tube-desktop/",
+      "type": "blog",
+      "date": "2026-12-06",
+      "description": "实操任务稿：在一台连 Rust 都没装的无头小服务器上，把 2.3k 星的 Rust+GPUI 原生 YouTube 客户端 Stream-Tube-Desktop 完整编译链接，跑完全部 200 个测试项（169 通过、31 平台忽略、0 失败），并用 file/ldd/strings 验证二进制与内置 SponsorBlock/DeArrow/RYD。完整记录 fontconfig 开发包缺失、磁盘写满、xkbcommon-x11 链接失败、并发 flaky 测试四大真实坑。",
+      "excerpt": "实操任务稿：在一台连 Rust 都没装的无头小服务器上，把 2.3k 星的 Rust+GPUI 原生 YouTube 客户端 Stream-Tube-Desktop 完整编译链接，跑完全部 200 个测试项（169 通过、31 平台忽略、0 失败），并用 file/ldd/strings 验证二进制与内置 SponsorBlock/DeArrow/RYD。完整记录 fontconfig 开发包缺失、磁盘写满、xkbcommon-x11 链接失败、并发 flaky 测试四大真实坑。",
+      "topic": "",
+      "topicSlug": "",
+      "series": "",
+      "tags": [
+        "开源",
+        "Rust",
+        "桌面应用",
+        "实操",
+        "GPUI",
+        "YouTube"
+      ],
+      "priority": 0,
+      "content": "先说我做了什么、结果如何。Stream Tube 是一个 2026 年 11 月 22 日才创建、约两周就涨到 2308 星的 Rust 原生 YouTube 桌面客户端，主打无浏览器、无广告、无追踪，内置 SponsorBlock、DeArrow、Return YouTube Dislike 三大插件。我没有图形界面、也没法真的播放视频，于是把验证目标定在最硬的部分：在一台连 Rust 都没装的无头小服务器上，把它 完整编译链接出来、跑完全部单元测试、再用二进制分析工具验证功能确实被编进去了 。最终结果是——cargo build 产出真实的 x86 64 ELF 可执行文件，cargo test 共 200 个测试项， 169 通过、31 平台相关忽略、0 失败 ，ldd 检查动态库零缺失，strings 从二进制里抠出了三大插件的 API 端点。如果你只想判断它靠不靠谱，看这一段加文末\"谁该用/谁先等等\"；想自己在低配机器上编译，第二、三节的踩坑链能帮你省几个小时。 需要先讲清楚为什么这么测。它是个 GUI 程序，界面用 GPUI 在 GPU 上绘制、视频走 libmpv，无头服务器既没有显示器也没装 libmpv，强行启动窗口没有意义。但一个桌面客户端真正的工程质量——能不能在干净环境编译、依赖是否完整、核心逻辑有没有测试、功能是否真的编译进了二进制——这些恰恰可以在无界面环境客观验证。这比截几张界面图更能说明问题。 一、环境与这次的最小任务 先说清运行环境（证据①），不拿读者的环境冒充我的： 系统：OpenCloudOS 9.4（RPM 系，不是常见的 Ubuntu），2 核、1.9GB 内存、50GB 磁盘 初始状态： 没有 Rust 工具链 ，用 rustup 以 minimal profile 装 stable，实测版本 rustc/cargo 1.100.1 项目：Rust edition 2024，67 个 Rust 源文件、44312 行代码（不含 vendor），依赖 GPUI（gpui kit 0.10）、libmpv、rusqlite、rquickjs、ureq 等 为控制内存和磁盘，全程用 CARGO BUILD JOBS=1 CARGO INCREMENTAL=0 单任务编译 我定义的 最小任务 （成功标准可客观验证）：第一，整个 crate 在干净环境编译链接通过、产出可执行文件；第二，全部单元测试跑通并如实记录结果；第三，用 file、ldd、strings 这些二进制工具证明产物架构正确、动态依赖完整、三大插件功能确实内置。对照基线是项目自带的 200 个测试项，以及 GitHub Actions 里五个 CI 工作流（Windows/Linux/Android/release）的构建方式。 二、完整实操：四个真实的坑 这一节我保留了每一次失败，因为在 RPM 系小机器上编译大型 GPUI 项目，踩的坑和 Ubuntu 完全不同。 第一个坑：运行库在，但开发包缺失。 编译一开始就在 yeslogic fontconfig sys 的 build.rs 崩溃，报 Package fontconfig was not found in the pkg config search path。原因是系统装了 fontconfig 运行库（程序能跑），但没有 fontconfig.pc 这个开发描述文件（编译时 pkg config 要用）。RPM 系里运行库和 devel 包是分开的，我用 dnf 一次性补齐 CI 要求的开发包：fontconfig devel wayland devel libxkbcommon devel vulkan loader devel openssl devel libzstd devel。注意 zstd 的 pkg config 名字是 libzstd 不是 zstd，我中途还专门核对了一次。 第二个坑：磁盘被 GPUI 调试产物写满。 编译到 gpui component 时直接报 No space left on device (os error 28)，磁盘 100% 占满。GPUI 全家桶的 debug 产物非常大，target 目录一度超过 6GB，而这台机器只有 50GB 盘。我的处理是清理可重建的缓存：删掉 /tmp 下的历史 Hugo 构建目录、go build 缓存、uv 包缓存，再删掉 target/debug/incremental 增量编译目录（占 1.3GB，依赖的 build 产物保留），腾出约 5GB 后用 CARGO INCREMENTAL=0 关闭增量编译重新跑。 第三个坑：代码全编译过，却卡在最后链接。 依赖和本 crate 的 Rust 代码都编译成功后，链接器报错 rust lld: error: unable to find library lxkbcommon x11。这是又一个\"运行库 vs 开发库\"问题，补装 libxkbcommon x11 devel 后链接通过。这个坑很典型：编译错误和链接错误是两回事，前者看 Rust 代码，后者看系统 .so 开发库齐不齐。 第四个不是环境坑，是测试本身的问题 ，放到..."
+    },
+    {
+      "title": "3.5 万 Star 的开源自主渗透 Agent：我读完 24 万行 Go 代码，看它怎么把黑客能力关进笼子",
+      "url": "/articles/2026/12/03/pentagi-autonomous-pentest-agent/",
+      "type": "blog",
+      "date": "2026-12-03",
+      "description": "源码级拆解 vxcontrol/pentagi：一个自托管的自主渗透测试多 Agent 系统（MIT+EULA、3.5 万 Star、Go 24.6 万行、258 个测试、18 个 LLM 适配）。重点不是炫技，而是它如何用 EULA 授权红线、独立 dind 沙箱防逃逸、密钥脱敏、本地模型和执行监督，把高风险攻防能力工程化约束。仅面向合法授权测试，附适用边界。",
+      "excerpt": "源码级拆解 vxcontrol/pentagi：一个自托管的自主渗透测试多 Agent 系统（MIT+EULA、3.5 万 Star、Go 24.6 万行、258 个测试、18 个 LLM 适配）。重点不是炫技，而是它如何用 EULA 授权红线、独立 dind 沙箱防逃逸、密钥脱敏、本地模型和执行监督，把高风险攻防能力工程化约束。仅面向合法授权测试，附适用边界。",
+      "topic": "",
+      "topicSlug": "",
+      "series": "",
+      "tags": [
+        "开源",
+        "AI Agent",
+        "网络安全",
+        "渗透测试",
+        "Go",
+        "Docker",
+        "多智能体"
+      ],
+      "priority": 0,
+      "content": "先把最重要的话说在前面：本文拆解的 PentAGI 是一个 只能用于合法授权渗透测试和安全研究 的开源项目。它的 EULA（最终用户许可协议）写得非常明确——使用者必须获得网络所有者的明确授权，且要自行承担 agent 全部行为的法律责任。我这篇文章只谈架构和工程设计，不提供任何可用于未授权攻击的操作细节。如果你没有自己的靶场或书面授权，这个工具不适合你。 为什么还要认真拆解它？因为\"如何把一个危险的 AI Agent 约束住\"，可能是当下 Agent 工程里最有价值、也最少被讲透的命题。PentAGI 在 GitHub 上已经拿到 35566 Star、5798 Fork ，由迪拜安全工程公司 VXControl 维护，是一个自托管的自主渗透测试多智能体系统。我把整个仓库克隆下来，读了它的 Go 后端、Docker 隔离层、EULA 和测试，下面的结论都基于一手源码。 它要解决的矛盾：自动化与可控不可兼得 渗透测试是一门高度依赖资深工程师经验的手艺：信息收集、漏洞识别、利用、提权、横向移动，每一步都要判断，重复劳动多，知识还难以沉淀。让 AI 来做听起来很美，但真实环境里风险极大——模型可能对生产系统误操作、可能越权、可能把一次授权测试打成安全事故。 市面上现有方案各有短板：nmap、sqlmap 这类单点工具只会执行命令，不会规划和推理；通用 AI Agent 没有攻防领域知识、也没有隔离环境，让它在真实网络里直接跑命令等同于裸奔；传统红队平台是工具集合，而不是能自主\"规划—执行—记忆—复盘\"的智能体。 PentAGI 的切入点，是在 完全隔离、自托管、模型自选 的前提下，用一组专职 AI agent 模拟一支渗透小队的协作。 源码级事实：这是一个 24 万行的严肃工程 先看体量，排除\"玩具项目\"的可能。克隆后实测： 后端是纯 Go， 761 个 Go 文件、约 24.6 万行非测试代码 ，外加 258 个 Go 测试文件； 前端用 React 19，423 个源文件、167 个前端测试； 后端依赖里能看到 gqlgen（GraphQL）、Gin、GORM、pgx、Docker SDK、gorm、OIDC 等成熟组件，不是拼凑； 最新正式版 v2.2.0（2026 年 10 月），从 2025 年 1 月立项至今迭代稳定。 它的存储和可观测性也按企业级搭：PostgreSQL 加 pgvector 做向量记忆，可选 Neo4j（通过 Graphiti）构建主机、服务、漏洞的知识图谱；可观测栈包含 Grafana、Loki、Jaeger、ClickHouse、OpenTelemetry，还能接 Langfuse 做 LLM 链路追踪。LLM 提供商适配目录有 18 个，覆盖 OpenAI、Anthropic、Gemini、AWS Bedrock，以及 DeepSeek、GLM、Kimi、Qwen、MiniMax 等国产模型，更关键的是支持 Ollama 和 vLLM 本地推理 ，意味着整套系统可以完全离线、数据不出内网。 多智能体是怎么分工的 项目根目录的 CLAUDE.md 把协作机制讲得很清楚，权威角色枚举在数据库模型里。它不是一个大模型包打天下，而是一条有层级的 agent 流水线： primary agent 驱动整个流程，把目标拆解成任务； generator 为每个任务生成子任务，refiner 在每完成一步后重新规划，实现动态调整； 子任务一次只跑一个，再分派给专职 agent 执行，包括 pentester（渗透执行）、coder（写代码/脚本）、searcher（检索）、installer（装工具）、memorist（记忆管理）、adviser（顾问建议）、reflector（反思校验）、enricher（信息补充）、reporter（报告）、summarizer（摘要）、tool call fixer（工具调用纠错）等。 工具调用层在 pkg/tools，注册了 terminal、code、browser、memory、web search、graphiti search 等工具，所有 agent 都在 每个流程独立的 Docker 容器 里执行命令，而不是直接跑在宿主机上。这种\"规划者—执行者—反思者\"分离的设计，本身就是一种对单点幻觉的工程化对冲。 最值得讲的部分：五层约束，把能力关进笼子 对安全工具来说，能做什么远没有\"不能做什么\"重要。PentAGI 在五个层面做了约束，这也是我认为它最有参考价值的地方。 第一层：法律边界写进 EULA 它在 MIT 开源协议之外，额外配了一份 EULA。核心条款包括：仅限获得明确授权的渗透测试与安全评估；使用者对 agent 的所有执行和后果负全责，开发方不监督也不承担 agent 行为后果；禁止用于未授权网络访问，违规将被吊销许可并可能面临执法；不得未经充分安全评估就用于关键基础设施和应急系统。它还特别声明： 软件本身不内置网络攻击工具，只是协助下载 Kali Linux 等公开分发的渗透工具 。这等于在法律层面先划清了红线。 第二层：容器隔离与防逃逸，威胁模型写在注释里 这是最见功力的一块。worker daemon.go 里有大段注释直接陈述威胁模..."
+    },
     {
       "title": "公众号文章别只存链接：wechat-mp-tools 把正文、图片和 RSS 一起归档",
       "url": "/articles/2026/12/03/wechat-mp-tools/",
@@ -6626,48 +6709,6 @@
       ],
       "priority": 0,
       "content": "先说我做了什么、结果如何。这次我没有配置任何云端 AI 的 API key，就在一台普通 Linux 服务器上，把 9.5k 星的火柴人视频项目 stickman video director 的 本地渲染器 真实跑了一遍：用 ffmpeg 合成一段旁白，写一个两镜头的分镜文件，让它渲染出一支带旁白、字幕、音效的 mp4，再用 ffprobe 和逐帧联系表验证产物。结果是——视频 33109 字节、11 帧、h264 视频流加 aac 音频流都真实存在；随后我跑完全部 603 个自动化测试， 602 个通过、1 个失败 ，而且这个失败我定位到了具体原因。如果你只想判断要不要用，看这一段加文末\"谁该用/谁先等等\"就够；想自己复现，跟第二、三节走；想了解它的架构设计，直接看第六节。 这个项目在 GitHub 有 9545 个 Star、1619 个 Fork，2026 年 8 月才创建，四个月做到近万星，是个增长很快的新项目。它的定位不是一个剪辑软件，而是一个 AI Agent Skill ——安装到 Claude Code、Codex 这类智能体里，把脚本文案变成无真人出镜（faceless）的火柴人解说视频，主打 YouTube Shorts、TikTok 这类平台，内置 8 大风格族（B1–B8，对外宣称 20+ 子风格），许可证是宽松的 MIT。但\"AI 视频\"这四个字水很深，我更想验证的是：去掉云端 AI 之后，它本地那部分到底能不能独立产出视频，工程质量又如何。 一、环境与这次的最小任务 先说清运行环境（证据①），不拿读者的环境冒充我的： 系统：普通 Linux 服务器，Node v22.22.0（项目要求 =20）、npm 10.9.4 系统依赖：ffmpeg、ffprobe 已安装 npm 依赖：@napi rs/canvas 0.1.100 与 sharp 0.35.5，npm install 一次装好，11 个包、0 漏洞 未配置任何 API key：doctor 自检明确返回 gemini key present: false 我定义的 最小任务 （成功标准可客观验证）：全程不碰网络、不用云端 AI，在本地用合成音频和一个两镜头分镜，让它的渲染器产出一支可被 ffprobe 解析、含视频流和音频流的 mp4，并验证逐帧画面真的不同（不是黑屏或静态图）。对照基线有两个：一是同一项目二次渲染的缓存行为，二是项目自带的 603 个测试套件整体通过率。 为什么这样设计？因为云端文生视频是黑盒，结果随机、要联网付费、没法本地回归；而这个项目的差异化恰恰是\"本地渲染 + 工程化审查\"。把 AI 创意环节剥离掉、只压测它的确定性渲染内核，才能看清它真正的工程含量。 二、完整实操：doctor 自检与一个真实的导入坑 安装比我预期顺利，npm install 没有踩编译坑（canvas 和 sharp 都有预编译二进制）。它提供了一个很实用的 npm run doctor 自检命令，返回结构化 JSON，七项检查——node、ffmpeg、ffprobe、canvas、sharp、字体、b4 专用字体——全部为 true，同时诚实标注 Gemini key 不存在，并附带一句\"key 存在不等于配额/账单可用\"。这种\"先体检再干活\"的设计，是它区别于散装脚本的第一个信号。 但我自己写端到端脚本时踩了一个真实的坑：第一版用了 from '../scripts/autopilot core.mjs' 这样的相对导入，Node 直接抛 ERR MODULE NOT FOUND——因为脚本放在 Skill 根目录，正确路径应当是 ./scripts/。改成 ./scripts/autopilot core.mjs 后通过。我把这个第一次失败保留下来，是想说明再成熟的项目，自己写胶水代码时路径解析依然是常见拦路虎。 三、端到端任务：从一段静音频到一支 mp4 我写了一个约 70 行的 ESM 脚本，直接调用项目真实的 autopilot render.mjs 的 render()，全程无 mock，分四步： 1. 合成输入素材（证据②） ：用 ffmpeg f lavfi i sine=frequency=310:duration=0.85 生成一段 0.85 秒的正弦音作为旁白占位。素材由我本地合成、无版权问题、不依赖网络。 2. 声明式分镜 ：构造一个 B1 风格（极简手绘网格纸）的 project.json，640×360、12fps、两个镜头——第一个镜头有手绘文字\"A GOOD IDEA\"和一个带关键帧位移的灯泡图，第二个镜头有火柴人 pose 和文字\"BECOMES A VIDEO.\"，再配上字幕、一个 tap 音效和环境音床。 3. 本地渲染（证据③） ：调用 render()，由 canvas 逐帧绘制、sharp 后处理、ffmpeg 合成，整个过程没有任何 API key 参与。 4. 产物验证（证据④） ：检查输出的 mp4。 最终产物落在 output/preview.mp4， 33109 字节、11 帧 （正好等于 0.85 秒 × 12fps 向上取整），full decode 校验为 pass。除..."
-    },
-    {
-      "title": "我在无显示器服务器上把 Ghost-Downloader 跑起来了：847 个测试全过，实测它怎么分块下载",
-      "url": "/articles/2026/12/02/ghost-downloader-3-hands-on/",
-      "type": "blog",
-      "date": "2026-12-02",
-      "description": "实操任务稿：不看广告看疗效。在无显示器 Linux 服务器上用 Python 3.13 跑通 22.9k 星下载器 Ghost-Downloader-3 的真实下载引擎，本地 HTTP 服务实测单线程与 8 线程的 Range 分块差异、sha256 完整性校验，并跑完全部 847 个 pytest。含完整依赖踩坑链、GPL/AVX 边界与可复现脚本。",
-      "excerpt": "实操任务稿：不看广告看疗效。在无显示器 Linux 服务器上用 Python 3.13 跑通 22.9k 星下载器 Ghost-Downloader-3 的真实下载引擎，本地 HTTP 服务实测单线程与 8 线程的 Range 分块差异、sha256 完整性校验，并跑完全部 847 个 pytest。含完整依赖踩坑链、GPL/AVX 边界与可复现脚本。",
-      "topic": "",
-      "topicSlug": "",
-      "series": "",
-      "tags": [
-        "开源",
-        "Python",
-        "下载器",
-        "实操",
-        "pytest",
-        "Qt"
-      ],
-      "priority": 0,
-      "content": "先说我做了什么、结果如何。这次我没有装 Ghost Downloader 3 的图形界面，而是在一台没有显示器的 Linux 服务器上，把它的 真实下载引擎 跑了起来：用本地 HTTP 服务器喂给它一个 2MB 文件，分别用单线程和 8 线程下载，核对落盘文件的哈希，再把它仓库里的测试整套跑完。最终结果是——端到端下载两次的 sha256 与源文件完全一致，全量 847 个 pytest 通过、10 个跳过、0 失败 。如果你只想判断要不要用，看这一段和文末\"谁该用/谁先等等\"就够；想自己复现，跟着第二、三节走；想了解它为什么这么设计，直接跳到第六节。 这个项目在 GitHub 上有 22892 个 Star、1612 个 Fork，是个 2023 年就开始、已经发了 98 个 release 的成熟项目，不是一夜爆红的新玩具。它自称\"下载器的集大成者\"，支持 HTTP、磁力/BT、FTP、M3U8、MPEG DASH、eD2k 等协议，还有浏览器扩展和 ghd 命令行。但宣传谁都会说，我更关心两件事：它的下载内核是不是真能稳定工作，以及这套代码在脱离 GUI 后还能不能被独立验证。 一、环境与这次的最小任务 先说清楚运行环境（证据①），不拿读者的环境冒充我的： 系统：无显示器的 Linux 服务器，2 核，约 1.9GB 内存 Python：CPython 3.13.18（项目 pyproject.toml 明确要求 =3.13），用 uv 建立独立 .venv 关键依赖：PySide6 6.10.3、定制版 pyside6 fluent widgets（git tag v1.11.3.6）、wreq 0.13、libtorrent 2.1.3、pytest qt 4.5 因为没有 X11，所有 Qt 初始化都用 QT QPA PLATFORM=offscreen 离屏模式 我定义的 最小任务 （成功标准可客观验证）：不碰公网、不用账号，在 127.0.0.1 起一个支持 Range 请求的本地 HTTP 文件服务，让项目自己的 HTTP 下载引擎把文件拉下来，验证字节完整，并通过改变线程数观察分块行为。对照基线有两个：一是单线程 vs 多线程的请求差异，二是项目自带测试套件的整体通过率。 之所以选这个任务，是因为 GUI 和真实公网测速在无头环境里做不了，但\"下载引擎如何分块、如何保证完整\"恰恰是一个下载器最核心、也最适合离线验证的能力。 二、完整实操：依赖踩坑链是真实的 这一步我特意保留了第一次失败，而不是只给你一条理想路径。 第一个坑：测试配置全局依赖 Qt。 我本想只测下载逻辑、跳过 GUI，结果一跑 pytest 就在 tests/conftest.py 第 16 行报 ModuleNotFoundError: No module named 'PySide6'。原因是 conftest 在最顶层就 from PySide6.QtCore import QStandardPaths，哪怕你测的是纯后端，也必须先把 Qt 装齐。 第二个坑：UI 组件库在 PyPI 上装不到指定版本。 直接 uv pip install 'pyside6 fluent widgets =1.11.3.6' 会报 No solution found，因为 PyPI 上最高只有 1.113，而项目锁的是作者 fork 出来的定制版。看 pyproject.toml 的 [tool.uv.sources] 才发现它指向作者自己的 git 仓库，必须按 git 源安装： 第三个坑：网络与 BT 库也是硬依赖。 接着缺 wreq（HTTP 客户端）、libtorrent（BT 内核）、pytest qt（提供 qt api 配置，否则 pytest 报 Unknown config option: qt api），逐个补齐后，再用 offscreen 模式就能跑起来了。 这套依赖链给我的第一个工程判断是：它不是一个薄封装的脚本，Qt、网络、BT、UI 是深度耦合的，好处是 GUI、CLI、测试共用同一套引擎，代价是后端逻辑的独立测试门槛偏高。 三、端到端任务：真实下载一个文件并校验 我写了一个独立脚本（约 60 行），直接调用项目的 features.http pack.task.HttpTask 和 HttpTaskStep，而不是 mock： 1. 造输入素材（证据②） ：生成一个 2MB（2097152 字节）的确定性文件，内容是 bytes(i % 256 for i in range(SIZE))，用 aiohttp 在本地起服务，响应 Accept Ranges: bytes 和 206 分块。这个输入素材由我自己构造、可公开、无版权问题。 2. 引擎执行（证据③） ：构造 HttpTaskStep(subworkerCount=N)，让真实状态机跑到 COMPLETED。 3. 产物落盘（证据④） ：文件写到 /tmp/ghd e2e/demo.bin，大小正好 2097152 字节。 4. 完整性校验 ：对比源文件与产物的 sha256。 第一次运行其实还报了一个我自己脚本的错——我误用 runner.server.so..."
-    },
-    {
-      "title": "两个月冲到近 1 万 Star：我把开源视频 Agent OpenFilm 克隆下来，看它怎么让 Claude Code 替你剪片子",
-      "url": "/articles/2026/12/01/openfilm-ai-video-agent/",
-      "type": "blog",
-      "date": "2026-12-01",
-      "description": "本地克隆实测 openfilm/openfilm：一个把任意 coding agent 变成视频 Agent 的开源项目（MIT、近万 Star、TypeScript monorepo、170 个测试、29 个插件）。核心是 video-as-a-webpage，用同版本 Chromium 保证预览即导出，Ed25519 签名管插件信任，本地 Whisper/BiRefNet 推理不上云，MCP 危险动作二次确认。含上手路径与适用边界。",
-      "excerpt": "本地克隆实测 openfilm/openfilm：一个把任意 coding agent 变成视频 Agent 的开源项目（MIT、近万 Star、TypeScript monorepo、170 个测试、29 个插件）。核心是 video-as-a-webpage，用同版本 Chromium 保证预览即导出，Ed25519 签名管插件信任，本地 Whisper/BiRefNet 推理不上云，MCP 危险动作二次确认。含上手路径与适用边界。",
-      "topic": "",
-      "topicSlug": "",
-      "series": "",
-      "tags": [
-        "开源",
-        "AI视频",
-        "Agent",
-        "Claude Code",
-        "MCP",
-        "视频剪辑"
-      ],
-      "priority": 0,
-      "content": "AI 视频这两年不缺热闹，缺的是\"可控\"。一类产品是黑盒 SaaS：丢一句提示词进去，吐一条成片出来，想改一个字幕、换一个镜头节奏，往往只能重新生成，素材还得上传到别人的服务器；另一类是传统时间线软件，专业但门槛高，AI 充其量是个点缀插件。程序员群体其实还有第三个诉求：能不能让我每天在用的 Claude Code、Codex 这类 coding agent，直接像写代码一样把视频做出来，而且每一步我都能插手改？ 这次读者让我看的 OpenFilm，瞄准的就是这个缝。它自我定位是\"开源的 AI 视频智能体\"，2026 年 10 月 4 日才创建，到我核验时 GitHub Star 已经涨到 9959、Fork 993 ，npm 包版本迭代到 0.5.2，两个月冲进近万星。我照例把整个仓库克隆到本地，读架构、翻源码、数测试、看插件机制，下面的结论都基于一手核验，没实际渲染完整成片的部分我会明确标注。 先给结论：它不是又一个\"文本转视频\"模型 和 Sora、可灵这类直接生成像素的生成式视频模型不同，OpenFilm 自己不造视频内容，它做的是\"视频生产的协作与编排层\" 。一句话概括它的心智模型： 把视频当成一个网页来做（video as a web page） 。 一部片子在它这里是一个带 window.film 对象的 HTML 文件（film.html），画面元素、时间线、字幕、动画都用网页技术栈描述。任何 coding agent 通过一套技能（SKILL）和 MCP 工具去修改这个网页，而人可以在桌面编辑器里对同一个文件做手动调整——你和 agent 操作的是同一份工程文件，谁改了什么，对方实时能看到。它的 README 把这种关系说得很直白：agent 干大部分活，你可以指着任何东西（一个片段、时间线上的一段、画面里的一个点、一行字幕）要求修改，也可以自己动手。 这个定位决定了它的目标用户首先是 已经习惯用 coding agent 的开发者和技术型创作者 ，而不是想\"一句话出大片\"的纯小白。 源码级证据：这是一个严肃的工程，不是套壳 Demo 判断一个 Agent 项目成色，我先看仓库结构和测试，而不是宣传页。本地克隆后实测：这是一个用 pnpm 9.15.9 管理的 TypeScript monorepo ，工作区包含 packages/ 、apps/ 、plugins/ 和 e2e，全仓 570 个 JS/TS 文件、170 个测试文件、5 个 GitHub Actions 工作流 （ci、desktop、release、test os、agents），核心包 packages/openfilm/src 下有 71 个 .mjs 模块，整个仓库 114MB。README 被翻译成 21 种语言，这种国际化投入也侧面说明社区活跃度。 主包的运行时依赖异常克制，dependencies 只有三个：@mediapipe/tasks vision、onnxruntime web、playwright core。这透露了它的技术路线—— 重能力尽量靠浏览器运行时和本地推理，而不是堆一堆云端 SDK 。Node 引擎要求 =22.2，monorepo 层面要求 =22.18。 再看模块命名，能直接读出产品能力：engine.mjs（渲染引擎）、encoders.mjs（364 行，编码封装）、local asr.mjs（本地语音识别）、local cutout.mjs（本地抠图）、sound engine.mjs（音频引擎）、webvtt.mjs（字幕）、mcp server.mjs（MCP 服务）、trust.mjs（信任签名）、doctor.mjs（250 行环境自检）、media fingerprint.mjs（媒体指纹）。这不是一个只有前端界面的壳，而是一套完整的视频工具链。 四个非显而易见的工程设计，是它真正的护城河 翻源码过程中，有四个设计让我觉得这个团队是真的踩过 Agent 工程化的坑，值得单独讲。 1. 锁定同一个 Chromium 版本，保证\"预览所见即导出所得\" 视频工具最让人崩溃的问题之一，是编辑器里看着好好的，导出后字体、动画、颜色全变了。OpenFilm 在 engine.mjs 里的解法非常硬核：它定义了常量 ENGINE CHROMIUM = 156，让桌面端 Electron 内嵌的 Chromium 和导出时用的 Playwright headless shell 强制使用同一大版本、同一组渲染开关 ，并且有专门的 engine match.test.mjs 测试——任何一方升级 Chromium，版本对不上测试就会失败。 源码注释里还记录了一个真实的性能坑：在 Mac 上通过 Skia Graphite 用 GPU 画 2D canvas 时，逐笔画的 ctx.filter='blur()' 会让单帧在 GPU 进程堆积 7 到 9GB 中间纹理，两个这样的浏览器就能把 16GB 内存的 Mac 冻僵；他们用 Canvas2DAutoFlushParams 开关把显存压到几百 MB。这种细节只有真在用户机器上跑崩过才写得出来。 2. Ed25519 签名机制：第三方插件不能偷偷获得..."
     }
   ],
   "tutorials": [
@@ -9917,6 +9958,49 @@
   ],
   "recentUpdates": [
     {
+      "title": "两周 2.3k 星的 Rust 原生 YouTube 客户端 Stream Tube：我在无头服务器把它完整编译并跑了 169 个测试",
+      "url": "/articles/2026/12/06/stream-tube-desktop/",
+      "type": "文章",
+      "date": "2026-12-06",
+      "description": "实操任务稿：在一台连 Rust 都没装的无头小服务器上，把 2.3k 星的 Rust+GPUI 原生 YouTube 客户端 Stream-Tube-Desktop 完整编译链接，跑完全部 200 个测试项（169 通过、31 平台忽略、0 失败），并用 file/ldd/strings 验证二进制与内置 SponsorBlock/DeArrow/RYD。完整记录 fontconfig 开发包缺失、磁盘写满、xkbcommon-x11 链接失败、并发 flaky 测试四大真实坑。",
+      "excerpt": "实操任务稿：在一台连 Rust 都没装的无头小服务器上，把 2.3k 星的 Rust+GPUI 原生 YouTube 客户端 Stream-Tube-Desktop 完整编译链接，跑完全部 200 个测试项（169 通过、31 平台忽略、0 失败），并用 file/ldd/strings 验证二进制与内置 SponsorBlock/DeArrow/RYD。完整记录 fontconfig 开发包缺失、磁盘写满、xkbcommon-x11 链接失败、并发 flaky 测试四大真实坑。",
+      "topic": "",
+      "topicSlug": "",
+      "series": "",
+      "tags": [
+        "开源",
+        "Rust",
+        "桌面应用",
+        "实操",
+        "GPUI",
+        "YouTube"
+      ],
+      "priority": 0,
+      "content": "先说我做了什么、结果如何。Stream Tube 是一个 2026 年 11 月 22 日才创建、约两周就涨到 2308 星的 Rust 原生 YouTube 桌面客户端，主打无浏览器、无广告、无追踪，内置 SponsorBlock、DeArrow、Return YouTube Dislike 三大插件。我没有图形界面、也没法真的播放视频，于是把验证目标定在最硬的部分：在一台连 Rust 都没装的无头小服务器上，把它 完整编译链接出来、跑完全部单元测试、再用二进制分析工具验证功能确实被编进去了 。最终结果是——cargo build 产出真实的 x86 64 ELF 可执行文件，cargo test 共 200 个测试项， 169 通过、31 平台相关忽略、0 失败 ，ldd 检查动态库零缺失，strings 从二进制里抠出了三大插件的 API 端点。如果你只想判断它靠不靠谱，看这一段加文末\"谁该用/谁先等等\"；想自己在低配机器上编译，第二、三节的踩坑链能帮你省几个小时。 需要先讲清楚为什么这么测。它是个 GUI 程序，界面用 GPUI 在 GPU 上绘制、视频走 libmpv，无头服务器既没有显示器也没装 libmpv，强行启动窗口没有意义。但一个桌面客户端真正的工程质量——能不能在干净环境编译、依赖是否完整、核心逻辑有没有测试、功能是否真的编译进了二进制——这些恰恰可以在无界面环境客观验证。这比截几张界面图更能说明问题。 一、环境与这次的最小任务 先说清运行环境（证据①），不拿读者的环境冒充我的： 系统：OpenCloudOS 9.4（RPM 系，不是常见的 Ubuntu），2 核、1.9GB 内存、50GB 磁盘 初始状态： 没有 Rust 工具链 ，用 rustup 以 minimal profile 装 stable，实测版本 rustc/cargo 1.100.1 项目：Rust edition 2024，67 个 Rust 源文件、44312 行代码（不含 vendor），依赖 GPUI（gpui kit 0.10）、libmpv、rusqlite、rquickjs、ureq 等 为控制内存和磁盘，全程用 CARGO BUILD JOBS=1 CARGO INCREMENTAL=0 单任务编译 我定义的 最小任务 （成功标准可客观验证）：第一，整个 crate 在干净环境编译链接通过、产出可执行文件；第二，全部单元测试跑通并如实记录结果；第三，用 file、ldd、strings 这些二进制工具证明产物架构正确、动态依赖完整、三大插件功能确实内置。对照基线是项目自带的 200 个测试项，以及 GitHub Actions 里五个 CI 工作流（Windows/Linux/Android/release）的构建方式。 二、完整实操：四个真实的坑 这一节我保留了每一次失败，因为在 RPM 系小机器上编译大型 GPUI 项目，踩的坑和 Ubuntu 完全不同。 第一个坑：运行库在，但开发包缺失。 编译一开始就在 yeslogic fontconfig sys 的 build.rs 崩溃，报 Package fontconfig was not found in the pkg config search path。原因是系统装了 fontconfig 运行库（程序能跑），但没有 fontconfig.pc 这个开发描述文件（编译时 pkg config 要用）。RPM 系里运行库和 devel 包是分开的，我用 dnf 一次性补齐 CI 要求的开发包：fontconfig devel wayland devel libxkbcommon devel vulkan loader devel openssl devel libzstd devel。注意 zstd 的 pkg config 名字是 libzstd 不是 zstd，我中途还专门核对了一次。 第二个坑：磁盘被 GPUI 调试产物写满。 编译到 gpui component 时直接报 No space left on device (os error 28)，磁盘 100% 占满。GPUI 全家桶的 debug 产物非常大，target 目录一度超过 6GB，而这台机器只有 50GB 盘。我的处理是清理可重建的缓存：删掉 /tmp 下的历史 Hugo 构建目录、go build 缓存、uv 包缓存，再删掉 target/debug/incremental 增量编译目录（占 1.3GB，依赖的 build 产物保留），腾出约 5GB 后用 CARGO INCREMENTAL=0 关闭增量编译重新跑。 第三个坑：代码全编译过，却卡在最后链接。 依赖和本 crate 的 Rust 代码都编译成功后，链接器报错 rust lld: error: unable to find library lxkbcommon x11。这是又一个\"运行库 vs 开发库\"问题，补装 libxkbcommon x11 devel 后链接通过。这个坑很典型：编译错误和链接错误是两回事，前者看 Rust 代码，后者看系统 .so 开发库齐不齐。 第四个不是环境坑，是测试本身的问题 ，放到..."
+    },
+    {
+      "title": "3.5 万 Star 的开源自主渗透 Agent：我读完 24 万行 Go 代码，看它怎么把黑客能力关进笼子",
+      "url": "/articles/2026/12/03/pentagi-autonomous-pentest-agent/",
+      "type": "文章",
+      "date": "2026-12-03",
+      "description": "源码级拆解 vxcontrol/pentagi：一个自托管的自主渗透测试多 Agent 系统（MIT+EULA、3.5 万 Star、Go 24.6 万行、258 个测试、18 个 LLM 适配）。重点不是炫技，而是它如何用 EULA 授权红线、独立 dind 沙箱防逃逸、密钥脱敏、本地模型和执行监督，把高风险攻防能力工程化约束。仅面向合法授权测试，附适用边界。",
+      "excerpt": "源码级拆解 vxcontrol/pentagi：一个自托管的自主渗透测试多 Agent 系统（MIT+EULA、3.5 万 Star、Go 24.6 万行、258 个测试、18 个 LLM 适配）。重点不是炫技，而是它如何用 EULA 授权红线、独立 dind 沙箱防逃逸、密钥脱敏、本地模型和执行监督，把高风险攻防能力工程化约束。仅面向合法授权测试，附适用边界。",
+      "topic": "",
+      "topicSlug": "",
+      "series": "",
+      "tags": [
+        "开源",
+        "AI Agent",
+        "网络安全",
+        "渗透测试",
+        "Go",
+        "Docker",
+        "多智能体"
+      ],
+      "priority": 0,
+      "content": "先把最重要的话说在前面：本文拆解的 PentAGI 是一个 只能用于合法授权渗透测试和安全研究 的开源项目。它的 EULA（最终用户许可协议）写得非常明确——使用者必须获得网络所有者的明确授权，且要自行承担 agent 全部行为的法律责任。我这篇文章只谈架构和工程设计，不提供任何可用于未授权攻击的操作细节。如果你没有自己的靶场或书面授权，这个工具不适合你。 为什么还要认真拆解它？因为\"如何把一个危险的 AI Agent 约束住\"，可能是当下 Agent 工程里最有价值、也最少被讲透的命题。PentAGI 在 GitHub 上已经拿到 35566 Star、5798 Fork ，由迪拜安全工程公司 VXControl 维护，是一个自托管的自主渗透测试多智能体系统。我把整个仓库克隆下来，读了它的 Go 后端、Docker 隔离层、EULA 和测试，下面的结论都基于一手源码。 它要解决的矛盾：自动化与可控不可兼得 渗透测试是一门高度依赖资深工程师经验的手艺：信息收集、漏洞识别、利用、提权、横向移动，每一步都要判断，重复劳动多，知识还难以沉淀。让 AI 来做听起来很美，但真实环境里风险极大——模型可能对生产系统误操作、可能越权、可能把一次授权测试打成安全事故。 市面上现有方案各有短板：nmap、sqlmap 这类单点工具只会执行命令，不会规划和推理；通用 AI Agent 没有攻防领域知识、也没有隔离环境，让它在真实网络里直接跑命令等同于裸奔；传统红队平台是工具集合，而不是能自主\"规划—执行—记忆—复盘\"的智能体。 PentAGI 的切入点，是在 完全隔离、自托管、模型自选 的前提下，用一组专职 AI agent 模拟一支渗透小队的协作。 源码级事实：这是一个 24 万行的严肃工程 先看体量，排除\"玩具项目\"的可能。克隆后实测： 后端是纯 Go， 761 个 Go 文件、约 24.6 万行非测试代码 ，外加 258 个 Go 测试文件； 前端用 React 19，423 个源文件、167 个前端测试； 后端依赖里能看到 gqlgen（GraphQL）、Gin、GORM、pgx、Docker SDK、gorm、OIDC 等成熟组件，不是拼凑； 最新正式版 v2.2.0（2026 年 10 月），从 2025 年 1 月立项至今迭代稳定。 它的存储和可观测性也按企业级搭：PostgreSQL 加 pgvector 做向量记忆，可选 Neo4j（通过 Graphiti）构建主机、服务、漏洞的知识图谱；可观测栈包含 Grafana、Loki、Jaeger、ClickHouse、OpenTelemetry，还能接 Langfuse 做 LLM 链路追踪。LLM 提供商适配目录有 18 个，覆盖 OpenAI、Anthropic、Gemini、AWS Bedrock，以及 DeepSeek、GLM、Kimi、Qwen、MiniMax 等国产模型，更关键的是支持 Ollama 和 vLLM 本地推理 ，意味着整套系统可以完全离线、数据不出内网。 多智能体是怎么分工的 项目根目录的 CLAUDE.md 把协作机制讲得很清楚，权威角色枚举在数据库模型里。它不是一个大模型包打天下，而是一条有层级的 agent 流水线： primary agent 驱动整个流程，把目标拆解成任务； generator 为每个任务生成子任务，refiner 在每完成一步后重新规划，实现动态调整； 子任务一次只跑一个，再分派给专职 agent 执行，包括 pentester（渗透执行）、coder（写代码/脚本）、searcher（检索）、installer（装工具）、memorist（记忆管理）、adviser（顾问建议）、reflector（反思校验）、enricher（信息补充）、reporter（报告）、summarizer（摘要）、tool call fixer（工具调用纠错）等。 工具调用层在 pkg/tools，注册了 terminal、code、browser、memory、web search、graphiti search 等工具，所有 agent 都在 每个流程独立的 Docker 容器 里执行命令，而不是直接跑在宿主机上。这种\"规划者—执行者—反思者\"分离的设计，本身就是一种对单点幻觉的工程化对冲。 最值得讲的部分：五层约束，把能力关进笼子 对安全工具来说，能做什么远没有\"不能做什么\"重要。PentAGI 在五个层面做了约束，这也是我认为它最有参考价值的地方。 第一层：法律边界写进 EULA 它在 MIT 开源协议之外，额外配了一份 EULA。核心条款包括：仅限获得明确授权的渗透测试与安全评估；使用者对 agent 的所有执行和后果负全责，开发方不监督也不承担 agent 行为后果；禁止用于未授权网络访问，违规将被吊销许可并可能面临执法；不得未经充分安全评估就用于关键基础设施和应急系统。它还特别声明： 软件本身不内置网络攻击工具，只是协助下载 Kali Linux 等公开分发的渗透工具 。这等于在法律层面先划清了红线。 第二层：容器隔离与防逃逸，威胁模型写在注释里 这是最见功力的一块。worker daemon.go 里有大段注释直接陈述威胁模..."
+    },
+    {
       "title": "公众号文章别只存链接：wechat-mp-tools 把正文、图片和 RSS 一起归档",
       "url": "/articles/2026/12/03/wechat-mp-tools/",
       "type": "文章",
@@ -9977,48 +10061,6 @@
       ],
       "priority": 0,
       "content": "先说我做了什么、结果如何。这次我没有配置任何云端 AI 的 API key，就在一台普通 Linux 服务器上，把 9.5k 星的火柴人视频项目 stickman video director 的 本地渲染器 真实跑了一遍：用 ffmpeg 合成一段旁白，写一个两镜头的分镜文件，让它渲染出一支带旁白、字幕、音效的 mp4，再用 ffprobe 和逐帧联系表验证产物。结果是——视频 33109 字节、11 帧、h264 视频流加 aac 音频流都真实存在；随后我跑完全部 603 个自动化测试， 602 个通过、1 个失败 ，而且这个失败我定位到了具体原因。如果你只想判断要不要用，看这一段加文末\"谁该用/谁先等等\"就够；想自己复现，跟第二、三节走；想了解它的架构设计，直接看第六节。 这个项目在 GitHub 有 9545 个 Star、1619 个 Fork，2026 年 8 月才创建，四个月做到近万星，是个增长很快的新项目。它的定位不是一个剪辑软件，而是一个 AI Agent Skill ——安装到 Claude Code、Codex 这类智能体里，把脚本文案变成无真人出镜（faceless）的火柴人解说视频，主打 YouTube Shorts、TikTok 这类平台，内置 8 大风格族（B1–B8，对外宣称 20+ 子风格），许可证是宽松的 MIT。但\"AI 视频\"这四个字水很深，我更想验证的是：去掉云端 AI 之后，它本地那部分到底能不能独立产出视频，工程质量又如何。 一、环境与这次的最小任务 先说清运行环境（证据①），不拿读者的环境冒充我的： 系统：普通 Linux 服务器，Node v22.22.0（项目要求 =20）、npm 10.9.4 系统依赖：ffmpeg、ffprobe 已安装 npm 依赖：@napi rs/canvas 0.1.100 与 sharp 0.35.5，npm install 一次装好，11 个包、0 漏洞 未配置任何 API key：doctor 自检明确返回 gemini key present: false 我定义的 最小任务 （成功标准可客观验证）：全程不碰网络、不用云端 AI，在本地用合成音频和一个两镜头分镜，让它的渲染器产出一支可被 ffprobe 解析、含视频流和音频流的 mp4，并验证逐帧画面真的不同（不是黑屏或静态图）。对照基线有两个：一是同一项目二次渲染的缓存行为，二是项目自带的 603 个测试套件整体通过率。 为什么这样设计？因为云端文生视频是黑盒，结果随机、要联网付费、没法本地回归；而这个项目的差异化恰恰是\"本地渲染 + 工程化审查\"。把 AI 创意环节剥离掉、只压测它的确定性渲染内核，才能看清它真正的工程含量。 二、完整实操：doctor 自检与一个真实的导入坑 安装比我预期顺利，npm install 没有踩编译坑（canvas 和 sharp 都有预编译二进制）。它提供了一个很实用的 npm run doctor 自检命令，返回结构化 JSON，七项检查——node、ffmpeg、ffprobe、canvas、sharp、字体、b4 专用字体——全部为 true，同时诚实标注 Gemini key 不存在，并附带一句\"key 存在不等于配额/账单可用\"。这种\"先体检再干活\"的设计，是它区别于散装脚本的第一个信号。 但我自己写端到端脚本时踩了一个真实的坑：第一版用了 from '../scripts/autopilot core.mjs' 这样的相对导入，Node 直接抛 ERR MODULE NOT FOUND——因为脚本放在 Skill 根目录，正确路径应当是 ./scripts/。改成 ./scripts/autopilot core.mjs 后通过。我把这个第一次失败保留下来，是想说明再成熟的项目，自己写胶水代码时路径解析依然是常见拦路虎。 三、端到端任务：从一段静音频到一支 mp4 我写了一个约 70 行的 ESM 脚本，直接调用项目真实的 autopilot render.mjs 的 render()，全程无 mock，分四步： 1. 合成输入素材（证据②） ：用 ffmpeg f lavfi i sine=frequency=310:duration=0.85 生成一段 0.85 秒的正弦音作为旁白占位。素材由我本地合成、无版权问题、不依赖网络。 2. 声明式分镜 ：构造一个 B1 风格（极简手绘网格纸）的 project.json，640×360、12fps、两个镜头——第一个镜头有手绘文字\"A GOOD IDEA\"和一个带关键帧位移的灯泡图，第二个镜头有火柴人 pose 和文字\"BECOMES A VIDEO.\"，再配上字幕、一个 tap 音效和环境音床。 3. 本地渲染（证据③） ：调用 render()，由 canvas 逐帧绘制、sharp 后处理、ffmpeg 合成，整个过程没有任何 API key 参与。 4. 产物验证（证据④） ：检查输出的 mp4。 最终产物落在 output/preview.mp4， 33109 字节、11 帧 （正好等于 0.85 秒 × 12fps 向上取整），full decode 校验为 pass。除..."
-    },
-    {
-      "title": "我在无显示器服务器上把 Ghost-Downloader 跑起来了：847 个测试全过，实测它怎么分块下载",
-      "url": "/articles/2026/12/02/ghost-downloader-3-hands-on/",
-      "type": "文章",
-      "date": "2026-12-02",
-      "description": "实操任务稿：不看广告看疗效。在无显示器 Linux 服务器上用 Python 3.13 跑通 22.9k 星下载器 Ghost-Downloader-3 的真实下载引擎，本地 HTTP 服务实测单线程与 8 线程的 Range 分块差异、sha256 完整性校验，并跑完全部 847 个 pytest。含完整依赖踩坑链、GPL/AVX 边界与可复现脚本。",
-      "excerpt": "实操任务稿：不看广告看疗效。在无显示器 Linux 服务器上用 Python 3.13 跑通 22.9k 星下载器 Ghost-Downloader-3 的真实下载引擎，本地 HTTP 服务实测单线程与 8 线程的 Range 分块差异、sha256 完整性校验，并跑完全部 847 个 pytest。含完整依赖踩坑链、GPL/AVX 边界与可复现脚本。",
-      "topic": "",
-      "topicSlug": "",
-      "series": "",
-      "tags": [
-        "开源",
-        "Python",
-        "下载器",
-        "实操",
-        "pytest",
-        "Qt"
-      ],
-      "priority": 0,
-      "content": "先说我做了什么、结果如何。这次我没有装 Ghost Downloader 3 的图形界面，而是在一台没有显示器的 Linux 服务器上，把它的 真实下载引擎 跑了起来：用本地 HTTP 服务器喂给它一个 2MB 文件，分别用单线程和 8 线程下载，核对落盘文件的哈希，再把它仓库里的测试整套跑完。最终结果是——端到端下载两次的 sha256 与源文件完全一致，全量 847 个 pytest 通过、10 个跳过、0 失败 。如果你只想判断要不要用，看这一段和文末\"谁该用/谁先等等\"就够；想自己复现，跟着第二、三节走；想了解它为什么这么设计，直接跳到第六节。 这个项目在 GitHub 上有 22892 个 Star、1612 个 Fork，是个 2023 年就开始、已经发了 98 个 release 的成熟项目，不是一夜爆红的新玩具。它自称\"下载器的集大成者\"，支持 HTTP、磁力/BT、FTP、M3U8、MPEG DASH、eD2k 等协议，还有浏览器扩展和 ghd 命令行。但宣传谁都会说，我更关心两件事：它的下载内核是不是真能稳定工作，以及这套代码在脱离 GUI 后还能不能被独立验证。 一、环境与这次的最小任务 先说清楚运行环境（证据①），不拿读者的环境冒充我的： 系统：无显示器的 Linux 服务器，2 核，约 1.9GB 内存 Python：CPython 3.13.18（项目 pyproject.toml 明确要求 =3.13），用 uv 建立独立 .venv 关键依赖：PySide6 6.10.3、定制版 pyside6 fluent widgets（git tag v1.11.3.6）、wreq 0.13、libtorrent 2.1.3、pytest qt 4.5 因为没有 X11，所有 Qt 初始化都用 QT QPA PLATFORM=offscreen 离屏模式 我定义的 最小任务 （成功标准可客观验证）：不碰公网、不用账号，在 127.0.0.1 起一个支持 Range 请求的本地 HTTP 文件服务，让项目自己的 HTTP 下载引擎把文件拉下来，验证字节完整，并通过改变线程数观察分块行为。对照基线有两个：一是单线程 vs 多线程的请求差异，二是项目自带测试套件的整体通过率。 之所以选这个任务，是因为 GUI 和真实公网测速在无头环境里做不了，但\"下载引擎如何分块、如何保证完整\"恰恰是一个下载器最核心、也最适合离线验证的能力。 二、完整实操：依赖踩坑链是真实的 这一步我特意保留了第一次失败，而不是只给你一条理想路径。 第一个坑：测试配置全局依赖 Qt。 我本想只测下载逻辑、跳过 GUI，结果一跑 pytest 就在 tests/conftest.py 第 16 行报 ModuleNotFoundError: No module named 'PySide6'。原因是 conftest 在最顶层就 from PySide6.QtCore import QStandardPaths，哪怕你测的是纯后端，也必须先把 Qt 装齐。 第二个坑：UI 组件库在 PyPI 上装不到指定版本。 直接 uv pip install 'pyside6 fluent widgets =1.11.3.6' 会报 No solution found，因为 PyPI 上最高只有 1.113，而项目锁的是作者 fork 出来的定制版。看 pyproject.toml 的 [tool.uv.sources] 才发现它指向作者自己的 git 仓库，必须按 git 源安装： 第三个坑：网络与 BT 库也是硬依赖。 接着缺 wreq（HTTP 客户端）、libtorrent（BT 内核）、pytest qt（提供 qt api 配置，否则 pytest 报 Unknown config option: qt api），逐个补齐后，再用 offscreen 模式就能跑起来了。 这套依赖链给我的第一个工程判断是：它不是一个薄封装的脚本，Qt、网络、BT、UI 是深度耦合的，好处是 GUI、CLI、测试共用同一套引擎，代价是后端逻辑的独立测试门槛偏高。 三、端到端任务：真实下载一个文件并校验 我写了一个独立脚本（约 60 行），直接调用项目的 features.http pack.task.HttpTask 和 HttpTaskStep，而不是 mock： 1. 造输入素材（证据②） ：生成一个 2MB（2097152 字节）的确定性文件，内容是 bytes(i % 256 for i in range(SIZE))，用 aiohttp 在本地起服务，响应 Accept Ranges: bytes 和 206 分块。这个输入素材由我自己构造、可公开、无版权问题。 2. 引擎执行（证据③） ：构造 HttpTaskStep(subworkerCount=N)，让真实状态机跑到 COMPLETED。 3. 产物落盘（证据④） ：文件写到 /tmp/ghd e2e/demo.bin，大小正好 2097152 字节。 4. 完整性校验 ：对比源文件与产物的 sha256。 第一次运行其实还报了一个我自己脚本的错——我误用 runner.server.so..."
-    },
-    {
-      "title": "两个月冲到近 1 万 Star：我把开源视频 Agent OpenFilm 克隆下来，看它怎么让 Claude Code 替你剪片子",
-      "url": "/articles/2026/12/01/openfilm-ai-video-agent/",
-      "type": "文章",
-      "date": "2026-12-01",
-      "description": "本地克隆实测 openfilm/openfilm：一个把任意 coding agent 变成视频 Agent 的开源项目（MIT、近万 Star、TypeScript monorepo、170 个测试、29 个插件）。核心是 video-as-a-webpage，用同版本 Chromium 保证预览即导出，Ed25519 签名管插件信任，本地 Whisper/BiRefNet 推理不上云，MCP 危险动作二次确认。含上手路径与适用边界。",
-      "excerpt": "本地克隆实测 openfilm/openfilm：一个把任意 coding agent 变成视频 Agent 的开源项目（MIT、近万 Star、TypeScript monorepo、170 个测试、29 个插件）。核心是 video-as-a-webpage，用同版本 Chromium 保证预览即导出，Ed25519 签名管插件信任，本地 Whisper/BiRefNet 推理不上云，MCP 危险动作二次确认。含上手路径与适用边界。",
-      "topic": "",
-      "topicSlug": "",
-      "series": "",
-      "tags": [
-        "开源",
-        "AI视频",
-        "Agent",
-        "Claude Code",
-        "MCP",
-        "视频剪辑"
-      ],
-      "priority": 0,
-      "content": "AI 视频这两年不缺热闹，缺的是\"可控\"。一类产品是黑盒 SaaS：丢一句提示词进去，吐一条成片出来，想改一个字幕、换一个镜头节奏，往往只能重新生成，素材还得上传到别人的服务器；另一类是传统时间线软件，专业但门槛高，AI 充其量是个点缀插件。程序员群体其实还有第三个诉求：能不能让我每天在用的 Claude Code、Codex 这类 coding agent，直接像写代码一样把视频做出来，而且每一步我都能插手改？ 这次读者让我看的 OpenFilm，瞄准的就是这个缝。它自我定位是\"开源的 AI 视频智能体\"，2026 年 10 月 4 日才创建，到我核验时 GitHub Star 已经涨到 9959、Fork 993 ，npm 包版本迭代到 0.5.2，两个月冲进近万星。我照例把整个仓库克隆到本地，读架构、翻源码、数测试、看插件机制，下面的结论都基于一手核验，没实际渲染完整成片的部分我会明确标注。 先给结论：它不是又一个\"文本转视频\"模型 和 Sora、可灵这类直接生成像素的生成式视频模型不同，OpenFilm 自己不造视频内容，它做的是\"视频生产的协作与编排层\" 。一句话概括它的心智模型： 把视频当成一个网页来做（video as a web page） 。 一部片子在它这里是一个带 window.film 对象的 HTML 文件（film.html），画面元素、时间线、字幕、动画都用网页技术栈描述。任何 coding agent 通过一套技能（SKILL）和 MCP 工具去修改这个网页，而人可以在桌面编辑器里对同一个文件做手动调整——你和 agent 操作的是同一份工程文件，谁改了什么，对方实时能看到。它的 README 把这种关系说得很直白：agent 干大部分活，你可以指着任何东西（一个片段、时间线上的一段、画面里的一个点、一行字幕）要求修改，也可以自己动手。 这个定位决定了它的目标用户首先是 已经习惯用 coding agent 的开发者和技术型创作者 ，而不是想\"一句话出大片\"的纯小白。 源码级证据：这是一个严肃的工程，不是套壳 Demo 判断一个 Agent 项目成色，我先看仓库结构和测试，而不是宣传页。本地克隆后实测：这是一个用 pnpm 9.15.9 管理的 TypeScript monorepo ，工作区包含 packages/ 、apps/ 、plugins/ 和 e2e，全仓 570 个 JS/TS 文件、170 个测试文件、5 个 GitHub Actions 工作流 （ci、desktop、release、test os、agents），核心包 packages/openfilm/src 下有 71 个 .mjs 模块，整个仓库 114MB。README 被翻译成 21 种语言，这种国际化投入也侧面说明社区活跃度。 主包的运行时依赖异常克制，dependencies 只有三个：@mediapipe/tasks vision、onnxruntime web、playwright core。这透露了它的技术路线—— 重能力尽量靠浏览器运行时和本地推理，而不是堆一堆云端 SDK 。Node 引擎要求 =22.2，monorepo 层面要求 =22.18。 再看模块命名，能直接读出产品能力：engine.mjs（渲染引擎）、encoders.mjs（364 行，编码封装）、local asr.mjs（本地语音识别）、local cutout.mjs（本地抠图）、sound engine.mjs（音频引擎）、webvtt.mjs（字幕）、mcp server.mjs（MCP 服务）、trust.mjs（信任签名）、doctor.mjs（250 行环境自检）、media fingerprint.mjs（媒体指纹）。这不是一个只有前端界面的壳，而是一套完整的视频工具链。 四个非显而易见的工程设计，是它真正的护城河 翻源码过程中，有四个设计让我觉得这个团队是真的踩过 Agent 工程化的坑，值得单独讲。 1. 锁定同一个 Chromium 版本，保证\"预览所见即导出所得\" 视频工具最让人崩溃的问题之一，是编辑器里看着好好的，导出后字体、动画、颜色全变了。OpenFilm 在 engine.mjs 里的解法非常硬核：它定义了常量 ENGINE CHROMIUM = 156，让桌面端 Electron 内嵌的 Chromium 和导出时用的 Playwright headless shell 强制使用同一大版本、同一组渲染开关 ，并且有专门的 engine match.test.mjs 测试——任何一方升级 Chromium，版本对不上测试就会失败。 源码注释里还记录了一个真实的性能坑：在 Mac 上通过 Skia Graphite 用 GPU 画 2D canvas 时，逐笔画的 ctx.filter='blur()' 会让单帧在 GPU 进程堆积 7 到 9GB 中间纹理，两个这样的浏览器就能把 16GB 内存的 Mac 冻僵；他们用 Canvas2DAutoFlushParams 开关把显存压到几百 MB。这种细节只有真在用户机器上跑崩过才写得出来。 2. Ed25519 签名机制：第三方插件不能偷偷获得..."
     },
     {
       "title": "第01章：MySQL概述与安装",

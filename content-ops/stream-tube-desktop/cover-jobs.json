@@ -1,0 +1,41 @@
+[
+  {
+    "slug": "stream-tube-desktop-c1",
+    "pose": "疲惫",
+    "accent": "#F97316",
+    "theme": "cream-grad",
+    "kicker": "GitHub 开源 · 源码实测",
+    "title": [
+      "无头编译Rust客户端"
+    ],
+    "subtitle": "Stream Tube · GPUI 原生",
+    "hook": "cargo实测，ldd零缺失",
+    "giant": "169测试"
+  },
+  {
+    "slug": "stream-tube-desktop-c2",
+    "pose": "大笑",
+    "accent": "#F97316",
+    "theme": "cream",
+    "kicker": "GitHub 开源 · 源码实测",
+    "title": [
+      "无头编译Rust客户端"
+    ],
+    "subtitle": "Stream Tube · GPUI 原生",
+    "hook": "cargo实测，ldd零缺失",
+    "giant": "169测试"
+  },
+  {
+    "slug": "stream-tube-desktop-c3",
+    "pose": "开心",
+    "accent": "#3B82F6",
+    "theme": "paper",
+    "kicker": "GitHub 开源 · 源码实测",
+    "title": [
+      "无头编译Rust客户端"
+    ],
+    "subtitle": "Stream Tube · GPUI 原生",
+    "hook": "cargo实测，ldd零缺失",
+    "giant": "169测试"
+  }
+]
