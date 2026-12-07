@@ -1,10 +1,10 @@
 {
   "version": 1,
   "site": "jackssybin.cn",
-  "lastRunAt": "2026-12-06T08:26:39.321Z",
+  "lastRunAt": "2026-12-07T05:23:51.433Z",
   "daily": {
-    "date": "2026-12-06",
-    "pushed": 8
+    "date": "2026-12-07",
+    "pushed": 1
   },
   "urls": {
     "https://jackssybin.cn/articles/2026/06/07/ai-ming-xing-gong-si-pai-dui-shang-shi-pu-tong-ren-zui-gai-jing-ti-shen-me.html": {
@@ -2151,14 +2151,14 @@
       "pushes": 1,
       "lastmod": "2026-12-06T14:20:00+08:00",
       "pushedAt": "2026-12-06T06:55:49.016Z"
+    },
+    "https://jackssybin.cn/articles/2026/12/07/game-anything/": {
+      "pushes": 1,
+      "lastmod": "2026-12-07T12:50:00+08:00",
+      "pushedAt": "2026-12-07T05:23:51.433Z"
     }
   },
   "history": [
-    {
-      "date": "2026-09-28",
-      "pushed": 8,
-      "source": "daily"
-    },
     {
       "date": "2026-09-29",
       "pushed": 8,
@@ -2603,6 +2603,11 @@
       "date": "2026-12-06",
       "pushed": 7,
       "source": "daily"
+    },
+    {
+      "date": "2026-12-07",
+      "pushed": 1,
+      "source": "changed"
     }
   ]
 }
