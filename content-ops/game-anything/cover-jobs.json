@@ -1,0 +1,41 @@
+[
+  {
+    "slug": "game-anything-c1",
+    "pose": "大笑",
+    "accent": "#F97316",
+    "theme": "paper",
+    "kicker": "GitHub 开源 · 源码实测",
+    "title": [
+      "Agent学会开滑翔机"
+    ],
+    "subtitle": "Game-Anything · 教育游戏框架",
+    "hook": "策略3:0完胜随机",
+    "giant": "447测试"
+  },
+  {
+    "slug": "game-anything-c2",
+    "pose": "委屈",
+    "accent": "#07C160",
+    "theme": "amber",
+    "kicker": "GitHub 开源 · 源码实测",
+    "title": [
+      "Agent学会开滑翔机"
+    ],
+    "subtitle": "Game-Anything · 教育游戏框架",
+    "hook": "策略3:0完胜随机",
+    "giant": "447测试"
+  },
+  {
+    "slug": "game-anything-c3",
+    "pose": "喜爱",
+    "accent": "#3B82F6",
+    "theme": "cream",
+    "kicker": "GitHub 开源 · 源码实测",
+    "title": [
+      "Agent学会开滑翔机"
+    ],
+    "subtitle": "Game-Anything · 教育游戏框架",
+    "hook": "策略3:0完胜随机",
+    "giant": "447测试"
+  }
+]

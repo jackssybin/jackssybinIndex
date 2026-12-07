@@ -1,0 +1,42 @@
+{
+  "repo": "HKUDS/Game-Anything",
+  "article_type": "A_实操任务稿（hands-on-task-playbook 流程第四篇，首个教育游戏+Agent训练框架）",
+  "verified_facts": {
+    "stars": 972, "forks": 102, "open_issues": 0,
+    "created_at": "2026-12-06（前一天刚创建的超新项目，本账号实测时约1天龄）", "pushed": "2026-12-07",
+    "license": "MIT", "language": "JavaScript(ESM .mjs) 为主 + Python 双语言 SDK",
+    "owner": "HKUDS 香港大学数据智能实验室（学术团队，非个人玩具）",
+    "nature": "把任意知识做成可玩浏览器游戏的 harness（框架），核心卖点：人和 AI agent 在同一套规则/种子/奖励下玩——人点浏览器，agent 走 API 训练；含 16 个上线教育游戏 + ga 门禁 CLI + JS/Python 双客户端 + Q-learning/PPO 等 baseline",
+    "releases": "0 个 GitHub release（通过 npm 包 game-anything 0.1.1 与 GameHub 分发，CHANGELOG 0.1.1/2026-12-06）；2 位贡献者 chaohuang-ai/warren618",
+    "runtime": "Node>=20.10（本机 v22.22.0）+ Python>=3.10（本机 3.14.9 uv venv）；依赖 playwright 1.65、sharp、gltf-transform；自研 test-run.mjs 支持 shard 分片",
+    "scale": "harness 净 JS 437 个 .mjs 约 6.7 万行；116 个 node 测试文件 + 11 个 python 测试文件；16 游戏（bridge/circuits/ecology/genetics/glider/hanzi/harmony/monetary/objection/orbit/pharma/reaction/sorter/traffic/triage/weather）；34 个 agent skills；CI 3 工作流(test 4-shard/verify-games/deploy-hub)"
+  },
+  "hands_on_six_evidence": {
+    "1_environment": "OpenCloudOS 9.4 无头服务器 2核；先清掉上个项目 7.8G target 腾盘（8.9G 可用）；npm ci 一次成功 0 漏洞（playwright 先跳过浏览器下载）；Python 用 uv venv 3.14 装 ga-harness",
+    "2_input": "无头环境最小任务定为三层：①跑纯逻辑 node 测试套件 ②装 headless chromium 跑浏览器测试 ③用官方 agent-api 客户端真实驱动一个游戏环境跑完整 episode + arena 策略对照，全程无 mock",
+    "3_process": "真实踩坑链：①ga doctor 显示 headless runtime PASS 但 chromium 未装、四个 AI host(codex/claude/workbuddy/gemini)均 not configured（诚实自检）；②全量测试首跑因缺 chromium 报 ERR_TEST_FAILURE；③npx playwright install --only-shell 装 headless shell，提示 OS 非官方支持用 ubuntu24 回退构建；④Python pytest 首跑 25过1失败——Python 端要完整 chromium 不是 headless shell，补装完整版后转绿；⑤agent-api 测试缺 gymnasium，装 multiagent/verifiers extras 后通过",
+    "4_output": "端到端实证：写 e2e-glider.mjs 用 connectStdio 驱动 glider(滑翔机)游戏，describe 返回5动作(wait/faster/slower/steeper/shallower)、reset(seed=42)、60步循环 legal/step、观测含 day/altitude/airspeed/bank 等8字段，E2E_OK；再用 ga arena 跑官方 informed 策略(MacCready 飞行力学)对随机策略，同种子1/2/3：informed 3/3 胜 rate=1.0，random 0/3 胜 rate=0，且 Python 策略可直接参赛",
+    "5_verification": "node 纯逻辑 63 文件 393 用例=392过/1跳过/0失败（record 测试真实 webm 视频编码单测耗时164s）；浏览器测试 browser-capabilities 2过；Python 全套 54 测试全绿（harness/py 26 + agent-api 16 + eval 12，含 PettingZoo 多智能体 API）；对照实验证明环境奖励信号有效（规则感知策略100% vs 随机0%）",
+    "6_boundary": "①项目仅1天龄、0 GitHub release、2贡献者，成熟度与长期维护需观察（虽有学术背书+完备CI）；②116个node测试中53个依赖浏览器，只完整跑了63个纯逻辑+浏览器抽样，未做4-shard全量（资源/时间）；③LLM host 未配置，AI 自动生成游戏/LLM 策略路径未测；④16游戏只深度验证了 glider 一个的 agent 环境，其余走测试覆盖；⑤playwright 用的是 OS 回退构建非官方支持组合；⑥教育效果/真实学习收益无法在本地实测"
+  },
+  "narrative_spine": {
+    "hook": "一个刚发布一天、港大实验室做的教育游戏框架，我在无头服务器上没碰任何 AI 模型，就让一个 AI agent 通过 API 学会了开滑翔机——懂飞行力学的策略 3 局全胜，随机乱按 0 胜，同一套规则人和 agent 共用",
+    "core_insight": "它的核心不是又一个 AI 生成游戏玩具，而是把游戏变成可训练的强化学习环境：ga.json 声明观测/动作/种子，同一套模拟既跑浏览器给人玩、又跑 headless 给 agent 训练，reset/step/reward 完全一致，这让'玩中学'第一次有了可量化、可回归测试的工程底座",
+    "engineering_story": "对比一次性 AI 生成的网页小游戏，它用 ga 门禁 CLI（verify 六项玩家检查/playtest 难度/arena 固定种子评估/window 20-80%成功率窗口/evolve 训练选择分离）+ 双语言 SDK + 116+11 个测试 + 4-shard CI，把教育游戏做成可验证可复现的 agent benchmark；informed vs random 的 100%:0% 对照就是奖励设计有效的硬证据",
+    "honest_caveat": "一天龄项目、0 release、贡献者少；没配 LLM 故 AI 生成环节未测；只深验 glider 一个环境；浏览器测试用 OS 回退构建；学习效果本身无法本地证明，只证明了工程与训练链路成立"
+  },
+  "differentiation": "前三篇都是'用工具产出内容/二进制'，本篇是'验证一个 agent 训练环境'：第一次做策略对照实验（informed vs random 胜率）、第一次双语言栈(JS+Python)都跑测试、第一次用 arena/RL 术语；视觉从工程冷色转向教育游戏的活泼青绿+紫",
+  "palette": {
+    "name": "教育游戏活力风：靛青底 + 游戏青绿 + 奖励金 + 智趣紫，区别前三篇工程冷色",
+    "bg": "#141628 深靛青", "card": "#1e2140", "teal": "#2dd4bf 游戏青绿", "gold": "#fbbf24 奖励金",
+    "purple": "#a78bfa 智趣紫", "pink": "#f472b6", "blue": "#60a5fa", "text": "#eef0ff", "muted": "#9aa0c3", "line": "#343859", "red": "#f87171", "green": "#4ade80"
+  },
+  "six_images": [
+    "01 定位：普通AI生成游戏(一次性/不可训) vs 网页游戏(人玩agent无关) vs Game-Anything(人agent同规则可训练环境)",
+    "02 环境踩坑：npm ci零漏洞→doctor自检→chromium缺失→headless shell→Python要完整版→gymnasium extras",
+    "03 端到端：connectStdio驱动glider，describe5动作/reset种子/60步legal-step/8字段观测，E2E_OK",
+    "04 策略对照实验：arena同种子 informed 3/3胜(100%) vs random 0/3胜(0%)，证明奖励信号有效",
+    "05 五层架构：Skills手册/ga CLI/Kits模板/Agent API(JS+Py,Q学习PPO)/GameHub，人浏览器agent走API同模拟",
+    "06 证据与边界：393node+54python测试/16游戏 + 一天龄0release/LLM未测/仅深验glider/回退构建/学习效果未证"
+  ]
+}
