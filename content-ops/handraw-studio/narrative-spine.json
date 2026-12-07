@@ -1,0 +1,41 @@
+{
+  "repo": "jackssybin/handraw-studio（用户自己的仓库）",
+  "article_type": "A_实操任务稿（hands-on-task-playbook 流程第五篇，首个零依赖原生Node本地工作台）",
+  "verified_facts": {
+    "stars": 0, "forks": 0, "open_issues": 0,
+    "created_at": "2026-12-05（实测时约2天龄）", "pushed": "2026-12-05",
+    "license": "无 LICENSE 文件（注意：依赖上游数据有署名要求）", "language": "JavaScript(ESM/CJS 混用)",
+    "nature": "基于 yang0/handraw-style 的本地手绘风视觉创作工作台：372风格+170版式+36配色，个人IP参考图、多模型生图(Agnes/OpenAI/Gemini/Seedream/通义万相)、文章自动配图规划、公众号封面、小红书图文、带图文章ZIP导出；图片与历史默认只存本机",
+    "version": "1.1.0；单一 Initial commit；private=true（不发布npm）；Node>=18.17（本机v22.22.0）",
+    "runtime": "Node.js 原生 http/fs/crypto，零 npm 运行依赖（dependencies={} devDependencies={}，无 node_modules）；前端原生 app.js+woff2 字体；外部强依赖 handraw-style 数据仓库(113M)提供 styles/layouts/colors JSON 与 webp 图",
+    "scale": "8 个 JS 文件约 3986 行（server.js 752 + public/app.js 1725 + planner 399 + providers 464 + prompt 298 + exporter 168 + catalog 148 + 校验脚本32）；无单元测试框架，质量门=npm run check 7文件node --check语法 + validate:catalog 数据校验；API 约13个路由"
+  },
+  "hands_on_six_evidence": {
+    "1_environment": "OpenCloudOS 9.4 无头服务器 Node v22.22.0；克隆主仓仅2.4M；发现强外部依赖——无 handraw-style 数据时 server 与 validate:catalog 均 ENOENT 崩溃(styles.json找不到)，按 README 单独克隆上游 yang0/handraw-style(113M)并用 HANDRAW_ROOT=../handraw-style 注入",
+    "2_input": "无头最小任务定为验证'不花一分钱API费也能跑的确定性内核'：①语法/数据双门禁 ②HTTP服务与静态资源 ③提示词编译/文章规划/IP注入等纯逻辑 ④本地IP角色→存图→ZIP导出完整闭环。输入全用构造的中文文章与1x1 PNG data URL，不调用任何计费生图；环境里检测到 AGNES_API_KEY(51位)但刻意不碰 /api/generate",
+    "3_process": "真实发现链：①npm run check 7个文件语法全过；②无数据目录 validate:catalog 报 ENOENT、server 启动即崩——前置依赖是真实坑；③克隆上游后 validate:catalog 全绿(372/170/36/578编译/0缺图/0空提示)；④POST /api/characters 首次失败(要求参考图)，读源码 createCharacterFromBody 确认 referenceDataUrl 字段后成功；⑤xhs规划首次返回空——读 planXhs 源码发现它要 topic/body 而非 article 字段，换字段后正常(真实接口契约坑)；⑥错误处理实测：短文章导出400、坏dataUrl400、未知API404",
+    "4_output": "服务真实监听 127.0.0.1:4199，首页200(18970字节)；/api/catalog 返回372风格170版式36配色9分组5分类；e2e-local.mjs 跑通：data URL建IP角色→2张save-image→export-article产出真实ZIP(magic=PK,834字节,含article.md+images/01-cover.png+02-figure.png)与markdown；风格webp静态服务200；IP设定确认注入prompt(角色名/黑框眼镜/橙卫衣进入提示词文本)",
+    "5_verification": "validate:catalog 客观结果 styles372/layouts170/colors36/compiled578/missingImages[]/emptyPrompts[]，与README宣称数字逐项一致；提示词编译实测产出含风格名/作者/特征/主题色/画幅安全区的完整中文prompt；wechat规划返回2.35:1封面比例、xhs返回3:4竖版，比例契约正确；ZIP解压结构与markdown相对图片路径实测正确",
+    "6_boundary": "①0星2天龄单commit个人项目，无LICENSE文件，复用上游数据须遵守yang0/handraw-style许可署名；②无单元测试框架，只有语法检查+数据校验，业务逻辑回归靠手工/无头浏览器，测试成熟度低于前几个项目；③核心卖点'多模型生图'本次零在线验证(刻意不烧key)，Agnes之外4家README也自述仅本地模拟响应检查；④强外部数据依赖，不克隆handraw-style无法启动，部署门槛和文档清晰度是关键；⑤浏览器UI在无头环境未实测交互；⑥个人项目无SLA、issue流程、贡献者生态"
+  },
+  "narrative_spine": {
+    "hook": "一个零 npm 依赖、克隆下来 2.4M 的个人项目，我没花一分钱 API 费，就在无头服务器把它的本地闭环全跑通了：建 IP 角色、存图、导出带 Markdown 的图文 ZIP，还顺手挖出它'不克隆上游数据就启动不了'和两个接口字段的真实坑",
+    "core_insight": "它的价值不是又一个生图套壳，而是把散落在各处的工作流收口成一个数据全在本机的工作台：372种风格库做提示词工程底座、个人IP保证角色一致性、planner把文章自动拆成封面+插图规划、exporter产出可直接用的ZIP；零依赖+原生Node意味着极易自托管、隐私可控，这是和重度SaaS化生图工具的本质差异",
+    "engineering_story": "对比堆依赖的AI玩具，它用纯Node标准库实现13个API路由、多provider适配(Agnes/OpenAI/Gemini/Seedream/通义)、data URL存储、ZIP打包；诚实的README明确区分'Agnes已实测'和'其他4家仅本地模拟未在线验证'；但也暴露个人项目短板：无测试框架、无LICENSE、强外部数据耦合、单commit，工程化处在'能用且诚实'但未到'可协作维护'的阶段",
+    "honest_caveat": "生图主功能本次零在线验证(不烧key原则)；无单元测试；无LICENSE且依赖上游署名；UI未在无头实测；只验证确定性内核与本地闭环，不夸大生图质量，把哪些实测、哪些仅模拟讲清楚"
+  },
+  "differentiation": "前五篇里最'小而美'的一个：不是框架/库而是自用工作台，验证重点从'测试套件'转为'本地闭环+数据契约+零依赖自托管'；第一次遇到无测试框架项目，要靠自建e2e脚本补验证；第一次明确区分'在线生图(未测)'与'确定性内核(实测)'。视觉用手绘暖纸+铅笔线+马克笔色，呼应 handraw 主题，区别前四篇深色工程风",
+  "palette": {
+    "name": "手绘暖纸风：米白纸张底 + 铅笔墨 + 马克笔多色（暖橙/草绿/晴空蓝/莓紫），呼应 handraw",
+    "bg": "#f7f3ea 暖米白纸", "card": "#fffdf6", "ink": "#2f2a26 铅笔墨", "orange": "#e8703a 马克暖橙",
+    "green": "#5a9e57 草绿", "blue": "#4a86c8 晴空蓝", "purple": "#9b6bb5 莓紫", "muted": "#8a8175", "line": "#e0d8c8", "red": "#d6553f"
+  },
+  "six_images": [
+    "01 定位：SaaS生图(数据上云/订阅) vs 散脚本(风格难复用) vs Handraw(零依赖本机工作台/IP一致/文章闭环)",
+    "02 环境坑：2.4M主仓→启动ENOENT缺styles.json→克隆上游handraw-style 113M→HANDRAW_ROOT注入→双门禁转绿",
+    "03 确定性内核地图：13个API分三类(只读catalog/status、纯逻辑prompt/plan/analyze、本地存储characters/save/export)，generate标红未测",
+    "04 本地闭环e2e：data URL建IP→save-image两张→export-article→ZIP(PK,article.md+01-cover+02-figure)，含两个字段坑",
+    "05 数据契约：372风格170版式36配色/578组合0缺图0空提示，wechat2.35:1与xhs3:4比例，IP注入prompt实测",
+    "06 证据与边界：双门禁+ZIP实证 + 0星2天龄/无LICENSE/无单测/生图零在线验证/强外部依赖/UI未实测"
+  ]
+}

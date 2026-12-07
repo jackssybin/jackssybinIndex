@@ -1,0 +1,41 @@
+[
+  {
+    "slug": "handraw-studio-c1",
+    "pose": "开心",
+    "accent": "#07C160",
+    "theme": "ink",
+    "kicker": "GitHub 开源 · 源码实测",
+    "title": [
+      "本地生图工作台"
+    ],
+    "subtitle": "handraw-studio · 手绘风配图",
+    "hook": "不烧API费跑通ZIP闭环",
+    "giant": "零依赖"
+  },
+  {
+    "slug": "handraw-studio-c2",
+    "pose": "疲惫",
+    "accent": "#3B82F6",
+    "theme": "cream-grad",
+    "kicker": "GitHub 开源 · 源码实测",
+    "title": [
+      "本地生图工作台"
+    ],
+    "subtitle": "handraw-studio · 手绘风配图",
+    "hook": "不烧API费跑通ZIP闭环",
+    "giant": "零依赖"
+  },
+  {
+    "slug": "handraw-studio-c3",
+    "pose": "得意",
+    "accent": "#3B82F6",
+    "theme": "cream",
+    "kicker": "GitHub 开源 · 源码实测",
+    "title": [
+      "本地生图工作台"
+    ],
+    "subtitle": "handraw-studio · 手绘风配图",
+    "hook": "不烧API费跑通ZIP闭环",
+    "giant": "零依赖"
+  }
+]
