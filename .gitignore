@@ -40,3 +40,6 @@ Thumbs.db
 # 本地 nginx 验证环境（含 nginx 二进制，用于改配置前实测）
 _ngxtest/
 _*.log
+
+# 本地 Hugo 构建缓存（约 728 MB，仅本机调试用，不进版本库）
+.cache/
