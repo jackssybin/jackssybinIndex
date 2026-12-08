@@ -1,9 +1,9 @@
 {
   "version": 1,
   "site": "jackssybin.cn",
-  "lastRunAt": "2026-12-07T09:15:47.728Z",
+  "lastRunAt": "2026-12-08T11:32:40.778Z",
   "daily": {
-    "date": "2026-12-07",
+    "date": "2026-12-08",
     "pushed": 8
   },
   "urls": {
@@ -508,44 +508,44 @@
       "pushedAt": "2026-12-07T09:15:47.728Z"
     },
     "https://jackssybin.cn/articles/2026/09/16/dsh-creator-local-content-cockpit-deep-dive/": {
-      "pushes": 1,
-      "lastmod": "2026-09-16T17:07:30+08:00",
-      "pushedAt": "2026-10-01T06:44:49.692Z"
+      "pushes": 2,
+      "lastmod": "2026-09-16T17:00:00+08:00",
+      "pushedAt": "2026-12-08T11:32:40.778Z"
     },
     "https://jackssybin.cn/articles/2026/09/15/hypit-clone-viral-video-svml-agent-deep-dive/": {
-      "pushes": 1,
-      "lastmod": "2026-09-15T14:06:44+08:00",
-      "pushedAt": "2026-10-01T06:44:49.692Z"
+      "pushes": 2,
+      "lastmod": "2026-09-15T13:55:00+08:00",
+      "pushedAt": "2026-12-08T11:32:40.778Z"
     },
     "https://jackssybin.cn/articles/2026/09/14/vimax-agentic-video-generation-source-deep-dive/": {
-      "pushes": 1,
-      "lastmod": "2026-09-14T11:29:32+08:00",
-      "pushedAt": "2026-10-01T06:44:49.692Z"
+      "pushes": 2,
+      "lastmod": "2026-09-14T10:40:00+08:00",
+      "pushedAt": "2026-12-08T11:32:40.778Z"
     },
     "https://jackssybin.cn/articles/2026/09/14/niwo-render-everything-agent-skill-short-video-bundle/": {
-      "pushes": 1,
-      "lastmod": "2026-09-14T09:44:58+08:00",
-      "pushedAt": "2026-10-01T06:44:49.692Z"
+      "pushes": 2,
+      "lastmod": "2026-09-14T09:30:00+08:00",
+      "pushedAt": "2026-12-08T11:32:40.778Z"
     },
     "https://jackssybin.cn/articles/2026/09/12/jellyfish-ai-short-drama-studio-source-deep-dive/": {
-      "pushes": 1,
-      "lastmod": "2026-09-12T21:18:19+08:00",
-      "pushedAt": "2026-10-02T06:28:57.891Z"
+      "pushes": 2,
+      "lastmod": "2026-09-12T20:50:00+08:00",
+      "pushedAt": "2026-12-08T11:32:40.778Z"
     },
     "https://jackssybin.cn/articles/2026/09/11/y2a-auto-youtube-to-bilibili-acfun-pipeline/": {
-      "pushes": 1,
-      "lastmod": "2026-09-11T21:44:22+08:00",
-      "pushedAt": "2026-10-02T06:28:57.891Z"
+      "pushes": 2,
+      "lastmod": "2026-09-11T21:40:00+08:00",
+      "pushedAt": "2026-12-08T11:32:40.778Z"
     },
     "https://jackssybin.cn/articles/2026/09/10/postbot-multi-platform-content-sync/": {
-      "pushes": 1,
-      "lastmod": "2026-09-11T00:45:34+08:00",
-      "pushedAt": "2026-10-02T06:28:57.891Z"
+      "pushes": 2,
+      "lastmod": "2026-09-10T21:30:00+08:00",
+      "pushedAt": "2026-12-08T11:32:40.778Z"
     },
     "https://jackssybin.cn/articles/2026/09/10/model-x-studio-exploded-view/": {
-      "pushes": 1,
-      "lastmod": "2026-09-10T19:39:27+08:00",
-      "pushedAt": "2026-10-02T06:28:57.891Z"
+      "pushes": 2,
+      "lastmod": "2026-09-10T20:00:00+08:00",
+      "pushedAt": "2026-12-08T11:32:40.778Z"
     },
     "https://jackssybin.cn/articles/2026/09/09/book-to-skill-agent-skill/book-to-skill-agent-skill/": {
       "pushes": 1,
@@ -2165,11 +2165,6 @@
   },
   "history": [
     {
-      "date": "2026-10-01",
-      "pushed": 8,
-      "source": "daily"
-    },
-    {
       "date": "2026-10-02",
       "pushed": 8,
       "source": "daily"
@@ -2612,6 +2607,11 @@
     {
       "date": "2026-12-07",
       "pushed": 6,
+      "source": "daily"
+    },
+    {
+      "date": "2026-12-08",
+      "pushed": 8,
       "source": "daily"
     }
   ]
