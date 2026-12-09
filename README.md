@@ -1,6 +1,11 @@
 # jackssybin.cn Hugo 静态博客
 
-这是 `jackssybin.cn` 的长期维护版本。项目根目录现在就是 Hugo 站点根目录，后续只使用 Hugo 更新和维护。
+> 工作区总说明在**上一级父目录**的 `README.md`（四个根目录的用途、每个文件的作用、
+> `other/` 可删除清单）。该总说明只存在于本机四目录工作区，不属于本仓库；
+> 单独 clone 本仓库时请以本文件为准。
+
+这是 `jackssybin.cn` 的长期维护版本。本目录是独立 Git 仓库
+（`jackssybin/jackssybinIndex`），仓库根就是 Hugo 站点根目录，后续只使用 Hugo 更新和维护。
 
 ## 目录说明
 

@@ -43,3 +43,10 @@ _*.log
 
 # 本地 Hugo 构建缓存（约 728 MB，仅本机调试用，不进版本库）
 .cache/
+
+# 本站点专属操作 / SEO-GEO 记录：只在本机留存，不上传 Git
+# （拆分前的跨站合并版在 other/ 下；本仓库这两份是本站专属章节）
+linuxOper.md
+improveSeoGeo.md
+9ROUTER_USAGE_TUTORIAL.zh-CN.md
+SEO-百度收录丢失诊断报告.md
