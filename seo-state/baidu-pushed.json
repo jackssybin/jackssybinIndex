@@ -1,10 +1,10 @@
 {
   "version": 1,
   "site": "jackssybin.cn",
-  "lastRunAt": "2026-12-08T11:32:40.778Z",
+  "lastRunAt": "2026-12-09T11:05:19.687Z",
   "daily": {
-    "date": "2026-12-08",
-    "pushed": 8
+    "date": "2026-12-09",
+    "pushed": 1
   },
   "urls": {
     "https://jackssybin.cn/articles/2026/06/07/ai-ming-xing-gong-si-pai-dui-shang-shi-pu-tong-ren-zui-gai-jing-ti-shen-me.html": {
@@ -2161,14 +2161,13 @@
       "pushes": 1,
       "lastmod": "2026-12-07T15:10:00+08:00",
       "pushedAt": "2026-12-07T07:20:25.453Z"
+    },
+    "https://jackssybin.cn/articles/2026/12/06/handraw-studio-open-source/": {
+      "pushes": 1,
+      "pushedAt": "2026-12-09T11:05:19.687Z"
     }
   },
   "history": [
-    {
-      "date": "2026-10-02",
-      "pushed": 8,
-      "source": "daily"
-    },
     {
       "date": "2026-10-03",
       "pushed": 8,
@@ -2613,6 +2612,11 @@
       "date": "2026-12-08",
       "pushed": 8,
       "source": "daily"
+    },
+    {
+      "date": "2026-12-09",
+      "pushed": 1,
+      "source": "changed"
     }
   ]
 }
