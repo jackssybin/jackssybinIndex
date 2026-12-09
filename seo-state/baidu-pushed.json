@@ -1,10 +1,10 @@
 {
   "version": 1,
   "site": "jackssybin.cn",
-  "lastRunAt": "2026-12-09T11:05:19.687Z",
+  "lastRunAt": "2026-12-09T12:13:36.354Z",
   "daily": {
     "date": "2026-12-09",
-    "pushed": 1
+    "pushed": 8
   },
   "urls": {
     "https://jackssybin.cn/articles/2026/06/07/ai-ming-xing-gong-si-pai-dui-shang-shi-pu-tong-ren-zui-gai-jing-ti-shen-me.html": {
@@ -553,9 +553,9 @@
       "pushedAt": "2026-10-02T06:28:57.891Z"
     },
     "https://jackssybin.cn/articles/2026/09/08/openmontage-agentic-video-production/": {
-      "pushes": 1,
-      "lastmod": "2026-09-08T16:01:46+08:00",
-      "pushedAt": "2026-10-02T06:28:57.891Z"
+      "pushes": 2,
+      "lastmod": "2026-09-08T10:30:00+08:00",
+      "pushedAt": "2026-12-09T12:13:36.354Z"
     },
     "https://jackssybin.cn/articles/2026/09/07/dsh-ego-browser-deepseek-harness-visual-agent-browser/dsh-ego-browser-deepseek-harness-visual-agent-browser/": {
       "pushes": 1,
@@ -568,19 +568,19 @@
       "pushedAt": "2026-10-02T06:28:57.891Z"
     },
     "https://jackssybin.cn/articles/2026/09/06/voice-pro-ai-speech-202609/": {
-      "pushes": 1,
-      "lastmod": "2026-09-06T18:27:55+08:00",
-      "pushedAt": "2026-10-03T05:58:03.696Z"
+      "pushes": 2,
+      "lastmod": "2026-09-06T00:00:00Z",
+      "pushedAt": "2026-12-09T12:13:36.354Z"
     },
     "https://jackssybin.cn/articles/2026/09/05/voicestudio-audio-local-platform/": {
-      "pushes": 1,
-      "lastmod": "2026-09-06T02:01:47+08:00",
-      "pushedAt": "2026-10-03T05:58:03.696Z"
+      "pushes": 2,
+      "lastmod": "2026-09-05T00:00:00Z",
+      "pushedAt": "2026-12-09T12:13:36.354Z"
     },
     "https://jackssybin.cn/articles/2026/09/06/cathrynlavery-diagram-design-editorial-diagrams.html": {
-      "pushes": 1,
-      "lastmod": "2026-09-06T01:54:32+08:00",
-      "pushedAt": "2026-10-03T05:58:03.696Z"
+      "pushes": 2,
+      "lastmod": "2026-09-06T00:00:00+08:00",
+      "pushedAt": "2026-12-09T12:13:36.354Z"
     },
     "https://jackssybin.cn/articles/2026/09/04/h4ckf0r0day-obscura-rust-headless-browser.html": {
       "pushes": 1,
@@ -2165,14 +2165,24 @@
     "https://jackssybin.cn/articles/2026/12/06/handraw-studio-open-source/": {
       "pushes": 1,
       "pushedAt": "2026-12-09T11:05:19.687Z"
+    },
+    "https://jackssybin.cn/articles/2026/09/09/book-to-skill-agent-skill.html": {
+      "pushes": 1,
+      "lastmod": "2026-09-09T10:30:00+08:00",
+      "pushedAt": "2026-12-09T12:13:36.354Z"
+    },
+    "https://jackssybin.cn/articles/2026/09/07/dsh-ego-browser-deepseek-harness-visual-agent-browser.html": {
+      "pushes": 1,
+      "lastmod": "2026-09-07T15:30:00+08:00",
+      "pushedAt": "2026-12-09T12:13:36.354Z"
+    },
+    "https://jackssybin.cn/articles/2026/09/07/navop-native-all-in-one-workspace.html": {
+      "pushes": 1,
+      "lastmod": "2026-09-07T10:30:00+08:00",
+      "pushedAt": "2026-12-09T12:13:36.354Z"
     }
   },
   "history": [
-    {
-      "date": "2026-10-03",
-      "pushed": 8,
-      "source": "daily"
-    },
     {
       "date": "2026-10-04",
       "pushed": 8,
@@ -2617,6 +2627,11 @@
       "date": "2026-12-09",
       "pushed": 1,
       "source": "changed"
+    },
+    {
+      "date": "2026-12-09",
+      "pushed": 7,
+      "source": "daily"
     }
   ]
 }
