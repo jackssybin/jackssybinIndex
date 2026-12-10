@@ -1,0 +1,43 @@
+{
+  "repo": "x554960766/wechat-mp-tools",
+  "article_type": "A_实操任务稿（hands-on 流程第六篇，首个多平台媒体采集/RSS 工具箱，合规敏感类工具）",
+  "verified_facts": {
+    "stars": 441, "forks": 130, "open_issues": 3,
+    "created_at": "2026-06-01", "pushed": "2026-12-02（持续维护半年）",
+    "license": "MIT（LICENSE 实测为 MIT，Copyright 2026 xuyi；GitHub API 标 NOASSERTION 是因检测方式，以文件为准）",
+    "language": "Python（192 个 .py 约 6.37 万行，不含.venv）", "version": "v2.3.10",
+    "nature": "微信公众号/视频号/抖音/快手/小红书/B站 六平台内容下载、归档备份与 RSS 订阅工具箱；Win/macOS 桌面客户端（PyInstaller 打包）+ Docker 服务端双形态；含视频转码、字幕去除（STTN/LaMa/ProPainter inpaint）、账号池风控轮换",
+    "releases": "5 个 release，每个 6 资产（macOS ARM64/x86 各 Full+Lite、Windows Full+Lite，88-412MB）；4 位贡献者（主力 x554960766 156 commits）",
+    "deps": "完整 requirements.txt 含 flask/curl_cffi/cryptography/playwright/scrapling/mitmproxy/xhshow 等；另有 requirements-mp.txt 轻量子集（flask/requests/bs4/playwright/pymysql 等 8 个），供公众号+RSS 独立服务用，Docker 镜像按需裁剪 playwright",
+    "testing": "tests/ 15 个测试文件、163 个用例（实测 162 passed + 1 平台条件失败）；CI 用 Python 3.12，本机 3.14 故用 uv 建 3.12 venv",
+    "storage": "默认零配置 SQLite（wechat_tools.db，4 张表 accounts/download_history/article_list_cache 等），可切 MySQL；data/ 下 JSON 配置权限 600"
+  },
+  "hands_on_six_evidence": {
+    "1_environment": "OpenCloudOS 9.4 无头服务器；本机 Python 3.14.9 与 CI 的 3.12 不一致，用 uv venv --python 3.12 建隔离环境装 requirements-mp.txt + pytest/pyyaml；项目 7.3M（含字幕去除模型代码但不含权重）",
+    "2_input": "无头最小任务：不登录任何平台、不触发真实下载（合规与风控考量），只验证可离线复现的确定性内核——①pytest 全套 ②Flask 轻量服务 app_mp.py 的 HTTP 契约 ③SQLite 持久化 ④纯函数（短链规范化）；输入为测试夹具与构造请求，零外部账号",
+    "3_process": "真实踩坑链：①首跑 pytest 3 failed/160 passed——两个 PDF 用例报 find_chromium_executable=None，一个 channels 用例 200!=400；②playwright install chromium 后 PDF 测试仍失败，读 downloader.py 源码发现它只查系统 Chrome/Edge 与 CHROME_PATH 环境变量、不认 Playwright 内置路径，手动 export CHROME_PATH 指向 ms-playwright/chromium-1208 后 4 passed；③channels 失败根因：测试 mock PermissionError 期望 macOS TCC 分支返回400，但代码第1515行有 sys.platform=='darwin' 硬条件，Linux 下该分支不可达——平台不匹配非代码缺陷；④app_mp.py 启动成功 v2.3.10，/api/health 与 /api/articles 返回501 是方法语义（未实现/需参数）不是崩溃",
+    "4_output": "Flask 服务 127.0.0.1:5299 真实监听，首页200；6 个离线接口实测结构化 JSON：accounts/account-pool summary/rss-subscriptions/articles history/content-filter/settings；POST settings 改 concurrent_downloads=3 持久化到 app_settings.json 并可回读；SQLite 自动建库 4 表；短链纯函数实测波浪号转下划线且保留 query/fragment；SSE 事件流 /api/account-pool/events 正常返回",
+    "5_verification": "最终带 CHROME_PATH 全套 pytest：162 passed, 7 subtests passed, 仅 1 failed（macOS 专属 TCC 分支在 Linux 不可达，属平台条件用例，非业务 bug）；PDF/HTML/Markdown 导出链路在注入浏览器路径后完整通过；设置读写、DB 建表、路由状态码均有客观输出佐证",
+    "6_boundary": "①六平台真实下载/登录/风控对抗本次零实测（需扫码登录且有账号封禁风险，无头环境不做）；②桌面端 pywebview GUI、视频号注入、mitmproxy 抓包、字幕去除模型推理未测（需 GUI/模型权重/桌面微信）；③1 个测试在 Linux 失败说明跨平台 CI 矩阵未覆盖 Linux 桌面路径；④合规敏感：README 有免责声明（仅供学习/离线备份、禁商用、遵守平台 ToS、责任自负），文章必须同步强调；⑤441 星但仅 4 贡献者、主力单人 156 commits，巴士因子低；⑥依赖面大（mitmproxy/curl_cffi 等对抗性库），平台接口变更会导致失效风险"
+  },
+  "narrative_spine": {
+    "hook": "一个 441 星、把六个内容平台的下载归档和 RSS 订阅塞进同一套工具的 Python 项目，我在无头服务器没登任何账号、没触发一次真实下载，光靠 163 个测试和离线接口就验明了它的工程成色——162 个测试通过，唯一失败反而是测试自己写死了 macOS 条件",
+    "core_insight": "它真正的工程价值不是'能下载视频'，而是把高风险的平台对抗工程化：账号池轮换+频控冷却+会话自愈处理风控，SQLite/MySQL 双库+内存缓存做归档，轻量/全功能双依赖子集适配 Docker 裁剪，还有 15 个测试文件托底；app_mp.py 与 app.py 的子集化架构让一个桌面工具能瘦身成服务端 RSS 服务",
+    "engineering_story": "对比同类脚本玩具，它有 PyInstaller 双平台产物、GitHub Actions 构建、完整 tests、架构文档（docs/ 9 份设计文档含账号池/注入体系）、MIT 协议和明确免责声明；实测暴露的 CHROME_PATH 环境变量约定、darwin 平台硬条件是典型的'桌面优先项目迁到无头 Linux'的真实门槛，也给自托管者提供了具体配置清单",
+    "honest_caveat": "核心下载链路零在线验证（合规+账号安全）；GUI/注入/模型推理未测；单人主导巴士因子低；对抗性工具随平台改版失效是常态；必须强调免责声明与 ToS 边界，文章定位工程质量评测而非鼓励抓取"
+  },
+  "differentiation": "第六篇首次遇到：合规敏感类工具（不鼓励真实抓取、重点测离线内核）、双形态交付（桌面+Docker）、平台条件型测试失败（非代码bug的失败定性）、最重的依赖面（mitmproxy/playwright/scrapling）。视觉用中性专业蓝灰+数据绿/告警橙，区别于前五篇，体现'工具箱/工程基建'气质而非消费级应用",
+  "palette": {
+    "name": "工程基建蓝灰风：深石板蓝底 + 信号青 + 数据绿 + 告警橙 + 克制紫，专业中性",
+    "bg": "#0f1722 深石板", "card": "#18222f", "cyan": "#38bdf8 信号青", "green": "#34d399 数据绿",
+    "orange": "#fb923c 告警橙", "purple": "#a78bfa", "blue": "#60a5fa", "text": "#e8eef6", "muted": "#8b98a9", "line": "#283546", "red": "#f87171", "gold": "#fbbf24"
+  },
+  "six_images": [
+    "01 定位：在线下载器(失效快/广告) vs 零散脚本(难维护) vs wechat-mp-tools(六平台+账号池+RSS+双形态，441星)",
+    "02 环境坑：3.14vsCI3.12→uv3.12 venv→首跑3失败→PDF缺chromium→CHROME_PATH注入→TCC用例darwin硬条件定性",
+    "03 测试总账：15文件163用例，162过/1平台失败/7子测试，按模块分类（文章缓存/RSS/抖音断点/构建/短链/PDF）",
+    "04 离线接口实测：app_mp v2.3.10 六路由JSON+设置持久化+SQLite四表+短链纯函数+SSE，零登录零下载",
+    "05 架构：双入口app.py全功能/app_mp.py子集，账号池风控(轮换/冷却/自愈)+双数据库+双依赖子集+六平台模块",
+    "06 证据与边界：162测试/5release/MIT/9设计文档 + 下载链路零在线/GUI未测/单人巴士因子/合规免责/平台失效风险"
+  ]
+}

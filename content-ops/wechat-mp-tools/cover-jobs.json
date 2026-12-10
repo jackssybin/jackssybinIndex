@@ -1,0 +1,41 @@
+[
+  {
+    "slug": "wechat-mp-tools-te-c1",
+    "pose": "疲惫",
+    "accent": "#F97316",
+    "theme": "cream-grad",
+    "kicker": "GitHub 开源 · 源码实测",
+    "title": [
+      "测试里的失败学"
+    ],
+    "subtitle": "wechat-mp-tools 工程评测",
+    "hook": "唯一失败为何不是bug",
+    "giant": "162过"
+  },
+  {
+    "slug": "wechat-mp-tools-te-c2",
+    "pose": "开心",
+    "accent": "#F97316",
+    "theme": "cream",
+    "kicker": "GitHub 开源 · 源码实测",
+    "title": [
+      "测试里的失败学"
+    ],
+    "subtitle": "wechat-mp-tools 工程评测",
+    "hook": "唯一失败为何不是bug",
+    "giant": "162过"
+  },
+  {
+    "slug": "wechat-mp-tools-te-c3",
+    "pose": "委屈",
+    "accent": "#07C160",
+    "theme": "amber",
+    "kicker": "GitHub 开源 · 源码实测",
+    "title": [
+      "测试里的失败学"
+    ],
+    "subtitle": "wechat-mp-tools 工程评测",
+    "hook": "唯一失败为何不是bug",
+    "giant": "162过"
+  }
+]
