@@ -1,10 +1,10 @@
 {
   "version": 1,
   "site": "jackssybin.cn",
-  "lastRunAt": "2026-12-11T06:41:19.840Z",
+  "lastRunAt": "2026-12-11T16:00:15.060Z",
   "daily": {
-    "date": "2026-12-11",
-    "pushed": 1
+    "date": "2026-12-12",
+    "pushed": 8
   },
   "urls": {
     "https://jackssybin.cn/articles/2026/06/07/ai-ming-xing-gong-si-pai-dui-shang-shi-pu-tong-ren-zui-gai-jing-ti-shen-me.html": {
@@ -438,44 +438,44 @@
       "pushedAt": "2026-09-29T06:27:35.946Z"
     },
     "https://jackssybin.cn/articles/2026/08/22/chang-jiang-cun-chu-gan-ju-jue-ping-guo-ding-dan-guo-chan-xin-pian-zao-jiu-bu-shi-ni-yin-xiang-li-de-yang-zi-le.html": {
-      "pushes": 1,
-      "lastmod": "2026-09-18T22:38:30+08:00",
-      "pushedAt": "2026-09-29T06:27:35.946Z"
+      "pushes": 2,
+      "lastmod": "2026-08-22T00:00:00Z",
+      "pushedAt": "2026-12-11T16:00:15.060Z"
     },
     "https://jackssybin.cn/articles/2026/08/22/ke-jie-shuo-zhuang-ruo-zhi-jiu-neng-ying-wei-qi-ai-shi-chui-niu-ma-yuan-li-qi-shi-hen-jian-dan.html": {
-      "pushes": 1,
-      "lastmod": "2026-09-18T22:38:30+08:00",
-      "pushedAt": "2026-09-29T06:27:35.946Z"
+      "pushes": 2,
+      "lastmod": "2026-08-22T00:00:00Z",
+      "pushedAt": "2026-12-11T16:00:15.060Z"
     },
     "https://jackssybin.cn/articles/2026/08/23/deepseek-zhou-mo-jiang-jia-bei-hou-wo-kan-dao-le-ai-hang-ye-zui-wei-xian-de-bian-hua.html": {
-      "pushes": 1,
-      "lastmod": "2026-09-18T22:38:30+08:00",
-      "pushedAt": "2026-09-30T06:12:33.005Z"
+      "pushes": 2,
+      "lastmod": "2026-08-23T00:00:00Z",
+      "pushedAt": "2026-12-11T16:00:15.060Z"
     },
     "https://jackssybin.cn/articles/2026/08/23/liang-jia-da-mo-xing-gong-si-tong-shi-kai-yuan-ping-ce-kuang-jia-zhe-cai-shi-zhen-zheng-de-hang-ye-zhuan-zhe-dian.html": {
-      "pushes": 1,
-      "lastmod": "2026-09-18T22:38:30+08:00",
-      "pushedAt": "2026-09-30T06:12:33.005Z"
+      "pushes": 2,
+      "lastmod": "2026-08-23T00:00:00Z",
+      "pushedAt": "2026-12-11T16:00:15.060Z"
     },
     "https://jackssybin.cn/articles/2026/08/24/ai-re-chao-jian-ding-qi-shi-zhi-shi-ke-hu-kai-shi-suan-zhang-le.html": {
-      "pushes": 1,
-      "lastmod": "2026-09-18T22:38:30+08:00",
-      "pushedAt": "2026-09-30T06:12:33.005Z"
+      "pushes": 2,
+      "lastmod": "2026-08-24T00:00:00Z",
+      "pushedAt": "2026-12-11T16:00:15.060Z"
     },
     "https://jackssybin.cn/articles/2026/08/24/ji-qi-ren-pao-bu-po-ren-lei-ji-lu-bie-bei-pian-le-zhe-gen-ben-bu-shi-tong-yi-chang-bi-sai.html": {
-      "pushes": 1,
-      "lastmod": "2026-09-18T22:38:30+08:00",
-      "pushedAt": "2026-09-30T06:12:33.005Z"
+      "pushes": 2,
+      "lastmod": "2026-08-24T00:00:00Z",
+      "pushedAt": "2026-12-11T16:00:15.060Z"
     },
     "https://jackssybin.cn/articles/2026/08/25/500-ai-hui-hua-ni-xiang-an-li-20-gong-ye-hua-mu-ban-zhe-ge-kai-yuan-xiang-mu-ba-prompt-ji-dai-ma-wan-ming-bai-le.html": {
-      "pushes": 1,
-      "lastmod": "2026-09-18T22:38:30+08:00",
-      "pushedAt": "2026-09-30T06:12:33.005Z"
+      "pushes": 2,
+      "lastmod": "2026-08-25T00:00:00+08:00",
+      "pushedAt": "2026-12-11T16:00:15.060Z"
     },
     "https://jackssybin.cn/articles/2026/08/25/claude-code-bei-tui-ding-yong-hu-zhuan-yong-codex-ding-yue-zhi-wei-shen-me-ying-bu-liao-an-ci-fu-fei.html": {
-      "pushes": 1,
-      "lastmod": "2026-09-18T22:38:30+08:00",
-      "pushedAt": "2026-09-30T06:12:33.005Z"
+      "pushes": 2,
+      "lastmod": "2026-08-25T00:00:00Z",
+      "pushedAt": "2026-12-11T16:00:15.060Z"
     },
     "https://jackssybin.cn/articles/2026/09/01/august-2026-github-project-roundup.html": {
       "pushes": 2,
@@ -2194,11 +2194,6 @@
   },
   "history": [
     {
-      "date": "2026-10-07",
-      "pushed": 8,
-      "source": "daily"
-    },
-    {
       "date": "2026-10-08",
       "pushed": 8,
       "source": "daily"
@@ -2642,6 +2637,11 @@
       "date": "2026-12-11",
       "pushed": 1,
       "source": "changed"
+    },
+    {
+      "date": "2026-12-12",
+      "pushed": 8,
+      "source": "daily"
     }
   ]
 }
