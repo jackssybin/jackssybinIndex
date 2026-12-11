@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>papercraft 三端稿件 · 渲染预览（待审核）</title>
+<style>
+  :root{
+    --lapis:#4870ac; --ink:#1f2733; --sub:#6b7686; --line:#e6eaf0;
+    --bg:#f4f6f9; --card:#ffffff; --warn:#b7791f;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+    line-height:1.75;-webkit-font-smoothing:antialiased;}
+  .topbar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);}
+  .topbar-inner{max-width:860px;margin:0 auto;padding:14px 20px;}
+  .brand{font-weight:700;font-size:15px;color:var(--lapis);display:flex;align-items:center;gap:8px;}
+  .brand .dot{width:9px;height:9px;border-radius:50%;background:var(--warn);display:inline-block;}
+  .meta{font-size:12.5px;color:var(--sub);margin-top:4px;}
+  .tabs{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;}
+  .tab{appearance:none;border:1px solid var(--line);background:#fff;color:var(--sub);
+    padding:7px 16px;border-radius:999px;font-size:14px;cursor:pointer;transition:all .18s;font-family:inherit;}
+  .tab:hover{border-color:var(--lapis);color:var(--lapis);}
+  .tab.active{background:var(--lapis);border-color:var(--lapis);color:#fff;font-weight:600;}
+  .wrap{max-width:860px;margin:24px auto 80px;padding:0 20px;}
+  .panel{display:none;background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:36px 40px;box-shadow:0 6px 24px rgba(31,39,51,.05);}
+  .panel.active{display:block;}
+  .panel-head{border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:24px;}
+  .panel-head h1{font-size:22px;line-height:1.4;margin:0 0 10px;color:var(--ink);}
+  .badges{display:flex;gap:8px;flex-wrap:wrap;}
+  .badge{font-size:12px;padding:3px 10px;border-radius:999px;background:#eef3fb;color:var(--lapis);font-weight:600;}
+  .badge.gray{background:#f1f3f6;color:var(--sub);}
+  .badge.green{background:#e8f7ee;color:#1f8a4c;}
+  #wenyan{max-width:100%;}
+  #wenyan img{border-radius:10px;border:1px solid var(--line);}
+  #wenyan h2{scroll-margin-top:120px;}
+  .foot-note{margin-top:28px;padding-top:16px;border-top:1px dashed var(--line);
+    font-size:12.5px;color:var(--sub);}
+  @media(max-width:640px){.panel{padding:24px 18px;}.panel-head h1{font-size:19px;}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><span class="dot"></span>papercraft 三端稿件 · 渲染预览（待审核，未发布）</div>
+    <div class="meta">项目 xikhar/papercraft · 4301★ · MIT · 单元 17/17 + 剪纸 28/28 · 浏览器套件因无 GPU 未复现</div>
+    <nav class="tabs">
+      <button class="tab active" data-target="wechat">微信公众号（lapis）</button>
+      <button class="tab" data-target="website">网站 Hugo 稿</button>
+      <button class="tab" data-target="zhihu">知乎专栏</button>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <section class="panel active" id="panel-wechat"><div class="panel-head"><h1>别再让 AI 生成贴图了，这个开源 Skill 用纯代码折出会动的立体纸模</h1><div class="badges"><span class="badge">微信公众号</span><span class="badge">lapis 主题</span><span class="badge green">闸门 0 告警</span><span class="badge gray">2018 字 · 6 图</span></div></div></div><section id="wenyan" style="font-family: system-ui, &quot;Apple Color Emoji&quot;, &quot;Segoe UI&quot;, &quot;Segoe UI Symbol&quot;, &quot;Noto Sans&quot;, &quot;Roboto&quot;, sans-serif; line-height: 1.75; font-size: 16px;" data-provider="WenYan"><p style="margin: 1em 0px;">你有没有遇到过这种情况：让 AI 生成一张立体绘本、纸艺风格的图，结果满屏塑料感、光影假得一眼出戏，而且每次抽卡结果都不一样，没法复现、更没法回归。这个 4301 星的开源 Agent Skill 给出的思路完全相反——它不生成任何图片，而是教 AI 用代码把卡片一张张「折」起来，再用自动化测试去约束「折得到底像不像纸」。</p>
+<p style="margin: 1em 0px;">我在一台只有 1.9GB 内存、没有 GPU 的无头服务器上把它真实跑了一遍，这篇文章讲清楚三件事：它凭什么能用代码做出纸质感、我实际验证了哪些东西、以及哪些部分我没跑起来、为什么。</p>
+<p style="margin: 1em 0px;"><img src="img/01-positioning.png" alt="papercraft 与文生图路线对比" title="papercraft 与文生图路线对比" style="max-width: 100%; height: auto; margin: 0px auto; display: block;"></p>
+<h2 style="padding: 1px 12.5px; color: rgb(255, 255, 255); margin: 1.2em 0px 1em; border-radius: 4px; display: inline-block; background-color: rgb(72, 112, 172); font-size: 1.3em;"><span>它不是软件，是一份「可执行的审美方法论」</span></h2>
+<p style="margin: 1em 0px;">papercraft（MIT 协议，当前 v0.7.0）是一个交给 AI 编程助手加载的技能包，不是双击运行的应用。它让 AI 在浏览器里用 three.js 或 Canvas/SVG/CSS，做出手工立体书风格的游戏、网页、动画甚至视频，任何题材、任何画幅都可以，全程不碰图像生成模型。</p>
+<p style="margin: 1em 0px;">整个仓库没有 package.json、零第三方运行时依赖，规模是 7131 行 JavaScript 加 3426 行 Python，配 18 篇文档。代码分两层：assets 里是可直接 import 的渲染 kit（纸张、卡片、铰链、灯光、移轴镜头），scripts 里是五个 Python 工程脚本，核心是一个叫 measure.py 的测量器。</p>
+<h2 style="padding: 1px 12.5px; color: rgb(255, 255, 255); margin: 1.2em 0px 1em; border-radius: 4px; display: inline-block; background-color: rgb(72, 112, 172); font-size: 1.3em;"><span>把「像不像纸」拆成 8 条带数字的规则</span></h2>
+<p style="margin: 1em 0px;"><img src="img/02-material-rules.png" alt="纸艺质感的 8 条材质规则与量化阈值" title="纸艺质感的 8 条材质规则与量化阈值" style="max-width: 100%; height: auto; margin: 0px auto; display: block;"></p>
+<p style="margin: 1em 0px;">普通教程只会说「要做得像纸」，这句话没法测试。papercraft 把它拆成 8 条带具体数值的规则，每条都解释了为什么：</p>
+<ul style="list-style-type: disc;"><li><section>万物皆有厚度的薄片：卡纸厚度取主角高度的 1.5–3%，零厚度像贴纸，太厚像泡沫板；</section></li><li><section>绝对哑光：只用漫反射、柔和明暗交界（wrap≈0.3），零高光零反射；</section></li><li><section>单侧低光加彩色软阴影：主光偏轴 45–65°，阴影带世界本身的颜色，绝不用灰黑；</section></li><li><section>微距移轴镜头：只有一条清晰焦带（约 36–45% 画面锐利），上下按景深虚化；</section></li><li><section>此外还有分层拼贴、切边、题材专属调色板、密集可读四条。</section></li></ul>
+<p style="margin: 1em 0px;">真正的巧思是：这些数字不是装饰，而是 measure.py 里可执行的闸门。比如 focusHeight 要求在 0.35 以上，调色板用 CIELAB 色彩空间做聚类、色差 CIEDE2000 超过 9 就判定「调色板漂移」，绿色占比超 15% 会警告「太像电子游戏草皮，调灰一档」。审美第一次有了类似单测的通过/失败判定。</p>
+<p style="margin: 1em 0px;">为什么要这么较真？因为纸艺感是一种很脆弱的整体错觉。一条均匀的白色描边就会让纸片瞬间变成「贴纸」，一点镜面高光就会露出塑料味，阴影用了纯灰黑而不是环境色，整个手工质感立刻塌掉。把这些经验沉淀成阈值之后，AI 每次生成完画面都能自己跑一遍测量：哪张卡片厚度超了、哪个色块偏了、焦平面是不是太高，全部有客观读数，而不是凭感觉说「这张好像不太对」。</p>
+<h2 style="padding: 1px 12.5px; color: rgb(255, 255, 255); margin: 1.2em 0px 1em; border-radius: 4px; display: inline-block; background-color: rgb(72, 112, 172); font-size: 1.3em;"><span>无头实测：45 项检查是怎么跑过的</span></h2>
+<p style="margin: 1em 0px;"><img src="img/03-test-evidence.png" alt="无头服务器实测命令与测试结果" title="无头服务器实测命令与测试结果" style="max-width: 100%; height: auto; margin: 0px auto; display: block;"></p>
+<p style="margin: 1em 0px;">我把最小可复现任务定为：不启动浏览器、不调付费 API，跑通所有能离线运行的测试。先说清楚输入素材：一个 5.8MB 的 Git 仓库、MIT 协议、默认分支 main，零 package.json、零第三方运行时依赖，克隆下来即可运行，不需要任何 API key 或账号。</p>
+<p style="margin: 1em 0px;">第一套是 JavaScript 单元测试 <code style="font-family: Menlo, Monaco, Consolas, &quot;Liberation Mono&quot;, &quot;Roboto Mono&quot;, &quot;Courier New&quot;, &quot;Microsoft YaHei&quot;, monospace; color: rgb(72, 112, 172); font-size: 0.9em; font-weight: normal; word-wrap: break-word; padding: 2px 4px; border-radius: 3px; margin: 2px; background-color: rgb(246, 248, 250); word-break: break-all;">node tests/unit.mjs</code>，<strong style="color: rgb(72, 112, 172);">17 项全部通过</strong>，分四组覆盖 2D 形状与自交检测、弹性弹簧超调与动画路径连续性（包括角度 π 环绕接缝）、纸张翻动声的 FFT 频谱分析与 WAV 编码、毛毡钢琴音色。连「翻页够不够顺滑」都被翻译成了可断言的数学性质。</p>
+<p style="margin: 1em 0px;">第二套是 Python 剪纸提取 <code style="font-family: Menlo, Monaco, Consolas, &quot;Liberation Mono&quot;, &quot;Roboto Mono&quot;, &quot;Courier New&quot;, &quot;Microsoft YaHei&quot;, monospace; color: rgb(72, 112, 172); font-size: 0.9em; font-weight: normal; word-wrap: break-word; padding: 2px 4px; border-radius: 3px; margin: 2px; background-color: rgb(246, 248, 250); word-break: break-all;">python3 tests/cutouts.py</code>，<strong style="color: rgb(72, 112, 172);">28 项全部通过</strong>。它在 4 倍超采样下画六个已知形状、铺不同底色再抠出，逐像素比对边缘有没有残留底色，验证抠图边缘、透明通道、despill 去色溢。</p>
+<p style="margin: 1em 0px;">途中踩到一个真实的环境坑：剪纸测试一开始全报 <code style="font-family: Menlo, Monaco, Consolas, &quot;Liberation Mono&quot;, &quot;Roboto Mono&quot;, &quot;Courier New&quot;, &quot;Microsoft YaHei&quot;, monospace; color: rgb(72, 112, 172); font-size: 0.9em; font-weight: normal; word-wrap: break-word; padding: 2px 4px; border-radius: 3px; margin: 2px; background-color: rgb(246, 248, 250); word-break: break-all;">No module named 'numpy'</code>，可系统明明装了。排查发现测试用 <code style="font-family: Menlo, Monaco, Consolas, &quot;Liberation Mono&quot;, &quot;Roboto Mono&quot;, &quot;Courier New&quot;, &quot;Microsoft YaHei&quot;, monospace; color: rgb(72, 112, 172); font-size: 0.9em; font-weight: normal; word-wrap: break-word; padding: 2px 4px; border-radius: 3px; margin: 2px; background-color: rgb(246, 248, 250); word-break: break-all;">python -I -B</code> 隔离模式启动子进程，会忽略 PYTHONPATH 且只搜 /usr/lib/python3.11/site-packages，而 numpy、Pillow、playwright 都装在 /usr/local/lib64 下。把这几个包软链进隔离搜索路径后，28 项立刻全绿。这是环境配置问题，不是项目代码缺陷。</p>
+<h2 style="padding: 1px 12.5px; color: rgb(255, 255, 255); margin: 1.2em 0px 1em; border-radius: 4px; display: inline-block; background-color: rgb(72, 112, 172); font-size: 1.3em;"><span>没跑起来的部分，我如实交代</span></h2>
+<p style="margin: 1em 0px;"><img src="img/04-browser-boundary.png" alt="浏览器渲染套件的环境依赖与本机瓶颈" title="浏览器渲染套件的环境依赖与本机瓶颈" style="max-width: 100%; height: auto; margin: 0px auto; display: block;"></p>
+<p style="margin: 1em 0px;">第三套 browser.py 我没能在本机复现。它用 Playwright 启动 Chrome，验证三种光照氛围、9:16 出图、视频帧编码等 26 个检查，还依赖 ffmpeg 做响度和色彩测量。</p>
+<p style="margin: 1em 0px;">依赖其实装得齐（系统有 ffmpeg 7.0.2、playwright、chromium），但这台机器只有 1.9GB 内存且无 GPU。实测 Chrome 进程组一度膨胀到 17 个、可用内存跌破 600MB；强制 SwiftShader 软件渲染时单张 2D 截图超过 5 分钟仍无产物，--single-process 又会让 headless-shell 直接崩溃。结论很明确：这是低配无头环境的硬约束，不是 papercraft 的问题，它设计的运行场景是带 GPU 或 4GB 以上内存的桌面/CI。所以我只对实际跑过的 45 项背书，浏览器视觉效果不做未经验证的承诺。</p>
+<h2 style="padding: 1px 12.5px; color: rgb(255, 255, 255); margin: 1.2em 0px 1em; border-radius: 4px; display: inline-block; background-color: rgb(72, 112, 172); font-size: 1.3em;"><span>最值得学的，是这套工程化范式</span></h2>
+<p style="margin: 1em 0px;"><img src="img/05-engineering-insight.png" alt="从主观审美到 CI 闸门的工程化翻译" title="从主观审美到 CI 闸门的工程化翻译" style="max-width: 100%; height: auto; margin: 0px auto; display: block;"></p>
+<p style="margin: 1em 0px;">抛开纸艺效果，这个项目真正稀缺的是把艺术约束工程化的思路。多数 AI 生成内容的质量控制还停留在「多抽几次卡、挑张顺眼的」，无法回归、无法协作、无法在 CI 里卡住劣化。papercraft 证明：只要愿意把风格拆成足够底层的物理量——色差、焦平面高度、明度层级、阴影色相——「好不好看」就能变成流水线里自动判定的红线。即使将来生成逻辑被重写，只要输出画面的物理量仍在闸门内，风格就不会悄悄漂移。</p>
+<p style="margin: 1em 0px;">打个比方，这其实是把「资深美术的评审意见」翻译成了「自动化测试用例」。资深美术看一眼能说出「这张阴影发灰、那块绿色太艳」，但这种判断没法传给机器、也没法批量复跑；papercraft 做的，就是把「发灰」对应到阴影色相的可测区间，把「太艳」对应到饱和度和绿色占比的阈值。一旦建立了这层映射，团队里任何人、任何一次提交，风格是否达标都能用同一把尺子衡量，这才是它对 AI 内容生产最有迁移价值的部分。</p>
+<h2 style="padding: 1px 12.5px; color: rgb(255, 255, 255); margin: 1.2em 0px 1em; border-radius: 4px; display: inline-block; background-color: rgb(72, 112, 172); font-size: 1.3em;"><span>谁该用，谁该再等等</span></h2>
+<p style="margin: 1em 0px;"><img src="img/06-verdict.png" alt="papercraft 适用与不适用人群判断" title="papercraft 适用与不适用人群判断" style="max-width: 100%; height: auto; margin: 0px auto; display: block;"></p>
+<p style="margin: 1em 0px;">推荐尝试：做 AI 生成内容、苦于风格不一致的开发者；研究如何给主观体验建客观度量的工程师；需要可复现、可版本化视觉资产的小团队。</p>
+<p style="margin: 1em 0px;">建议再等等或绕开：追求零代码纯 prompt 出图的用户；想做真实折纸、可打印纸模的人（作者已明确排除）；只有低配无 GPU 服务器却想跑完整渲染流水线的人。</p>
+<p style="margin: 1em 0px;">项目地址我放在阅读原文了，MIT 协议，克隆后无需安装依赖，<code style="font-family: Menlo, Monaco, Consolas, &quot;Liberation Mono&quot;, &quot;Roboto Mono&quot;, &quot;Courier New&quot;, &quot;Microsoft YaHei&quot;, monospace; color: rgb(72, 112, 172); font-size: 0.9em; font-weight: normal; word-wrap: break-word; padding: 2px 4px; border-radius: 3px; margin: 2px; background-color: rgb(246, 248, 250); word-break: break-all;">node tests/unit.mjs</code> 就能看到第一批绿色结果。</p>
+<p style="margin: 1em 0px;">我是日拱一卒，专注开源项目的无头实测与工程化拆解，只写自己真实跑过的东西。觉得有用，欢迎<strong style="color: rgb(72, 112, 172);">点赞、在看并星标</strong>这个公众号，下一篇继续拆一个把「玄学」做成「可测」的开源项目。</p>
+<p style="margin: 1em 0px;">相关阅读：</p>
+<ul style="list-style-type: disc;"><li><section><a href="https://mp.weixin.qq.com/s/8CtFLrv-MO_ljIuRA4yJlw" style="word-wrap: break-word; color: rgb(72, 112, 172);">30MB 内存替代 Chromium！这个开源 Rust 无头浏览器太香了</a></section></li></ul>
+<blockquote style="display: block; font-size: 0.9em; border-left: 3px solid rgb(72, 112, 172); padding: 0.5em 1em; margin: 0px; background: rgb(246, 248, 250); color: rgb(64, 70, 79);">
+<p style="margin: 1em 0px;">实测声明：本文测试结果来自一台 1.9GB 无头 Linux 服务器的真实运行（单元 17/17、剪纸 28/28），star 数与元数据来自 GitHub API；浏览器渲染与视频套件因硬件约束未复现，已在正文明确标注。</p>
+</blockquote>
+</section></section>
+  <section class="panel" id="panel-website"><div class="panel-head"><h1>别再让 AI 生成贴图了，这个开源 Skill 用纯代码折出会动的立体纸模：papercraft 无头实测</h1><div class="badges"><span class="badge">网站 Hugo</span><span class="badge green">闸门通过</span><span class="badge gray">2581 字 · 6 图 · slug: papercraft</span></div></div></div><section id="wenyan" style="font-family: system-ui, &quot;Apple Color Emoji&quot;, &quot;Segoe UI&quot;, &quot;Segoe UI Symbol&quot;, &quot;Noto Sans&quot;, &quot;Roboto&quot;, sans-serif; line-height: 1.75; font-size: 16px;" data-provider="WenYan"><p style="margin: 1em 0px;">你有没有遇到过这种情况：让 AI 生成一张立体绘本、纸艺风格的图，结果满屏塑料感、光影假得一眼出戏，而且每次抽卡结果都不一样，没法复现、更没法回归。这个 4301 星的开源 Agent Skill 给出的思路完全相反——它<strong>不生成任何图片</strong>，而是教 AI 用代码把卡片一张张「折」起来，再用自动化测试去约束「折得到底像不像纸」。这篇文章记录我在一台 1.9GB 无头服务器上真实克隆、跑测试的全过程，包括一个环境依赖坑，以及我没能跑起来的部分和原因。</p>
+<h2 style="margin: 1em 0px; text-align: center; font-size: 1.2em; border-bottom: 1px solid rgb(247, 247, 247); font-weight: bold;"><span>一、先厘清它是什么：不是应用，是一份「可执行的审美方法论」</span></h2>
+<p style="margin: 1em 0px;"><img src="img/01-positioning.png" alt="papercraft 与文生图路线对比" title="papercraft 与文生图路线对比" style="max-width: 100%; height: auto; margin: 0px auto; display: block;"></p>
+<p style="margin: 1em 0px;">papercraft（xikhar/papercraft，MIT 协议，当前 v0.7.0）本质上是一个 <strong>Agent Skill</strong>：一个交给 AI 编程助手加载的技能包，而不是一个双击运行的软件。它的目标是让 AI 在浏览器里用 three.js 或 Canvas/SVG/CSS，做出手工立体书（pop-up book）风格的游戏、交互场景、网页、动画甚至视频，任何题材、任何画幅（16:9、9:16 竖屏、方形、4K）都可以，全程不需要图像生成模型。</p>
+<p style="margin: 1em 0px;">整个仓库没有 <code style="font-family: Menlo, Monaco, Consolas, &quot;Liberation Mono&quot;, &quot;Roboto Mono&quot;, &quot;Courier New&quot;, &quot;Microsoft YaHei&quot;, monospace; color: rgb(255, 80, 44); padding: 4px 6px; font-size: 0.78em;">package.json</code>、零第三方运行时依赖，规模是 <strong>7131 行 JavaScript + 3426 行 Python + 18 篇 Markdown 文档</strong>。它的代码分两层：<code style="font-family: Menlo, Monaco, Consolas, &quot;Liberation Mono&quot;, &quot;Roboto Mono&quot;, &quot;Courier New&quot;, &quot;Microsoft YaHei&quot;, monospace; color: rgb(255, 80, 44); padding: 4px 6px; font-size: 0.78em;">assets/</code> 里是可以直接 import 的渲染 kit（纸张材质、卡片、铰链、灯光、移轴镜头、行走场、生命系统），<code style="font-family: Menlo, Monaco, Consolas, &quot;Liberation Mono&quot;, &quot;Roboto Mono&quot;, &quot;Courier New&quot;, &quot;Microsoft YaHei&quot;, monospace; color: rgb(255, 80, 44); padding: 4px 6px; font-size: 0.78em;">scripts/</code> 里是五个 Python 工程化脚本，其中最关键的是 <code style="font-family: Menlo, Monaco, Consolas, &quot;Liberation Mono&quot;, &quot;Roboto Mono&quot;, &quot;Courier New&quot;, &quot;Microsoft YaHei&quot;, monospace; color: rgb(255, 80, 44); padding: 4px 6px; font-size: 0.78em;">measure.py</code>——一个把主观审美翻译成客观指标的测量器。</p>
+<h2 style="margin: 1em 0px; text-align: center; font-size: 1.2em; border-bottom: 1px solid rgb(247, 247, 247); font-weight: bold;"><span>二、核心机制：把「像不像纸」拆成 8 条可量化规则</span></h2>
+<p style="margin: 1em 0px;"><img src="img/02-material-rules.png" alt="纸艺质感的 8 条材质规则与量化阈值" title="纸艺质感的 8 条材质规则与量化阈值" style="max-width: 100%; height: auto; margin: 0px auto; display: block;"></p>
+<p style="margin: 1em 0px;">普通教程会告诉你「要做得像纸」，但这句话没法测试。papercraft 把它拆成了 8 条带具体数值的材质模型规则，每一条都解释了为什么：</p>
+<ul style="padding-left: 1.2em;"><li style="margin-left: 1.2em;"><section><strong>万物皆有厚度的薄片</strong>：形体只来自切割、折叠、层叠、插槽，绝不靠雕塑体积；卡纸厚度取主角高度的 1.5–3%，零厚度会像贴纸，太厚又像泡沫板。</section></li><li style="margin-left: 1.2em;"><section><strong>绝对哑光（Dead matte）</strong>：只用漫反射，柔和的明暗交界（wrap≈0.3），没有镜面高光、没有反射、没有光泽；裁切像素控制在 1% 以下。</section></li><li style="margin-left: 1.2em;"><section><strong>单侧低光 + 彩色软阴影</strong>：主光偏离相机轴 45–65°、抬高 45–55°，阴影带世界本身的颜色——暖地上是琥珀色、雪地上是淡紫蓝、水下是深青，绝不用灰黑阴影。</section></li><li style="margin-left: 1.2em;"><section><strong>每张印刷品都是小型拼贴</strong>：剪影内部用 3–5 种墨水、3 个以上明度层级加一个装饰纹样，层与层之间投短而软的暖阴影。</section></li><li style="margin-left: 1.2em;"><section><strong>切边（cut edge）</strong>：剪影处一条细深棕线（屏幕上约 1.5–2.5px）模拟卡纸厚度，只在受光边内侧留浅色高光，绝不允许一圈均匀白边（那是贴纸光晕）。</section></li><li style="margin-left: 1.2em;"><section><strong>俯视世界的微距镜头</strong>：24–32° 垂直视场角、相机俯角 40–55°，画面里只有一条清晰焦带（约 36–45% 区域锐利），上下方按景深虚化到 1080p 下 12–18px 模糊半径。</section></li><li style="margin-left: 1.2em;"><section><strong>题材自己的调色板</strong>：颜色从题材、情绪、时段推导，禁止照抄示例的十六进制值；纸面比卡片亮 0.16–0.22、饱和度低 0.16–0.25。</section></li><li style="margin-left: 1.2em;"><section><strong>密集、厚重、可读</strong>：一个完整模型世界而非空白布景，画面里要有约 20 种、100–250 个纸片。</section></li></ul>
+<p style="margin: 1em 0px;">真正的巧思在于：这些数字不是装饰，而是 <code style="font-family: Menlo, Monaco, Consolas, &quot;Liberation Mono&quot;, &quot;Roboto Mono&quot;, &quot;Courier New&quot;, &quot;Microsoft YaHei&quot;, monospace; color: rgb(255, 80, 44); padding: 4px 6px; font-size: 0.78em;">measure.py</code> 里可执行的 <strong>GATES（闸门）</strong>。比如 <code style="font-family: Menlo, Monaco, Consolas, &quot;Liberation Mono&quot;, &quot;Roboto Mono&quot;, &quot;Courier New&quot;, &quot;Microsoft YaHei&quot;, monospace; color: rgb(255, 80, 44); padding: 4px 6px; font-size: 0.78em;">focusHeight</code> 闸门要求在 0.35 以上（源游戏实测帧在 0.67–0.72），调色板用 CIELAB 色彩空间做 k-means 聚类，色差 CIEDE2000 超过 9 就判定为「调色板漂移」，绿色占比超过 15% 会警告「太像电子游戏草皮，调灰一档」。<strong>审美第一次有了类似单测的通过/失败判定。</strong></p>
+<h2 style="margin: 1em 0px; text-align: center; font-size: 1.2em; border-bottom: 1px solid rgb(247, 247, 247); font-weight: bold;"><span>三、无头实测：45 项自动化检查是怎么跑过的</span></h2>
+<p style="margin: 1em 0px;"><img src="img/03-test-evidence.png" alt="无头服务器实测命令与测试结果" title="无头服务器实测命令与测试结果" style="max-width: 100%; height: auto; margin: 0px auto; display: block;"></p>
+<p style="margin: 1em 0px;">我把最小可复现任务定义为：在不启动浏览器、不调用任何付费 API 的前提下，跑通所有能离线运行的测试。仓库自带三套测试，我实跑了其中两套。</p>
+<p style="margin: 1em 0px;"><strong>第一套：JavaScript 单元测试 <code style="font-family: Menlo, Monaco, Consolas, &quot;Liberation Mono&quot;, &quot;Roboto Mono&quot;, &quot;Courier New&quot;, &quot;Microsoft YaHei&quot;, monospace; color: rgb(255, 80, 44); padding: 4px 6px; font-size: 0.78em;">node tests/unit.mjs</code>，17/17 通过。</strong> 它分四组，覆盖 paperkit-2d 的正多边形/圆角矩形/云朵形状与自交检测、paper-motion 的弹性弹簧超调收敛与动画路径连续性（包括角度 π 环绕接缝）、paper-sound 的纸张翻动声合成与 16-bit PCM WAV 编码、paper-music 的毛毡钢琴音色。这些测试用精确的 FFT 频谱分析判断合成音是否「温暖无咔哒声」，是确定性的数值断言而非人工听感。</p>
+<p style="margin: 1em 0px;">值得多看一眼的是动画那一组的严谨程度。<code style="font-family: Menlo, Monaco, Consolas, &quot;Liberation Mono&quot;, &quot;Roboto Mono&quot;, &quot;Courier New&quot;, &quot;Microsoft YaHei&quot;, monospace; color: rgb(255, 80, 44); padding: 4px 6px; font-size: 0.78em;">FlapSpring</code> 测试不只验证「动起来了」，而是断言弹簧的上升超调量和回落收敛都落在给定的验收带内；<code style="font-family: Menlo, Monaco, Consolas, &quot;Liberation Mono&quot;, &quot;Roboto Mono&quot;, &quot;Courier New&quot;, &quot;Microsoft YaHei&quot;, monospace; color: rgb(255, 80, 44); padding: 4px 6px; font-size: 0.78em;">checkContinuity</code> 会专门构造跨越角度 π 切口的路径，确认相机在角度环绕处不会被误判成瞬间传送，同时又能抓住真正的 pitch 跳变。换句话说，连「翻页动作够不够顺滑」这种看似主观的感受，都被翻译成了可断言的数学性质——这与它整体「审美可测试化」的思路一脉相承。</p>
+<p style="margin: 1em 0px;"><strong>第二套：Python 剪纸提取 <code style="font-family: Menlo, Monaco, Consolas, &quot;Liberation Mono&quot;, &quot;Roboto Mono&quot;, &quot;Courier New&quot;, &quot;Microsoft YaHei&quot;, monospace; color: rgb(255, 80, 44); padding: 4px 6px; font-size: 0.78em;">python3 tests/cutouts.py</code>，28/28 通过。</strong> 它在 4 倍超采样下绘制六个已知形状、铺到不同底色上，再调用 <code style="font-family: Menlo, Monaco, Consolas, &quot;Liberation Mono&quot;, &quot;Roboto Mono&quot;, &quot;Courier New&quot;, &quot;Microsoft YaHei&quot;, monospace; color: rgb(255, 80, 44); padding: 4px 6px; font-size: 0.78em;">extract_cutouts.py</code> 抠出来贴回青色卡纸，逐像素比对边缘带是否残留了原底色——验证抠图边缘干净、透明通道保留、despill 去色溢、最小面积过滤等。</p>
+<p style="margin: 1em 0px;"><strong>途中踩到一个真实的环境坑。</strong> 剪纸测试一开始全部失败，报 <code style="font-family: Menlo, Monaco, Consolas, &quot;Liberation Mono&quot;, &quot;Roboto Mono&quot;, &quot;Courier New&quot;, &quot;Microsoft YaHei&quot;, monospace; color: rgb(255, 80, 44); padding: 4px 6px; font-size: 0.78em;">No module named 'numpy'</code>，但系统里明明装了 numpy。排查发现：测试用 <code style="font-family: Menlo, Monaco, Consolas, &quot;Liberation Mono&quot;, &quot;Roboto Mono&quot;, &quot;Courier New&quot;, &quot;Microsoft YaHei&quot;, monospace; color: rgb(255, 80, 44); padding: 4px 6px; font-size: 0.78em;">sys.executable</code> 以 <code style="font-family: Menlo, Monaco, Consolas, &quot;Liberation Mono&quot;, &quot;Roboto Mono&quot;, &quot;Courier New&quot;, &quot;Microsoft YaHei&quot;, monospace; color: rgb(255, 80, 44); padding: 4px 6px; font-size: 0.78em;">python -I -B</code>（隔离模式）启动子进程，而 <code style="font-family: Menlo, Monaco, Consolas, &quot;Liberation Mono&quot;, &quot;Roboto Mono&quot;, &quot;Courier New&quot;, &quot;Microsoft YaHei&quot;, monospace; color: rgb(255, 80, 44); padding: 4px 6px; font-size: 0.78em;">-I</code> 会忽略 <code style="font-family: Menlo, Monaco, Consolas, &quot;Liberation Mono&quot;, &quot;Roboto Mono&quot;, &quot;Courier New&quot;, &quot;Microsoft YaHei&quot;, monospace; color: rgb(255, 80, 44); padding: 4px 6px; font-size: 0.78em;">PYTHONPATH</code> 且只搜索 <code style="font-family: Menlo, Monaco, Consolas, &quot;Liberation Mono&quot;, &quot;Roboto Mono&quot;, &quot;Courier New&quot;, &quot;Microsoft YaHei&quot;, monospace; color: rgb(255, 80, 44); padding: 4px 6px; font-size: 0.78em;">/usr/lib/python3.11/site-packages</code>，可 numpy、Pillow、playwright 都装在 <code style="font-family: Menlo, Monaco, Consolas, &quot;Liberation Mono&quot;, &quot;Roboto Mono&quot;, &quot;Courier New&quot;, &quot;Microsoft YaHei&quot;, monospace; color: rgb(255, 80, 44); padding: 4px 6px; font-size: 0.78em;">/usr/local/lib64/python3.11/site-packages</code>。把这几个包软链到隔离模式的搜索路径后，28 项立刻全绿。这是环境配置问题，不是项目代码缺陷。</p>
+<h2 style="margin: 1em 0px; text-align: center; font-size: 1.2em; border-bottom: 1px solid rgb(247, 247, 247); font-weight: bold;"><span>四、没跑起来的部分：诚实交代浏览器套件的边界</span></h2>
+<p style="margin: 1em 0px;"><img src="img/04-browser-boundary.png" alt="浏览器渲染套件的环境依赖与本机瓶颈" title="浏览器渲染套件的环境依赖与本机瓶颈" style="max-width: 100%; height: auto; margin: 0px auto; display: block;"></p>
+<p style="margin: 1em 0px;">第三套测试 <code style="font-family: Menlo, Monaco, Consolas, &quot;Liberation Mono&quot;, &quot;Roboto Mono&quot;, &quot;Courier New&quot;, &quot;Microsoft YaHei&quot;, monospace; color: rgb(255, 80, 44); padding: 4px 6px; font-size: 0.78em;">tests/browser.py</code> 我<strong>没能在本机复现</strong>，这里如实说明。它用 Playwright 启动 Chrome，验证三种光照氛围渲染、9:16 竖屏出图、视频帧编码（WebCodecs 快路径 vs PNG 慢路径）、胶片灯光随时间变化等，共 26 个 check，还依赖 ffmpeg 做响度和色彩测量。</p>
+<p style="margin: 1em 0px;">依赖其实都能装齐（系统已有 ffmpeg 7.0.2、playwright 和 chromium），但这台服务器<strong>只有 1.9GB 内存且没有 GPU</strong>。实测中，Chrome 进程组一度膨胀到 17 个进程，可用内存跌到 600MB 以下；强制走 SwiftShader 软件 WebGL 渲染时，单张 2D 截图超过 5 分钟仍无产物。我尝试过 <code style="font-family: Menlo, Monaco, Consolas, &quot;Liberation Mono&quot;, &quot;Roboto Mono&quot;, &quot;Courier New&quot;, &quot;Microsoft YaHei&quot;, monospace; color: rgb(255, 80, 44); padding: 4px 6px; font-size: 0.78em;">--single-process</code>（headless-shell 直接崩溃）、限制 JS 堆、切换软件渲染等多种参数，结论一致：<strong>这是低配无头环境的硬约束，不是 papercraft 的问题</strong>。在带 GPU 或 4GB 以上内存的桌面/CI 环境，这套测试才是它设计的运行场景。因此我把已验证数严格限定为实际跑过的 45 项，浏览器端的视觉效果不做未经验证的背书。</p>
+<h2 style="margin: 1em 0px; text-align: center; font-size: 1.2em; border-bottom: 1px solid rgb(247, 247, 247); font-weight: bold;"><span>五、非显然的工程洞察：这才是最值得学的东西</span></h2>
+<p style="margin: 1em 0px;"><img src="img/05-engineering-insight.png" alt="从主观审美到 CI 闸门的工程化翻译" title="从主观审美到 CI 闸门的工程化翻译" style="max-width: 100%; height: auto; margin: 0px auto; display: block;"></p>
+<p style="margin: 1em 0px;">抛开纸艺效果，这个项目真正稀缺的是一套<strong>把艺术约束工程化的范式</strong>。大多数 AI 生成内容的质量控制停留在「多抽几次卡、挑一张顺眼的」，无法回归、无法协作、无法在 CI 里卡住劣化。papercraft 证明了一件事：只要你愿意把风格拆解成足够底层的物理量——色差、焦平面高度、明度层级、阴影色相、饱和度区间——「好不好看」就能变成一条能在流水线里自动判定的红线。</p>
+<p style="margin: 1em 0px;">它的文档同样克制而诚实。SKILL.md 反复强调「brief（用户需求）永远高于这些默认值」「数字是经过验证站得住的起点，不是装饰」，并明确写出<strong>不适用场景</strong>：真实折纸教程、可打印的纸样、以及把「纸」当文档讲的需求都不该用它。这种主动划边界的做法，在追逐「万能」的 AI 项目里并不多见。</p>
+<p style="margin: 1em 0px;">可以把它和常见的「设计系统」做个对照。传统设计系统约束的是颜色 token、间距、字号这类静态规范，而 papercraft 约束的是<strong>渲染结果本身</strong>——它不满足于规定「阴影该用什么色值」，而是直接测量最终画面里阴影的色相、焦平面的位置、绿色的占比，再和验收带比较。这意味着即使生成逻辑将来被重写，只要输出画面的物理量仍在闸门内，风格就不会悄悄漂移。对任何想让 AI 长期稳定产出同一种视觉语言的团队，这套「测量产物而非约束代码」的思路都比单纯写 prompt 规范可靠得多。</p>
+<h2 style="margin: 1em 0px; text-align: center; font-size: 1.2em; border-bottom: 1px solid rgb(247, 247, 247); font-weight: bold;"><span>六、谁该用，谁该再等等</span></h2>
+<p style="margin: 1em 0px;"><img src="img/06-verdict.png" alt="papercraft 适用与不适用人群判断" title="papercraft 适用与不适用人群判断" style="max-width: 100%; height: auto; margin: 0px auto; display: block;"></p>
+<p style="margin: 1em 0px;"><strong>推荐尝试的人：</strong></p>
+<ul style="padding-left: 1.2em;"><li style="margin-left: 1.2em;"><section>做 AI 生成内容、苦于风格一致性无法保证的开发者——这里有一整套「风格即代码、审美即测试」的可借鉴结构。</section></li><li style="margin-left: 1.2em;"><section>研究如何给主观体验建立客观度量的工程师，<code>measure.py</code> 的 CIELAB 色差与多套 GATES（storybook/dusk/night/flat）是高质量范本。</section></li><li style="margin-left: 1.2em;"><section>需要可复现、可版本化视觉资产的小团队，纯代码方案意味着每次渲染结果确定、可 diff、可回滚。</section></li></ul>
+<p style="margin: 1em 0px;"><strong>建议再等等或绕开的人：</strong></p>
+<ul style="padding-left: 1.2em;"><li style="margin-left: 1.2em;"><section>追求零代码、纯 prompt 出图的用户——它面向的是会写代码的 AI Agent，不是开箱即用的画图 App。</section></li><li style="margin-left: 1.2em;"><section>想做真实手工折纸、可打印纸模的人——作者已明确排除。</section></li><li style="margin-left: 1.2em;"><section>只有低配无 GPU 服务器、想跑完整渲染/视频流水线的人——浏览器测试和视频编码在这种环境跑不动，只能享受单元测试那一层。</section></li></ul>
+<p style="margin: 1em 0px;">项目地址：<a href="https://github.com/xikhar/papercraft" style="word-wrap: break-word; color: rgb(0, 105, 194);">https://github.com/xikhar/papercraft</a> ，MIT 协议，克隆后无需安装依赖，<code style="font-family: Menlo, Monaco, Consolas, &quot;Liberation Mono&quot;, &quot;Roboto Mono&quot;, &quot;Courier New&quot;, &quot;Microsoft YaHei&quot;, monospace; color: rgb(255, 80, 44); padding: 4px 6px; font-size: 0.78em;">node tests/unit.mjs</code> 就能看到第一批绿色结果。</p>
+<blockquote style="background: rgba(175, 184, 193, 0.2); border-left: 0.5em solid rgb(204, 204, 204); margin: 1.5em 0px; padding: 0.5em 10px; font-style: italic; font-size: 0.9em;">
+<p style="margin: 1em 0px;"><strong>实测声明</strong>：本文所有测试结果来自作者在 1.9GB 无头 Linux 服务器上的真实运行（单元 17/17、剪纸 28/28）；star 数与元数据来自 GitHub API 实时拉取；浏览器渲染与视频套件因硬件约束未复现，已在第四节明确标注，未做任何基于想象的效果承诺。</p>
+</blockquote>
+</section></section>
+  <section class="panel" id="panel-zhihu"><div class="panel-head"><h1>当我们谈 AI 生成的「纸艺风格」时，一个 4301 星项目选择了完全相反的路</h1><div class="badges"><span class="badge">知乎专栏</span><span class="badge green">闸门通过</span><span class="badge gray">2111 字 · 6 图</span></div></div></div><section id="wenyan" style="font-family: system-ui, &quot;Apple Color Emoji&quot;, &quot;Segoe UI&quot;, &quot;Segoe UI Symbol&quot;, &quot;Noto Sans&quot;, &quot;Roboto&quot;, sans-serif; line-height: 1.75; font-size: 16px;" data-provider="WenYan"><p style="margin: 1em 0px;">最近用 AI 文生图做立体绘本、纸艺风格的人不少，但大概率都遇到过同样的问题：塑料感重、光影假、同一个 prompt 每次结果都不一样，既无法复现也无法回归。我最近实测了一个思路完全相反的开源项目——xikhar/papercraft，它不生成任何图片，而是用纯代码在浏览器里把卡片「折」成立体纸模，更关键的是，它试图用自动化测试来约束「折得到底像不像纸」。</p>
+<p style="margin: 1em 0px;">这篇文章记录我在一台 1.9GB 内存、无 GPU 的无头服务器上的真实验证过程，包括跑通的部分、踩到的环境坑，以及没能跑起来的部分和原因。</p>
+<h2 style="margin: 1em 0px; text-align: center; font-size: 1.2em; border-bottom: 1px solid rgb(247, 247, 247); font-weight: bold;"><span>一、它到底是什么</span></h2>
+<p style="margin: 1em 0px;">papercraft 是一个 Agent Skill（MIT 协议，v0.7.0），准确说是给 AI 编程助手加载的技能包，而不是一个开箱即用的软件。它教 AI 用 three.js 或 Canvas/SVG/CSS，在浏览器里生成手工立体书（pop-up book）风格的游戏、交互场景、网页、动画和视频，支持 16:9、9:16、方形、4K 等画幅，全程不依赖图像生成模型。</p>
+<p style="margin: 1em 0px;">整个仓库没有 package.json、零第三方运行时依赖，规模为 7131 行 JavaScript 加 3426 行 Python，配 18 篇 Markdown 文档。代码分两层：</p>
+<ul style="padding-left: 1.2em;"><li style="margin-left: 1.2em;"><section>assets 层：可直接 import 的渲染 kit，负责纸张材质、卡片、铰链、灯光、移轴镜头、行走场等；</section></li><li style="margin-left: 1.2em;"><section>scripts 层：五个 Python 工程化脚本，其中最关键的是 measure.py，一个把主观审美翻译成客观指标的测量器。</section></li></ul>
+<h2 style="margin: 1em 0px; text-align: center; font-size: 1.2em; border-bottom: 1px solid rgb(247, 247, 247); font-weight: bold;"><span>二、核心：把「像纸」拆成 8 条可量化规则</span></h2>
+<p style="margin: 1em 0px;"><img src="img/01-positioning.png" alt="papercraft 与文生图路线对比" title="papercraft 与文生图路线对比" style="max-width: 100%; height: auto; margin: 0px auto; display: block;"></p>
+<p style="margin: 1em 0px;">普通教程只会给一句「要做得像纸」，这种描述无法测试。papercraft 把它拆成 8 条带具体数值的材质规则，每条都解释了物理依据：</p>
+<ol style="padding-left: 1.2em;"><li style="margin-left: 1.2em;"><section>万物皆有厚度的薄片：形体只来自切割、折叠、层叠、插槽，卡纸厚度取主角高度的 1.5–3%；</section></li><li style="margin-left: 1.2em;"><section>绝对哑光：只用漫反射，柔和明暗交界（wrap≈0.3），零镜面高光、零反射；</section></li><li style="margin-left: 1.2em;"><section>单侧低光加彩色软阴影：主光偏轴 45–65°、抬高 45–55°，阴影带世界本身的颜色而非灰黑；</section></li><li style="margin-left: 1.2em;"><section>每张印刷品都是小型拼贴：3–5 种墨水、3 个以上明度层级加一个装饰纹样；</section></li><li style="margin-left: 1.2em;"><section>切边：剪影处一条 1.5–2.5px 细深棕线，只在受光边留高光，禁止一圈均匀白边；</section></li><li style="margin-left: 1.2em;"><section>俯视微距镜头：24–32° 视场角、俯角 40–55°，约 36–45% 画面清晰的焦带；</section></li><li style="margin-left: 1.2em;"><section>题材自己的调色板：纸面比卡片亮 0.16–0.22、饱和度低 0.16–0.25；</section></li><li style="margin-left: 1.2em;"><section>密集可读：画面里约 20 种、100–250 个纸片。</section></li></ol>
+<p style="margin: 1em 0px;"><img src="img/02-material-rules.png" alt="纸艺质感的 8 条材质规则与量化阈值" title="纸艺质感的 8 条材质规则与量化阈值" style="max-width: 100%; height: auto; margin: 0px auto; display: block;"></p>
+<p style="margin: 1em 0px;">重点不在这些数字本身，而在于它们被写进了 measure.py 的 GATES（闸门）里，变成可执行判定。例如 focusHeight 要求在 0.35 以上（源游戏实测帧在 0.67–0.72），调色板在 CIELAB 空间做 k-means 聚类，色差 CIEDE2000 超过 9 就判定为「调色板漂移」，绿色占比超过 15% 会警告「太像电子游戏草皮，调灰一档」。它还区分 storybook（白天）、dusk（黄昏放宽调色板）、night（夜晚关闭调色板闸门）、flat（UI 平面，无镜头）几套场景化闸门。</p>
+<p style="margin: 1em 0px;">换句话说，「好不好看」在这里第一次有了类似单元测试的通过/失败判定，而不是靠人眼抽卡。</p>
+<h2 style="margin: 1em 0px; text-align: center; font-size: 1.2em; border-bottom: 1px solid rgb(247, 247, 247); font-weight: bold;"><span>三、无头实测：45 项自动化检查</span></h2>
+<p style="margin: 1em 0px;"><img src="img/03-test-evidence.png" alt="无头服务器实测命令与测试结果" title="无头服务器实测命令与测试结果" style="max-width: 100%; height: auto; margin: 0px auto; display: block;"></p>
+<p style="margin: 1em 0px;">我把最小可复现任务定义为：不启动浏览器、不调用任何付费 API，跑通所有能离线运行的测试。仓库自带三套测试，我实跑了其中两套。</p>
+<p style="margin: 1em 0px;"><strong>JavaScript 单元测试 <code style="font-family: Menlo, Monaco, Consolas, &quot;Liberation Mono&quot;, &quot;Roboto Mono&quot;, &quot;Courier New&quot;, &quot;Microsoft YaHei&quot;, monospace; color: rgb(255, 80, 44); padding: 4px 6px; font-size: 0.78em;">node tests/unit.mjs</code>，17/17 通过。</strong> 分四组：paperkit-2d 的正多边形/圆角矩形/云朵形状与自交检测（4 项）、paper-motion 的弹性弹簧超调收敛与动画路径连续性（7 项，含角度 π 环绕接缝）、paper-sound 的纸张翻动声 FFT 频谱分析与 16-bit PCM WAV 编码（5 项）、paper-music 的毛毡钢琴音色（1 项）。这些都是确定性的数值断言，不是人工听感。</p>
+<p style="margin: 1em 0px;">其中动画组的严谨程度值得一提：FlapSpring 测试断言弹簧的上升超调量和回落收敛都落在验收带内；checkContinuity 专门构造跨越角度 π 切口的路径，确认相机在角度环绕处不被误判为瞬间传送，同时又能抓住真正的 pitch 跳变。</p>
+<p style="margin: 1em 0px;"><strong>Python 剪纸提取 <code style="font-family: Menlo, Monaco, Consolas, &quot;Liberation Mono&quot;, &quot;Roboto Mono&quot;, &quot;Courier New&quot;, &quot;Microsoft YaHei&quot;, monospace; color: rgb(255, 80, 44); padding: 4px 6px; font-size: 0.78em;">python3 tests/cutouts.py</code>，28/28 通过。</strong> 它在 4 倍超采样下绘制六个已知形状、铺到不同底色，再调用 extract_cutouts.py 抠出贴回青色卡纸，逐像素比对边缘带是否残留原底色，覆盖抠图边缘、透明通道、despill 去色溢、最小面积过滤。</p>
+<p style="margin: 1em 0px;"><strong>途中的环境坑值得记录。</strong> 剪纸测试最初全部报 <code style="font-family: Menlo, Monaco, Consolas, &quot;Liberation Mono&quot;, &quot;Roboto Mono&quot;, &quot;Courier New&quot;, &quot;Microsoft YaHei&quot;, monospace; color: rgb(255, 80, 44); padding: 4px 6px; font-size: 0.78em;">No module named 'numpy'</code>，但系统里确实装了 numpy。排查发现测试用 <code style="font-family: Menlo, Monaco, Consolas, &quot;Liberation Mono&quot;, &quot;Roboto Mono&quot;, &quot;Courier New&quot;, &quot;Microsoft YaHei&quot;, monospace; color: rgb(255, 80, 44); padding: 4px 6px; font-size: 0.78em;">sys.executable</code> 以 <code style="font-family: Menlo, Monaco, Consolas, &quot;Liberation Mono&quot;, &quot;Roboto Mono&quot;, &quot;Courier New&quot;, &quot;Microsoft YaHei&quot;, monospace; color: rgb(255, 80, 44); padding: 4px 6px; font-size: 0.78em;">python -I -B</code> 隔离模式启动子进程，-I 会忽略 PYTHONPATH 且只搜索 /usr/lib/python3.11/site-packages，而 numpy、Pillow、playwright 都装在 /usr/local/lib64/python3.11/site-packages。把这几个包软链进隔离模式的搜索路径后，28 项立即全绿。这是环境配置问题，不是项目代码缺陷。</p>
+<h2 style="margin: 1em 0px; text-align: center; font-size: 1.2em; border-bottom: 1px solid rgb(247, 247, 247); font-weight: bold;"><span>四、没跑起来的部分：浏览器套件的边界</span></h2>
+<p style="margin: 1em 0px;"><img src="img/04-browser-boundary.png" alt="浏览器渲染套件的环境依赖与本机瓶颈" title="浏览器渲染套件的环境依赖与本机瓶颈" style="max-width: 100%; height: auto; margin: 0px auto; display: block;"></p>
+<p style="margin: 1em 0px;">第三套 tests/browser.py 我没能在本机复现，这里如实说明。它用 Playwright 启动 Chrome，验证三种光照氛围渲染、9:16 竖屏出图、视频帧编码（WebCodecs 快路径 vs PNG 慢路径）、胶片灯光随时间变化等共 26 个 check，并依赖 ffmpeg 做响度和色彩测量。</p>
+<p style="margin: 1em 0px;">依赖其实能装齐（系统已有 ffmpeg 7.0.2、playwright、chromium），但这台服务器只有 1.9GB 内存且无 GPU。实测 Chrome 进程组一度膨胀到 17 个、可用内存跌破 600MB；强制走 SwiftShader 软件 WebGL 时，单张 2D 截图超过 5 分钟仍无产物；尝试 --single-process 又让 headless-shell 启动即崩溃（TargetClosedError）。我的结论是：这是低配无头环境的硬约束，而非 papercraft 的问题，它设计的运行场景是带 GPU 或 4GB 以上内存的桌面/CI 环境。因此本文只对实际跑过的 45 项背书，浏览器端视觉不做未经验证的承诺。</p>
+<h2 style="margin: 1em 0px; text-align: center; font-size: 1.2em; border-bottom: 1px solid rgb(247, 247, 247); font-weight: bold;"><span>五、真正值得借鉴的工程范式</span></h2>
+<p style="margin: 1em 0px;"><img src="img/05-engineering-insight.png" alt="从主观审美到 CI 闸门的工程化翻译" title="从主观审美到 CI 闸门的工程化翻译" style="max-width: 100%; height: auto; margin: 0px auto; display: block;"></p>
+<p style="margin: 1em 0px;">抛开纸艺效果，这个项目最稀缺的是一套「把艺术约束工程化」的范式。大多数 AI 生成内容的质量控制还停留在多抽几次卡、挑一张顺眼的，无法回归、无法协作、无法在 CI 里卡住劣化。papercraft 证明了一件事：只要愿意把风格拆成足够底层的物理量——色差、焦平面高度、明度层级、阴影色相、饱和度区间——「好不好看」就能变成流水线里自动判定的红线。</p>
+<p style="margin: 1em 0px;">它和传统设计系统的区别也在这里：设计系统约束的是颜色 token、间距、字号这类静态输入，而 papercraft 直接测量最终渲染产物。这意味着即使生成逻辑将来被重写，只要输出画面的物理量仍在闸门内，风格就不会悄悄漂移。对任何想让 AI 长期稳定产出同一种视觉语言的团队，这套「测量产物而非约束代码」的思路，比单纯写 prompt 规范可靠得多。</p>
+<p style="margin: 1em 0px;">它的文档同样克制：反复强调「brief（用户需求）永远高于默认值」「数字是经过验证站得住的起点而非装饰」，并明确写出不适用场景——真实折纸教程、可打印纸样、把纸当文档讲的需求都不该用它。</p>
+<h2 style="margin: 1em 0px; text-align: center; font-size: 1.2em; border-bottom: 1px solid rgb(247, 247, 247); font-weight: bold;"><span>六、适用判断</span></h2>
+<p style="margin: 1em 0px;"><img src="img/06-verdict.png" alt="papercraft 适用与不适用人群判断" title="papercraft 适用与不适用人群判断" style="max-width: 100%; height: auto; margin: 0px auto; display: block;"></p>
+<p style="margin: 1em 0px;"><strong>推荐尝试：</strong> 做 AI 生成内容、苦于风格一致性无法保证的开发者；研究如何给主观体验建立客观度量的工程师（measure.py 的 CIELAB 色差与多套 GATES 是高质量范本）；需要可复现、可版本化视觉资产的小团队。</p>
+<p style="margin: 1em 0px;"><strong>建议再等等或绕开：</strong> 追求零代码、纯 prompt 出图的用户（它面向会写代码的 AI Agent，不是画图 App）；想做真实手工折纸、可打印纸模的人（作者已明确排除）；只有低配无 GPU 服务器却想跑完整渲染/视频流水线的人。</p>
+<p style="margin: 1em 0px;">项目地址：<a href="https://github.com/xikhar/papercraft" style="word-wrap: break-word; color: rgb(0, 105, 194);">https://github.com/xikhar/papercraft</a> ，MIT 协议，克隆后无需安装依赖，<code style="font-family: Menlo, Monaco, Consolas, &quot;Liberation Mono&quot;, &quot;Roboto Mono&quot;, &quot;Courier New&quot;, &quot;Microsoft YaHei&quot;, monospace; color: rgb(255, 80, 44); padding: 4px 6px; font-size: 0.78em;">node tests/unit.mjs</code> 就能看到第一批绿色结果。</p>
+<hr style="border-width: 1px medium medium; border-style: solid none none; border-color: rgb(221, 221, 221) currentcolor currentcolor; border-image: none; margin-top: 2em; margin-bottom: 2em;">
+<p style="margin: 1em 0px;"><em>实测声明：本文测试结果来自一台 1.9GB 无头 Linux 服务器的真实运行（单元 17/17、剪纸 28/28），star 数与元数据来自 GitHub API 实时拉取；浏览器渲染与视频套件因硬件约束未复现，已在第四节明确标注，未做任何基于想象的效果承诺。</em></p>
+</section></section>
+</main>
+<script>
+  const tabs=document.querySelectorAll('.tab'), panels=document.querySelectorAll('.panel');
+  tabs.forEach(t=>t.addEventListener('click',()=>{
+    tabs.forEach(x=>x.classList.remove('active'));
+    panels.forEach(p=>p.classList.remove('active'));
+    t.classList.add('active');
+    document.getElementById('panel-'+t.dataset.target).classList.add('active');
+    history.replaceState(null,'','#'+t.dataset.target);
+    window.scrollTo({top:0,behavior:'smooth'});
+  }));
+  // 支持 URL hash 直接定位到对应平台 Tab：#wechat / #website / #zhihu
+  function applyHash(){
+    const h=(location.hash||'').replace('#','');
+    const t=document.querySelector('.tab[data-target="'+h+'"]');
+    if(t){
+      tabs.forEach(x=>x.classList.remove('active'));
+      panels.forEach(p=>p.classList.remove('active'));
+      t.classList.add('active');
+      document.getElementById('panel-'+t.dataset.target).classList.add('active');
+    }
+  }
+  applyHash();
+  window.addEventListener('hashchange',applyHash);
+</script>
+</body>
+</html>
