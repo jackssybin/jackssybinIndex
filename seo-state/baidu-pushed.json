@@ -1,10 +1,10 @@
 {
   "version": 1,
   "site": "jackssybin.cn",
-  "lastRunAt": "2026-12-13T06:24:42.580Z",
+  "lastRunAt": "2026-12-13T14:03:31.826Z",
   "daily": {
     "date": "2026-12-13",
-    "pushed": 2
+    "pushed": 8
   },
   "urls": {
     "https://jackssybin.cn/articles/2026/06/07/ai-ming-xing-gong-si-pai-dui-shang-shi-pu-tong-ren-zui-gai-jing-ti-shen-me.html": {
@@ -398,14 +398,14 @@
       "pushedAt": "2026-09-28T06:09:31.422Z"
     },
     "https://jackssybin.cn/articles/2026/08/19/hu-lian-wang-da-chang-zhen-de-hou-hui-gao-ai-liao-ma.html": {
-      "pushes": 1,
-      "lastmod": "2026-09-18T22:38:30+08:00",
-      "pushedAt": "2026-09-28T06:09:31.422Z"
+      "pushes": 2,
+      "lastmod": "2026-08-19T00:00:00Z",
+      "pushedAt": "2026-12-13T14:03:31.826Z"
     },
     "https://jackssybin.cn/articles/2026/08/19/ren-xing-ji-qi-ren-neng-tiao-2-mi-le-li-wo-men-de-sheng-huo-hai-you-duo-yuan.html": {
-      "pushes": 1,
-      "lastmod": "2026-09-18T22:38:30+08:00",
-      "pushedAt": "2026-09-28T06:09:31.422Z"
+      "pushes": 2,
+      "lastmod": "2026-08-19T00:00:00Z",
+      "pushedAt": "2026-12-13T14:03:31.826Z"
     },
     "https://jackssybin.cn/articles/2026/09/28/anything2explainer/": {
       "pushes": 3,
@@ -418,24 +418,24 @@
       "pushedAt": "2026-12-06T08:26:39.321Z"
     },
     "https://jackssybin.cn/articles/2026/08/20/ai-dou-neng-jie-jue-shu-xue-cai-xiang-le-shu-xue-jia-zhen-de-yao-shi-ye-ma.html": {
-      "pushes": 1,
-      "lastmod": "2026-09-18T22:38:30+08:00",
-      "pushedAt": "2026-09-29T06:27:35.946Z"
+      "pushes": 2,
+      "lastmod": "2026-08-20T00:00:00Z",
+      "pushedAt": "2026-12-13T14:03:31.826Z"
     },
     "https://jackssybin.cn/articles/2026/08/20/deepseek-harness-wu-tian-zhang-15-wan-xing-zhen-zheng-de-ge-ming-bu-zai-gong-neng-zai-cheng-ben.html": {
-      "pushes": 1,
-      "lastmod": "2026-09-18T22:38:30+08:00",
-      "pushedAt": "2026-09-29T06:27:35.946Z"
+      "pushes": 2,
+      "lastmod": "2026-08-20T00:00:00Z",
+      "pushedAt": "2026-12-13T14:03:31.826Z"
     },
     "https://jackssybin.cn/articles/2026/08/21/ke-jie-shuo-gu-yi-zhuang-ruo-zhi-jiu-neng-ying-wei-qi-ai-yuan-li-shi-shen-me.html": {
-      "pushes": 1,
-      "lastmod": "2026-09-18T22:38:30+08:00",
-      "pushedAt": "2026-09-29T06:27:35.946Z"
+      "pushes": 2,
+      "lastmod": "2026-08-21T00:00:00Z",
+      "pushedAt": "2026-12-13T14:03:31.826Z"
     },
     "https://jackssybin.cn/articles/2026/08/21/wei-shen-me-hua-wei-ping-guo-dou-kai-shi-ba-shou-ji-zuo-kuan-le-bei-hou-san-ge-zhen-shi-yuan-yin.html": {
-      "pushes": 1,
-      "lastmod": "2026-09-18T22:38:30+08:00",
-      "pushedAt": "2026-09-29T06:27:35.946Z"
+      "pushes": 2,
+      "lastmod": "2026-08-21T00:00:00Z",
+      "pushedAt": "2026-12-13T14:03:31.826Z"
     },
     "https://jackssybin.cn/articles/2026/08/22/chang-jiang-cun-chu-gan-ju-jue-ping-guo-ding-dan-guo-chan-xin-pian-zao-jiu-bu-shi-ni-yin-xiang-li-de-yang-zi-le.html": {
       "pushes": 2,
@@ -2198,11 +2198,6 @@
   },
   "history": [
     {
-      "date": "2026-10-09",
-      "pushed": 8,
-      "source": "daily"
-    },
-    {
       "date": "2026-10-10",
       "pushed": 8,
       "source": "daily"
@@ -2646,6 +2641,11 @@
       "date": "2026-12-13",
       "pushed": 2,
       "source": "changed"
+    },
+    {
+      "date": "2026-12-13",
+      "pushed": 6,
+      "source": "daily"
     }
   ]
 }
