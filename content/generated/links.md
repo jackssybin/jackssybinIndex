@@ -1,4 +1,6 @@
 ---
+date: "2026-06-07T09:42:45+08:00"
+lastmod: "2026-06-07T09:42:45+08:00"
 title: 友情链接
 description: ""
 url: /links.html

@@ -1,4 +1,6 @@
 ---
+date: "2026-06-07T09:42:45+08:00"
+lastmod: "2026-08-14T12:47:42+08:00"
 title: 附录C：GraalVM Native Image 指南
 description: "附录C：GraalVM Native Image 指南 概述 本附录提供 GraalVM Native Image
   的完整使用指南，帮助您构建高性能的原生应用。 C.1 环境准备 C.1.1 安装 GraalVM 使用 SDKMAN (推荐) : 手动安装 : C.1.2

@@ -1,4 +1,6 @@
 ---
+date: "2026-06-07T09:42:45+08:00"
+lastmod: "2026-08-14T12:47:42+08:00"
 title: 第11章：Spring Integration 改进
 description: "第11章：Spring Integration 改进 本章概述 Spring Integration 在 Spring Boot 4
   中得到了增强，特别是在虚拟线程支持和 DSL 改进方面。 本章重点 : ✅ 集成流程的新写法 ✅ 响应式集成增强 ✅ 虚拟线程支持 ✅ 消息处理优化

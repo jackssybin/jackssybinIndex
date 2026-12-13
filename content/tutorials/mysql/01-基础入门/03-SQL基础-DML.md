@@ -1,4 +1,6 @@
 ---
+date: "2026-06-07T09:42:45+08:00"
+lastmod: "2026-06-07T09:42:45+08:00"
 title: 第03章：SQL基础 - DML数据操作语言
 description: 第03章：SQL基础 DML数据操作语言 DML (Data Manipulation Language) 用于操作数据库中的数据
   3.1 DML概述 DML主要包括三个语句： INSERT ：插入数据 UPDATE ：更新数据 DELETE ：删除数据 3.2 INSERT 插入数据

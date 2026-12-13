@@ -1,4 +1,6 @@
 ---
+date: "2026-08-27T17:16:33+08:00"
+lastmod: "2026-08-27T17:16:33+08:00"
 title: "oh-story - 专为 Claude Code 打造的网文写作全流程 AI 技能包"
 draft: false
 ---

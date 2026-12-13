@@ -1,4 +1,6 @@
 ---
+date: "2026-06-07T09:42:45+08:00"
+lastmod: "2026-08-14T12:47:42+08:00"
 title: 附录E：常见问题 FAQ
 description: "附录E：常见问题 FAQ 概述 本附录收集了 Spring Boot 4 升级和使用过程中的常见问题及解决方案。 E.1 升级相关
   Q1: 必须升级到 Java 21 吗？ A : 是的，Spring Boot 4 要求最低 Java 21。 原因 : 虚拟线程是 Java 21

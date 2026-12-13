@@ -1,4 +1,6 @@
 ---
+date: "2026-06-07T09:42:45+08:00"
+lastmod: "2026-06-07T09:42:45+08:00"
 title: 第04章：SQL基础 - DQL数据查询语言
 description: 第04章：SQL基础 DQL数据查询语言 DQL (Data Query Language)
   是SQL中最常用的部分，用于从数据库中查询数据 4.1 DQL概述 DQL主要语句： SELECT ：查询数据（最核心、最常用）

@@ -1,4 +1,6 @@
 ---
+date: "2026-06-07T09:42:45+08:00"
+lastmod: "2026-06-07T09:42:45+08:00"
 title: 第02章：SQL基础 - DDL数据定义语言
 description: 第02章：SQL基础 DDL数据定义语言 DDL (Data Definition Language) 用于定义和管理数据库对象
   2.1 SQL语言分类 类型 全称 说明 主要语句 DDL Data Definition Language 数据定义语言

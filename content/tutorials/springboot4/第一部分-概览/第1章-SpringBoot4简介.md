@@ -1,4 +1,6 @@
 ---
+date: "2026-06-07T09:42:45+08:00"
+lastmod: "2026-08-14T12:47:42+08:00"
 title: 第1章：Spring Boot 4 简介
 description: "第1章：Spring Boot 4 简介 1.1 Spring Boot 4 发布背景 发布时间与版本信息 正式发布 :
   2024年11月（预计） 当前版本 : 4.0.0 Spring Framework 版本 : 7.0.x 最低 JDK 要求 : Java 21

@@ -1,4 +1,6 @@
 ---
+date: "2026-06-07T09:42:45+08:00"
+lastmod: "2026-08-14T12:47:42+08:00"
 title: 第10章：EventLoop 与线程模型
 description: 第10章：EventLoop 与线程模型 本章导读 EventLoop 是 Netty 的核心，负责处理 I/O
   事件和任务调度。本章将深入讲解 Reactor 线程模型、Netty 的线程模型实现、EventLoopGroup 的使用和线程池配置优化。 10.1

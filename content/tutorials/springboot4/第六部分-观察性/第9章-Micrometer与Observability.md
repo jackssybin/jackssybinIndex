@@ -1,4 +1,6 @@
 ---
+date: "2026-06-07T09:42:45+08:00"
+lastmod: "2026-08-14T12:47:42+08:00"
 title: 第9章：Micrometer 与 Observability
 description: "第9章：Micrometer 与 Observability 本章概述 Spring Boot 4
   大幅增强了可观察性（Observability）支持，通过 Micrometer 提供统一的指标、追踪和日志记录能力。 本章重点 : ✅ 统一的观察性

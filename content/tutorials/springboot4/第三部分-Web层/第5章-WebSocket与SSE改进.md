@@ -1,4 +1,6 @@
 ---
+date: "2026-06-07T09:42:45+08:00"
+lastmod: "2026-06-07T09:42:45+08:00"
 title: 第5章：WebSocket 与 Server-Sent Events 改进
 description: "第5章：WebSocket 与 Server Sent Events 改进 本章概述 Spring Boot 4 改进了
   WebSocket 和 Server Sent Events (SSE) 的支持，特别是与虚拟线程的集成，使得处理大量长连接变得更加高效。 本章重点 : ✅

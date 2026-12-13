@@ -1,4 +1,6 @@
 ---
+date: "2026-06-07T09:42:45+08:00"
+lastmod: "2026-08-14T12:47:42+08:00"
 title: 第3章：Netty 核心组件
 description: 第3章：Netty 核心组件 本章导读 Netty 的强大之处在于其优雅的组件设计。本章将深入讲解 Netty
   的五大核心组件：Channel、EventLoop、ChannelFuture、ChannelHandler 和

@@ -1,4 +1,6 @@
 ---
+date: "2026-06-07T09:42:45+08:00"
+lastmod: "2026-11-02T15:44:22+08:00"
 title: 教程中心
 description: jackssybin 教程中心，集中发布 MySQL、Spring Boot、Netty、Linux 等成体系技术教程。
 url: /tutorials.html

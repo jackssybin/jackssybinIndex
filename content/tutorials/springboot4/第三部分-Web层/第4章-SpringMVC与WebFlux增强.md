@@ -1,4 +1,6 @@
 ---
+date: "2026-06-07T09:42:45+08:00"
+lastmod: "2026-06-07T09:42:45+08:00"
 title: 第4章：Spring MVC 与 WebFlux 增强
 description: "第4章：Spring MVC 与 WebFlux 增强 本章概述 Spring Boot 4 在 Web
   层带来了重要的增强，包括新的 HTTP 客户端、标准化的错误处理、改进的观察性支持等。 本章重点 : ✅ HTTP Interface 客户端（声明式

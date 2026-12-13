@@ -1,4 +1,6 @@
 ---
+date: "2026-06-07T09:42:45+08:00"
+lastmod: "2026-08-14T12:47:42+08:00"
 title: 第4章：Bootstrap 启动器
 description: 第4章：Bootstrap 启动器 本章导读 Bootstrap 是 Netty
   应用程序的启动引导类，负责配置和启动网络应用。本章将详细讲解 ServerBootstrap（服务端启动器）和

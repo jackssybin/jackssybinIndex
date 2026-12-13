@@ -1,4 +1,6 @@
 ---
+date: "2026-06-07T09:42:45+08:00"
+lastmod: "2026-08-14T12:47:42+08:00"
 title: 附录A：Spring Boot 3 vs 4 完整对比表
 description: 附录A：Spring Boot 3 vs 4 完整对比表 核心特性对比 基础要求 项目 Spring Boot 3.x Spring
   Boot 4.0 最低 JDK 版本 Java 17 Java 21 Spring Framework 6.x 7.0 Jakarta EE

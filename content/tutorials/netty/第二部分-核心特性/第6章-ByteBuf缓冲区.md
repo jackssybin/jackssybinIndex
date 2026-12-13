@@ -1,4 +1,6 @@
 ---
+date: "2026-06-07T09:42:45+08:00"
+lastmod: "2026-08-14T12:47:42+08:00"
 title: 第6章：ByteBuf 缓冲区
 description: 第6章：ByteBuf 缓冲区 本章导读 ByteBuf 是 Netty 的核心数据容器，相比 Java NIO 的
   ByteBuffer，它提供了更强大的功能和更友好的 API。本章将深入讲解 ByteBuf 的优势、分类、读写操作、引用计数和内存管理。 6.1

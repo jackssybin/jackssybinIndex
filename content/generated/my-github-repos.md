@@ -1,4 +1,6 @@
 ---
+date: "2026-06-07T09:42:45+08:00"
+lastmod: "2026-06-07T09:42:45+08:00"
 title: 我在 GitHub 上的开源项目
 description: bootbaseall Java ?2&nbsp;&nbsp;⭐️2&nbsp;&nbsp;?1 2. workbase Java
   ?1&nbsp;&nbsp;⭐️0&nbsp;&nbsp;?0 3. testjackssy Java

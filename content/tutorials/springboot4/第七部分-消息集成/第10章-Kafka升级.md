@@ -1,4 +1,6 @@
 ---
+date: "2026-06-07T09:42:45+08:00"
+lastmod: "2026-08-14T12:47:42+08:00"
 title: 第10章：Spring for Apache Kafka 升级
 description: "第10章：Spring for Apache Kafka 升级 本章概述 Spring Boot 4 升级了 Kafka
   客户端，并优化了虚拟线程支持，显著提升了消息处理性能。 本章重点 : ✅ Kafka 客户端版本升级 ✅ 虚拟线程在消息处理中的应用 ✅ 高吞吐量消息消费

@@ -1,4 +1,6 @@
 ---
+date: "2026-06-07T23:22:57+08:00"
+lastmod: "2026-06-07T23:22:57+08:00"
 title: "第13章:FTP文件传输"
 description: "第13章:FTP文件传输 掌握FTP文件传输,实现高效的文件上传下载 本章目标 理解FTP协议的工作原理 掌握FTP客户端命令行工具 学会配置和使用SFTP(安全FTP) 能够搭建简单的FTP服务器 了解现代文件传输替代方案 13.1 FTP基础概念 13.1.1 什么是FTP FTP (File Transfer P..."
 url: /linux/13/13-linux.html

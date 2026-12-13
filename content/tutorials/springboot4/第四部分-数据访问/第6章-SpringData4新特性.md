@@ -1,4 +1,6 @@
 ---
+date: "2026-06-07T09:42:45+08:00"
+lastmod: "2026-08-14T12:47:42+08:00"
 title: 第6章：Spring Data 4.0 新特性
 description: "第6章：Spring Data 4.0 新特性 本章概述 Spring Data 4.0 是 Spring Boot 4
   的重要组成部分，带来了许多改进，包括更好的查询方法、虚拟线程支持、改进的审计功能等。 本章重点 : ✅ Repository 接口改进 ✅ 查询方法增强 ✅

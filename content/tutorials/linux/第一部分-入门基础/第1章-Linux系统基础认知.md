@@ -1,4 +1,6 @@
 ---
+date: "2026-06-07T23:22:57+08:00"
+lastmod: "2026-06-07T23:22:57+08:00"
 title: "第1章:Linux系统基础认知"
 description: "第1章:Linux系统基础认知 了解Linux系统,开启命令行之旅 本章目标 了解Linux系统的历史和特点 认识常见的Linux发行版 理解终端和Shell的概念 掌握命令行基本语法 学会使用帮助系统 1.1 Linux系统简介 1.1.1 什么是Linux? Linux是一个 免费开源 的类Unix操作系统,由芬兰..."
 url: /linux/01/01-linux.html

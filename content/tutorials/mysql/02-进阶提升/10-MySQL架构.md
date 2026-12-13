@@ -1,4 +1,6 @@
 ---
+date: "2026-06-07T09:42:45+08:00"
+lastmod: "2026-06-07T09:42:45+08:00"
 title: 第10章：MySQL架构与执行流程
 description: 第10章：MySQL架构与执行流程 深入理解MySQL的整体架构和SQL执行流程，是成为MySQL专家的必经之路 10.1
   MySQL整体架构 ⭐⭐⭐⭐⭐ 10.1.1 MySQL架构分层 10.1.2 各层功能详解 1. 连接层（Connection Layer）

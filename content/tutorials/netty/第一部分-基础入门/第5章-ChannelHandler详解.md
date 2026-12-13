@@ -1,4 +1,6 @@
 ---
+date: "2026-06-07T09:42:45+08:00"
+lastmod: "2026-08-14T12:47:42+08:00"
 title: 第5章：ChannelHandler 详解
 description: 第5章：ChannelHandler 详解 本章导读 ChannelHandler 是 Netty 处理 I/O
   事件和业务逻辑的核心接口。本章将深入讲解 Handler 的生命周期、入站和出站处理器的区别、Handler 的添加和移除，以及异常处理机制。 5.1

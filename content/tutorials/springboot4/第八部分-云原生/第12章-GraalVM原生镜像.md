@@ -1,4 +1,6 @@
 ---
+date: "2026-06-07T09:42:45+08:00"
+lastmod: "2026-08-14T12:47:42+08:00"
 title: 第12章：GraalVM Native Image 增强
 description: "第12章：GraalVM Native Image 增强 本章概述 Spring Boot 4 大幅改进了 GraalVM
   原生镜像支持，提供更快的启动时间和更小的内存占用。 本章重点 : ✅ 原生镜像支持改进 ✅ 启动时间与内存优化 ✅ AOT (Ahead of Time)

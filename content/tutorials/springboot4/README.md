@@ -1,4 +1,6 @@
 ---
+date: "2026-06-07T09:42:45+08:00"
+lastmod: "2026-08-14T12:47:42+08:00"
 title: Spring Boot 4 新特性与升级指南 - 完整教程
 description: "Spring Boot 4 新特性与升级指南 完整教程 作者 : AI Assistant 创建时间 : 2025 12 24 版本
   : 1.0 适用人群 : 有 Spring Boot 3 经验，希望了解 Spring Boot 4 新特性和升级的开发者 📚 教程简介 本教程专注于

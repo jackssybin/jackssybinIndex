@@ -1,4 +1,6 @@
 ---
+date: "2026-06-07T09:42:45+08:00"
+lastmod: "2026-08-14T12:47:42+08:00"
 title: 第2章：Spring Framework 7.0 新特性
 description: "第2章：Spring Framework 7.0 新特性 本章概述 Spring Boot 4 基于 Spring
   Framework 7.0 构建，后者带来了许多重要的新特性和改进。本章将详细介绍这些新特性，并通过实际案例展示如何使用它们。 本章重点 : ✅ Java

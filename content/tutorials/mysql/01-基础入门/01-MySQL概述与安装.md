@@ -1,4 +1,6 @@
 ---
+date: "2026-06-07T09:42:45+08:00"
+lastmod: "2026-06-07T09:42:45+08:00"
 title: 第01章：MySQL概述与安装
 description: 第01章：MySQL概述与安装 1.1 MySQL简介 1.1.1 什么是MySQL
   MySQL是一个开源的关系型数据库管理系统（RDBMS），由瑞典MySQL
