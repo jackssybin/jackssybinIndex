@@ -1,10 +1,10 @@
 {
   "version": 1,
   "site": "jackssybin.cn",
-  "lastRunAt": "2026-12-11T16:00:15.060Z",
+  "lastRunAt": "2026-12-13T06:24:42.580Z",
   "daily": {
-    "date": "2026-12-12",
-    "pushed": 8
+    "date": "2026-12-13",
+    "pushed": 2
   },
   "urls": {
     "https://jackssybin.cn/articles/2026/06/07/ai-ming-xing-gong-si-pai-dui-shang-shi-pu-tong-ren-zui-gai-jing-ti-shen-me.html": {
@@ -1188,9 +1188,9 @@
       "pushedAt": "2026-10-18T05:19:55.964Z"
     },
     "https://jackssybin.cn/linux/quick-start.html": {
-      "pushes": 1,
-      "lastmod": "2026-06-07T23:22:57+08:00",
-      "pushedAt": "2026-10-18T05:19:55.964Z"
+      "pushes": 2,
+      "lastmod": "2026-11-27T11:32:04+08:00",
+      "pushedAt": "2026-12-13T06:24:42.580Z"
     },
     "https://jackssybin.cn/tutorials.html": {
       "pushes": 2,
@@ -2190,14 +2190,13 @@
       "pushes": 1,
       "lastmod": "2026-12-11T14:35:00+08:00",
       "pushedAt": "2026-12-11T06:41:19.840Z"
+    },
+    "https://jackssybin.cn/my-github-repos": {
+      "pushes": 1,
+      "pushedAt": "2026-12-13T06:24:42.580Z"
     }
   },
   "history": [
-    {
-      "date": "2026-10-08",
-      "pushed": 8,
-      "source": "daily"
-    },
     {
       "date": "2026-10-09",
       "pushed": 8,
@@ -2642,6 +2641,11 @@
       "date": "2026-12-12",
       "pushed": 8,
       "source": "daily"
+    },
+    {
+      "date": "2026-12-13",
+      "pushed": 2,
+      "source": "changed"
     }
   ]
 }
