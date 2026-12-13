@@ -681,9 +681,26 @@ else:
     check("RSS pubDate 全部符合 RFC 822", invalid_rss_dates, [])
     check("RSS 按发布时间倒序", parsed_rss_dates,
           sorted(parsed_rss_dates, reverse=True))
-    latest_article_url = "https://jackssybin.cn/articles/2026/11/21/public-apis-aggregator/"
-    check("RSS 最新文章不再被 contentType 过滤",
-          latest_article_url in rss_links, True)
+    # 不硬编码具体文章 slug：文章超过 20 篇后旧样本会被自然挤出前 20，断言随之失效。
+    # 从构建产物独立计算「全站最新 20 篇文章」，与 RSS 链接做集合比对，
+    # 同时锁住 contentType/Type 过滤不回归、RSS 恒为最新 20 篇两个不变量。
+    article_entries = []
+    for rel, page in html_pages.items():
+        if not rel.startswith("articles/") or not rel.endswith(".html"):
+            continue
+        if has_noindex(rel):
+            continue
+        article_schema_list = schemas(page, "Article")
+        if not article_schema_list or not page.canonical:
+            continue
+        date_published = article_schema_list[0].get("datePublished")
+        if not date_published:
+            continue
+        article_entries.append((page.canonical, parse_iso_date(date_published)))
+    article_entries.sort(key=lambda entry: entry[1], reverse=True)
+    expected_rss_links = [canonical for canonical, _ in article_entries[:20]]
+    check("RSS 覆盖最新 20 篇文章且过滤不回归",
+          set(rss_links), set(expected_rss_links))
 
 papermorph_url = "https://jackssybin.cn/articles/2026/11/13/papermorph/"
 papermorph_page = html_pages.get("articles/2026/11/13/papermorph/index.html")
