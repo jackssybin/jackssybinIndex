@@ -310,3 +310,9 @@ uv run pre-commit install
 - 剪映草稿导出：<https://github.com/ArcReel/ArcReel/blob/main/docs/jianying-export-guide.md>
 - Claude Agent SDK 官方文档：<https://docs.claude.com/en/api/agent-sdk/overview>
 - 许可证：AGPL-3.0（想商用请联系 [support@arc-reel.com](mailto:support@arc-reel.com)）
+
+## 相关教程
+
+- [OpenMontage：把你的 AI 编程助手变成全自动视频制作工作室](/articles/2026/06/27/openmontage-ai-video-studio.html)
+- [AI 视频制作智能体：输入一句话，自动生成完整视频](/articles/2026/06/28/ai-video-agent-auto-generate-video.html)
+- [Jellyfish：把 AI 短剧从“一键生成”拆成可控生产线](/articles/2026/06/21/jellyfish-ai-short-drama-studio.html)

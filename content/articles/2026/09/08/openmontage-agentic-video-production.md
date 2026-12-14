@@ -243,3 +243,9 @@ OpenMontage 最打动我的不是它能生成视频——而是它代表了一�
 **项目地址**：[https://github.com/calesthio/OpenMontage](https://github.com/calesthio/OpenMontage)
 **官网**：[https://openmontage.video](https://openmontage.video)
 **YouTube**：[@OpenMontage](https://www.youtube.com/@OpenMontage)
+
+## 相关教程
+
+- [OpenMontage：把你的 AI 编程助手变成全自动视频制作工作室](/articles/2026/06/27/openmontage-ai-video-studio.html)
+- [AI 视频制作智能体：输入一句话，自动生成完整视频](/articles/2026/06/28/ai-video-agent-auto-generate-video.html)
+- [Jellyfish：把 AI 短剧从“一键生成”拆成可控生产线](/articles/2026/06/21/jellyfish-ai-short-drama-studio.html)

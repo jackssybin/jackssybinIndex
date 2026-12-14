@@ -188,3 +188,9 @@ npm run dev
 - 作者：@xuanyuanzhifeng
 - 许可证：README 没写，建议 issue 里问一下再商用
 - 体验完整功能：https://svganimate.ai
+
+## 相关教程
+
+- [OpenMontage：把 AI Coding Assistant 变成视频制作流水线](/articles/2026/06/20/openmontage-agentic-video-production.html)
+- [OpenMontage：把你的 AI 编程助手变成全自动视频制作工作室](/articles/2026/06/27/openmontage-ai-video-studio.html)
+- [Jellyfish：把 AI 短剧从“一键生成”拆成可控生产线](/articles/2026/06/21/jellyfish-ai-short-drama-studio.html)

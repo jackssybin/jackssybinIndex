@@ -310,3 +310,9 @@ Create a 30-second Ghibli-style animated video of a magical floating library in 
 Here's a YouTube short I love. Make me something like this, but about CRISPR for high school students.
 ```
 （这是一个我非常喜欢的 YouTube 短片。请给我制作一个类似的，但主题是面向高中生的 CRISPR 基因编辑技术。）
+
+## 相关教程
+
+- [OpenMontage：把 AI Coding Assistant 变成视频制作流水线](/articles/2026/06/20/openmontage-agentic-video-production.html)
+- [AI 视频制作智能体：输入一句话，自动生成完整视频](/articles/2026/06/28/ai-video-agent-auto-generate-video.html)
+- [把一本小说做成短视频：拆开 ArcReel 这个 AGPL 开源 AI 视频工作台](/articles/2026/07/05/arcreel-novel-to-video-ai-workbench.html)
