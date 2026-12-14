@@ -107,3 +107,8 @@ Lightpanda 真正打中的，是 AI 时代一个越来越痛的点：**当 Agent
 项目地址：[https://github.com/lightpanda-io/browser](https://github.com/lightpanda-io/browser)
 
 官网文档：[https://lightpanda.io](https://lightpanda.io)
+
+## 相关教程
+
+- [Obscura：Rust 写的轻量级无头浏览器，仅需 30MB 内存替代 Chromium](/articles/2026/09/04/h4ckf0r0day-obscura-rust-headless-browser.html)
+- [不用 Chromium，网页是怎么被渲染出来的？我把 Obscura 0.2.2 真跑了一遍，还翻了它 7.3 万行渲染代码](/articles/2026/09/16/obscura-rust-rendering-engine-deep-dive/)

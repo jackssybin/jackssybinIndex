@@ -198,3 +198,8 @@ GitHub: [https://github.com/h4ckf0r0day/obscura](https://github.com/h4ckf0r0day/
 官方网站: [https://obscura.sh](https://obscura.sh/)
 
 已经 24.6k Star 了，看来大家对轻量方案的需求还是很强烈的，感兴趣快去 Star 一波！
+
+## 相关教程
+
+- [不用 Chromium，网页是怎么被渲染出来的？我把 Obscura 0.2.2 真跑了一遍，还翻了它 7.3 万行渲染代码](/articles/2026/09/16/obscura-rust-rendering-engine-deep-dive/)
+- [4.1万 Star、用 Zig 从零写的无头浏览器：Lightpanda 凭什么比 Chromium 省 16 倍内存](/articles/2026/11/09/lightpanda-zig-headless-browser/)

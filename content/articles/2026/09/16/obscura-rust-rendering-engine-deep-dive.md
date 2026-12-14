@@ -138,3 +138,8 @@ Obscura 真正值得看的，不是「30MB 对 200MB」这个数字，而是它�
 它今天还不是 Chrome 的全面替代，作者也从没这么宣称；但它把「自研浏览器引擎」从「不可能的巨兽」拉回到「一个可验证、可嵌入、可在 40MB 内跑起来的开源组件」。这或许才是它被 Cloudflare 看中、冲上 Trendshift 的真正原因。
 
 项目地址：[https://github.com/h4ckf0r0day/obscura](https://github.com/h4ckf0r0day/obscura)，文档站 docs.obscura.sh，建议从 Releases 直接下载二进制体验。
+
+## 相关教程
+
+- [Obscura：Rust 写的轻量级无头浏览器，仅需 30MB 内存替代 Chromium](/articles/2026/09/04/h4ckf0r0day-obscura-rust-headless-browser.html)
+- [4.1万 Star、用 Zig 从零写的无头浏览器：Lightpanda 凭什么比 Chromium 省 16 倍内存](/articles/2026/11/09/lightpanda-zig-headless-browser/)
