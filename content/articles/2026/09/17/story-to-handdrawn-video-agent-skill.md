@@ -132,3 +132,9 @@ story-to-handdrawn-video 最有意思的地方，不是「AI 又能做视频了�
 那个 `npm run check` 的红灯确实会让新用户迟疑，但它更像是仓库卫生问题而非能力缺陷——作者连「静音画面轨方便后期」这种产品边界都想清楚了，补上示例资产应该只是时间问题。如果你正好在做手绘风格的故事内容，值得克隆下来，先跑一个不花钱的 plan 看看它给你的故事画了什么分镜。
 
 项目 GitHub 地址：[https://github.com/gnipbao/story-to-handdrawn-video](https://github.com/gnipbao/story-to-handdrawn-video)
+
+## 相关教程
+
+- [一句话怎么变成分钟级长视频：我读完 12.4k star 的 ViMax 源码，拆清它的 13 个 Agent 导演组](/articles/2026/09/14/vimax-agentic-video-generation-source-deep-dive/)
+- [一条爆款视频 1.15 美元：我读完 Hypit 源码，看懂了「克隆视频」的新打法](/articles/2026/09/15/hypit-clone-viral-video-svml-agent-deep-dive/)
+- [Agent 只产内容、不碰渲染：我读完 niwo-render-everything 的 Skill 定义，看它怎么把 PDF 变成短视频](/articles/2026/09/14/niwo-render-everything-agent-skill-short-video-bundle/)

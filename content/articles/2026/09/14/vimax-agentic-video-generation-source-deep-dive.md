@@ -103,3 +103,9 @@ uv sync
 读完整个仓库，我觉得 ViMax 真正的价值不在那些炫技演示，而在它把一个模糊的「AI 拍片」梦想拆成了可以工程化的问题：**用单一职责的 Agent 分岗位、用特征分离和参考检索保人物、用视觉判官做品控、用机位树保镜头语言、用分级并发控成本、用回归测试防系统挂死。** 这套方法论，哪怕你不做视频，拿去编排任何「长流程、强一致性、多步骤」的生成任务，都成立。
 
 项目地址：[github.com/HKUDS/ViMax](https://github.com/HKUDS/ViMax)，论文在 arXiv 2606.07649。想试的话，我的建议是先用 Idea2Video 跑一个 3 场景以内的小片子，把三段配置和单镜头成本跑通，再决定要不要上长片。
+
+## 相关教程
+
+- [一条爆款视频 1.15 美元：我读完 Hypit 源码，看懂了「克隆视频」的新打法](/articles/2026/09/15/hypit-clone-viral-video-svml-agent-deep-dive/)
+- [Agent 只产内容、不碰渲染：我读完 niwo-render-everything 的 Skill 定义，看它怎么把 PDF 变成短视频](/articles/2026/09/14/niwo-render-everything-agent-skill-short-video-bundle/)
+- [把中文故事丢给 Agent，自动出 1080×1440 手绘日记动画：我克隆实测了这个 2 千 star 开源 Skill（含一个 README 没说的坑）](/articles/2026/09/17/story-to-handdrawn-video-agent-skill/)

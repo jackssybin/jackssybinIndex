@@ -102,3 +102,9 @@ Hypit 选了第三条路：**时间轴不是作者写的，是编译出来的。
 我的总体判断：文生视频赛道卷的是「模型的一次灵感」，Hypit 押注的是**「结构的一百次复用」**。它把短视频里最不值钱的重复劳动（对齐、上字幕、换皮、重排时间轴）编译掉，把人和 Agent 的精力逼回到真正稀缺的事上——选题、钩子和品味。这条路线对不对，要看有多少跑量团队真的把工作流迁过来；但「视频是编译出来的」这个视角，值得每个做 AI 视频的人认真想一遍。
 
 项目地址：https://github.com/hypit-ai/hypit ，文档站 hypit.ai，建议从 `docs/zh/quickstart.md` 和三个 `examples/` 的制作笔记入手，比 README 信息量大得多。
+
+## 相关教程
+
+- [一句话怎么变成分钟级长视频：我读完 12.4k star 的 ViMax 源码，拆清它的 13 个 Agent 导演组](/articles/2026/09/14/vimax-agentic-video-generation-source-deep-dive/)
+- [Agent 只产内容、不碰渲染：我读完 niwo-render-everything 的 Skill 定义，看它怎么把 PDF 变成短视频](/articles/2026/09/14/niwo-render-everything-agent-skill-short-video-bundle/)
+- [把中文故事丢给 Agent，自动出 1080×1440 手绘日记动画：我克隆实测了这个 2 千 star 开源 Skill（含一个 README 没说的坑）](/articles/2026/09/17/story-to-handdrawn-video-agent-skill/)

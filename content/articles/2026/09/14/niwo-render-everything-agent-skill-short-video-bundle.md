@@ -117,3 +117,9 @@ zip 拿到后，下载到本地，上传到 Niwo 视频工作台，走「选素�
 我读完整个仓库最大的收获，反而不是「做视频更快了」，而是它示范了一种值得抄的 Agent Skill 设计范式：**用封闭 schema 划清 Agent 能决定什么、不能碰什么，用本地校验器前置拦截协议错误，用退出码管理版本兼容性，用强制提问防止 Agent 替用户做产品决策。** 哪怕你不做短视频，这四条对任何「Agent 产出结构化交付物」的场景都成立。
 
 项目地址：[github.com/MontageAI/niwo-render-everything](https://github.com/MontageAI/niwo-render-everything)。想试的话记得先确认 Agent 在工作模式、ffmpeg 已就位，以及你拿得到 Niwo 内测资格。
+
+## 相关教程
+
+- [一句话怎么变成分钟级长视频：我读完 12.4k star 的 ViMax 源码，拆清它的 13 个 Agent 导演组](/articles/2026/09/14/vimax-agentic-video-generation-source-deep-dive/)
+- [一条爆款视频 1.15 美元：我读完 Hypit 源码，看懂了「克隆视频」的新打法](/articles/2026/09/15/hypit-clone-viral-video-svml-agent-deep-dive/)
+- [把中文故事丢给 Agent，自动出 1080×1440 手绘日记动画：我克隆实测了这个 2 千 star 开源 Skill（含一个 README 没说的坑）](/articles/2026/09/17/story-to-handdrawn-video-agent-skill/)
