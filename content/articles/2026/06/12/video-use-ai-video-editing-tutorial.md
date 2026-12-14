@@ -381,3 +381,9 @@ review the preview around every cut boundary and tell me what you fixed before f
 - `helpers/pack_transcripts.py`
 - `helpers/timeline_view.py`
 - `helpers/render.py`
+
+## 相关教程
+
+- [我拆了一遍 Claw Code：AI 编程助手真正难的不是聊天，而是可控执行](/articles/2026/06/12/claw-code-agent-harness-deep-dive.html)
+- [1.87 万 Star 的 Concat：一个用 Rust 写的本地优先剪辑软件，还内置 MCP 让 AI 替你剪片](/articles/2026/11/19/concat-video-editor/)
+- [9Router 使用教程：从文本到音频、图片、视频的完整实践](/articles/2026/06/10/9router-usage-tutorial.html)

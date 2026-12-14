@@ -341,3 +341,9 @@ Claw Code 值得拆，正是因为它把这些不性感但关键的部分放在�
 - `rust/README.md`
 - `docs/local-openai-compatible-providers.md`
 - `docs/windows-install-release.md`
+
+## 相关教程
+
+- [我拆了一遍 video-use：AI 剪视频真正难的不是看画面，而是读懂时间线](/articles/2026/06/12/video-use-ai-video-editing-tutorial.html)
+- [Odysseus 教程：本地 AI 工作台、Agent 与 MCP 从入门到精通](/articles/2026/06/08/odysseus-user-manual.html)
+- [1.87 万 Star 的 Concat：一个用 Rust 写的本地优先剪辑软件，还内置 MCP 让 AI 替你剪片](/articles/2026/11/19/concat-video-editor/)

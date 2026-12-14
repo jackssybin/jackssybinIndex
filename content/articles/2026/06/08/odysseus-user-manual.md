@@ -1167,3 +1167,9 @@ data/
 8. 最后再研究 Cookbook、MCP、局域网部署和自动化
 
 我不会急着一次性学完。每天掌握一个模块，一两周后就能把 Odysseus 用成自己的 AI 工作台。
+
+## 相关教程
+
+- [我拆了一遍 Claw Code：AI 编程助手真正难的不是聊天，而是可控执行](/articles/2026/06/12/claw-code-agent-harness-deep-dive.html)
+- [9Router 使用教程：从文本到音频、图片、视频的完整实践](/articles/2026/06/10/9router-usage-tutorial.html)
+- [HyperFrames 中文从 0 到 1 完全使用教程](/articles/2026/06/09/zero-to-one-zh.html)
