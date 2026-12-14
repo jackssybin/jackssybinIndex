@@ -1,10 +1,10 @@
 {
   "version": 1,
   "site": "jackssybin.cn",
-  "lastRunAt": "2026-12-14T06:50:28.792Z",
+  "lastRunAt": "2026-12-14T15:06:20.152Z",
   "daily": {
     "date": "2026-12-14",
-    "pushed": 7
+    "pushed": 8
   },
   "urls": {
     "https://jackssybin.cn/articles/2026/06/07/ai-ming-xing-gong-si-pai-dui-shang-shi-pu-tong-ren-zui-gai-jing-ti-shen-me.html": {
@@ -388,9 +388,9 @@
       "pushedAt": "2026-09-28T06:09:31.422Z"
     },
     "https://jackssybin.cn/articles/2026/08/18/deepseek-harness-cha-jian-zen-me-xuan-ji-zhu-zhe-san-ge-pan-duan-biao-zhun.html": {
-      "pushes": 1,
-      "lastmod": "2026-09-18T22:38:30+08:00",
-      "pushedAt": "2026-09-28T06:09:31.422Z"
+      "pushes": 2,
+      "lastmod": "2026-08-18T00:00:00Z",
+      "pushedAt": "2026-12-14T15:06:20.152Z"
     },
     "https://jackssybin.cn/articles/2026/08/18/kai-yuan-da-mo-xing-bian-tian-le-bu-zai-pin-can-shu-kai-shi-pin-xing-jia-bi.html": {
       "pushes": 1,
@@ -2204,11 +2204,6 @@
   "history": [
     {
       "date": "2026-10-13",
-      "pushed": 1,
-      "source": "changed"
-    },
-    {
-      "date": "2026-10-13",
       "pushed": 7,
       "source": "daily"
     },
@@ -2651,6 +2646,11 @@
       "date": "2026-12-14",
       "pushed": 1,
       "source": "changed"
+    },
+    {
+      "date": "2026-12-14",
+      "pushed": 1,
+      "source": "daily"
     }
   ]
 }
