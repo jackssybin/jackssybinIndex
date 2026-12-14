@@ -1,10 +1,10 @@
 {
   "version": 1,
   "site": "jackssybin.cn",
-  "lastRunAt": "2026-12-13T14:03:31.826Z",
+  "lastRunAt": "2026-12-14T03:20:25.552Z",
   "daily": {
-    "date": "2026-12-13",
-    "pushed": 8
+    "date": "2026-12-14",
+    "pushed": 3
   },
   "urls": {
     "https://jackssybin.cn/articles/2026/06/07/ai-ming-xing-gong-si-pai-dui-shang-shi-pu-tong-ren-zui-gai-jing-ti-shen-me.html": {
@@ -663,9 +663,9 @@
       "pushedAt": "2026-11-25T09:26:20.172Z"
     },
     "https://jackssybin.cn/articles/2026/06/12/claw-code-agent-harness-deep-dive.html": {
-      "pushes": 1,
-      "lastmod": "2026-08-14T13:26:30+08:00",
-      "pushedAt": "2026-10-05T06:28:21.261Z"
+      "pushes": 2,
+      "lastmod": "2026-06-12T00:00:00+08:00",
+      "pushedAt": "2026-12-14T03:20:25.552Z"
     },
     "https://jackssybin.cn/articles/2026/06/16/codegraph-ai-code-intelligence.html": {
       "pushes": 1,
@@ -1078,9 +1078,9 @@
       "pushedAt": "2026-10-15T05:27:35.471Z"
     },
     "https://jackssybin.cn/articles/2026/06/12/video-use-ai-video-editing-tutorial.html": {
-      "pushes": 1,
-      "lastmod": "2026-06-13T00:13:36+08:00",
-      "pushedAt": "2026-10-15T05:27:35.471Z"
+      "pushes": 2,
+      "lastmod": "2026-06-12T00:00:00+08:00",
+      "pushedAt": "2026-12-14T03:20:25.552Z"
     },
     "https://jackssybin.cn/articles/2026/06/09/zero-to-one-zh.html": {
       "pushes": 1,
@@ -1093,9 +1093,9 @@
       "pushedAt": "2026-12-05T08:41:21.011Z"
     },
     "https://jackssybin.cn/articles/2026/06/08/odysseus-user-manual.html": {
-      "pushes": 1,
-      "lastmod": "2026-06-08T13:25:37+08:00",
-      "pushedAt": "2026-10-16T05:20:15.691Z"
+      "pushes": 2,
+      "lastmod": "2026-06-08T00:00:00+08:00",
+      "pushedAt": "2026-12-14T03:20:25.552Z"
     },
     "https://jackssybin.cn/linux.html": {
       "pushes": 2,
@@ -2198,11 +2198,6 @@
   },
   "history": [
     {
-      "date": "2026-10-10",
-      "pushed": 8,
-      "source": "daily"
-    },
-    {
       "date": "2026-10-11",
       "pushed": 8,
       "source": "daily"
@@ -2646,6 +2641,11 @@
       "date": "2026-12-13",
       "pushed": 6,
       "source": "daily"
+    },
+    {
+      "date": "2026-12-14",
+      "pushed": 3,
+      "source": "changed"
     }
   ]
 }
