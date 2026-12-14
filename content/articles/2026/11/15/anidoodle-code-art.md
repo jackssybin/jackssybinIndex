@@ -80,3 +80,9 @@ anidoodle 真正的价值，不在"AI 能画画"这个已经不新鲜的结论�
 它当然不是万能的：照片级写实、零门槛开箱、脱离编码 Agent 独立运行，都不是它的目标。但如果你认同"一件作品应该能被一份源码完整重建"，那 anidoodle 示范的，正是 AI 创作里稀缺的那种确定性与诚实。
 
 项目地址：[https://github.com/alexgreensh/anidoodle](https://github.com/alexgreensh/anidoodle)
+
+## 相关教程
+
+- [别用 Sora 硬刚科普了：给个主题，这个开源 skill 用代码“画”出整条讲解视频](/articles/2026/09/28/anything2explainer/)
+- [不用视频模型做电影：我拆解了 2.1k Star 的 Lemo-Opuscar，43 种画风全靠 AI 写代码逐帧渲染](/articles/2026/10/13/lemo-opuscar-code-rendered-films/)
+- [零粉丝新号 13 天 37 万播放：这个开源 Agent Skill，让代码一帧一帧画出整条短视频](/articles/2026/11/03/charles-video-maker/)

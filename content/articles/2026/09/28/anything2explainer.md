@@ -102,3 +102,9 @@ ln -s "$PWD/anything2explainer" ~/.codex/skills/anything2explainer    # Codex
 - 脚本主要在 macOS 上验证，Linux 可用（含树莓派），Windows 未测试。
 
 项目地址：<https://github.com/Vincentwei1021/anything2explainer>。
+
+## 相关教程
+
+- [不用视频模型做电影：我拆解了 2.1k Star 的 Lemo-Opuscar，43 种画风全靠 AI 写代码逐帧渲染](/articles/2026/10/13/lemo-opuscar-code-rendered-films/)
+- [零粉丝新号 13 天 37 万播放：这个开源 Agent Skill，让代码一帧一帧画出整条短视频](/articles/2026/11/03/charles-video-maker/)
+- [1703 Star 的 anidoodle：把画画写成可复现的代码，我在它的确定性契约里看到了工程之美](/articles/2026/11/15/anidoodle-code-art/)

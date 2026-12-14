@@ -108,3 +108,9 @@ sh plugin/skills/lemo-opuscar/scripts/setup.sh deps music   # numba 拨弦合成
 Lemo-Opuscar 最有意思的地方，不是「又一个 AI 视频工具」，而是它重新划分了创作链路：**人负责故事和审美决策，agent 负责把导演手册、摄影棚和 43 份美术宪法执行成像素、波形和时间码。** 视频生成模型赌的是模型一次想对你要什么；这套体系赌的是——可复现的工程协议加上明确的创作规范，能把质量从玄学变成流程。在人人都在卷「一键生成」的 2026 年，反方向走一步，反而可能走得更远。
 
 项目地址（MIT 协议）：<https://github.com/lemomo-ai/lemo-opuscar>
+
+## 相关教程
+
+- [别用 Sora 硬刚科普了：给个主题，这个开源 skill 用代码“画”出整条讲解视频](/articles/2026/09/28/anything2explainer/)
+- [零粉丝新号 13 天 37 万播放：这个开源 Agent Skill，让代码一帧一帧画出整条短视频](/articles/2026/11/03/charles-video-maker/)
+- [1703 Star 的 anidoodle：把画画写成可复现的代码，我在它的确定性契约里看到了工程之美](/articles/2026/11/15/anidoodle-code-art/)

@@ -138,3 +138,9 @@ charles-video-maker 最打动我的，不是 37 万播放这个数字，而是�
 > 项目地址：[https://github.com/anneheartrecord/charles-video-maker](https://github.com/anneheartrecord/charles-video-maker) ｜ 协议：MIT ｜ 数据基准：2026-11-03
 >
 > 本文基于仓库源码、SKILL.md、14 份 references 与 README 实跑信息撰写；播放数据为作者自述（截至 2026-11-02），请结合自身判断，合规使用素材与平台功能。
+
+## 相关教程
+
+- [别用 Sora 硬刚科普了：给个主题，这个开源 skill 用代码“画”出整条讲解视频](/articles/2026/09/28/anything2explainer/)
+- [不用视频模型做电影：我拆解了 2.1k Star 的 Lemo-Opuscar，43 种画风全靠 AI 写代码逐帧渲染](/articles/2026/10/13/lemo-opuscar-code-rendered-films/)
+- [1703 Star 的 anidoodle：把画画写成可复现的代码，我在它的确定性契约里看到了工程之美](/articles/2026/11/15/anidoodle-code-art/)
