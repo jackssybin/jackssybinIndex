@@ -1,6 +1,26 @@
 {
   "allArticles": [
     {
+      "title": "agency-agents 五个月后再测：238 到 283 个 AI 专家，还多出一个官方原生桌面 App",
+      "url": "/articles/2026/12/15/agency-agents-update/",
+      "type": "blog",
+      "date": "2026-12-15",
+      "description": "对 17.5 万星仓库 msitarzewski/agency-agents 的进阶实测。相较 2026-07 旧稿的 238 个专家，当前版本带 frontmatter 的 roster agent 增至 283 个、专业分区 18 个、可铺设工具 17 个，并新增官方原生桌面 App（macOS/Linux/Windows，图形化浏览安装、自动更新）与 152 个 agent 的中文化映射。在 1.9GB 无头 Linux 服务器实跑：check-divisions/check-tools/check-runbooks 三项一致性检查全过，lint-agents 0 error/58 warning，干净环境下 21 个 shell 测试脚本全部通过（含 283×15 渲染的 32 项断言）。记录两个环境坑：默认 python3 缺 PyYAML、HERMES_HOME 污染隔离测试，并清理了误写入真实 ~/.hermes 的内容。原生 App 属独立仓库本次未安装，能力描述基于官方 README。",
+      "excerpt": "对 17.5 万星仓库 msitarzewski/agency-agents 的进阶实测。相较 2026-07 旧稿的 238 个专家，当前版本带 frontmatter 的 roster agent 增至 283 个、专业分区 18 个、可铺设工具 17 个，并新增官方原生桌面 App（macOS/Linux/Windows，图形化浏览安装、自动更新）与 152 个 agent 的中文化映射。在 1.9GB 无头 Linux 服务器实跑：check-divisions/check-tools/check-runbooks 三项一致性检查全过，lint-agents 0 error/58 warning，干净环境下 21 个 shell 测试脚本全部通过（含 283×15 渲染的 32 项断言）。记录两个环境坑：默认 python3 缺 PyYAML、HERMES_HOME 污染隔离测试，并清理了误写入真实 ~/.hermes 的内容。原生 App 属独立仓库本次未安装，能力描述基于官方 README。",
+      "topic": "",
+      "topicSlug": "",
+      "series": "",
+      "tags": [
+        "开源",
+        "AI Agent",
+        "实操",
+        "Claude Code",
+        "Cursor"
+      ],
+      "priority": 0,
+      "content": "今年 7 月我写过一篇 agency agents 安装实测，当时这个仓库提供 238 个带人格与工作流的 AI 专家，靠一份 install.sh 就能铺到 Claude Code、Cursor、Codex、Hermes 等 15 个工具里。五个月过去，它已经涨到 175631 星、28716 fork，是 GitHub 上体量最大的 agent 人格合集之一。这种高速增长的项目最容易「名不副实」，所以我重新克隆、在那台只有 1.9GB 内存的无头服务器上完整跑了一遍它的质量脚本。 这是一篇进阶篇，不重复旧文的安装入门和 NEXUS 编队，只回答三个问题：这五个月它实质进化了什么、在干净环境里测试能不能全过、以及现在这个阶段到底该怎么用。 一、增量盘点：283 个专家、18 个分区、17 个工具，外加一个 App 我以旧稿为基线，逐项核对当前 main 分支。带 frontmatter 的正式 roster agent 从 238 个增长到 283 个，净增 45 个；专业分区 division 从 17 个增加到 18 个；可一键铺设的 AI 工具从 15 个增加到 17 个。中文化从无到有，scripts/i18n 下有 152 个 agent 的中文名与中文描述映射，还配了 PowerShell 本地化脚本。 最大的结构性变化是交付方式。以前只有「clone + 跑脚本」一条路，现在官方推出了独立的原生桌面应用（仓库 agency agents app，官网 agencyagents.app），支持 macOS、Linux、Windows，图形界面里浏览全部专家、点击安装到主流 AI 编码工具，无需 clone、自动更新。 需要先界定统计口径，避免数字打架：283 指的是 18 个 division 目录内带 frontmatter 的 agent 文件数，仓库自己的 test convert outputs 脚本用的就是「283 roster agents」这个值；examples 等非目录资产不计入。仓库里另有 330 个 Markdown 文件，差额来自 README、CONTRIBUTING、playbook 等非 agent 文档。 二、283 个专家如何分布：工程和专项库占大头 按分区统计后，结构很能说明项目定位。engineering 以 66 个居首，specialized 专项专家库 59 个，marketing 营销 37 个，三块合计 162 个、超过总量一半。其后是 game development 21、gis 13、security 12、design 10、testing 和 sales 各 9。 值得注意的是垂直领域的成体系扩张。GIS（13）、spatial computing（6）、healthcare（3）、paid media（7）这些都不是泛泛的万能助手，而是有明确岗位职责的专家。我抽查了 engineering 下一个「AI 数据修复工程师」的完整结构：frontmatter 含 name、description、color、emoji、vibe，正文分身份记忆、核心使命、关键规则等段落，并且明确写出职责边界——「只生成修复逻辑，绝不直接触碰生产数据」。这种「我不做什么」的负向定义，比常见的「你是一个专业的 XX」式空泛 prompt 可靠得多。 整个目录的单一事实源是 divisions.json，18 个分区各自声明 Lucide 图标名和品牌色。文件开头的注释把机制讲得很清楚：CI 的 check divisions 脚本会校验这个 JSON、磁盘目录、convert.sh 与 lint agents.sh 里的 AGENT DIRS 数组、CI 路径过滤几处完全一致，任何一处漂移都会让构建失败。strategy 和 integrations 这类非分区目录则通过 NON DIVISION DIRS 显式排除。 三、两条安装路径：脚本给极客，App 给所有人 旧文讲过的脚本路径完整保留。convert.sh 负责把同一份 Markdown agent 源渲染成各工具需要的格式，install.sh 负责按工具、分区或单个 agent 铺设，支持 dry run 空跑、link 软链接、清单批量等高级参数，Hermes 依旧采用懒加载 router 插件而不是一次性写入数百个 skill。 新增的 App 路径把门槛降到接近零。它是独立维护的原生应用，打开即可图形化浏览 283 个专家、点选安装，并跟随仓库 roster 自动更新。我重点确认了一个隐患：两条路径会不会各搞一套、内容逐渐漂移。答案是不会，底层 tools.json 统一定义了每种工具的检测目录、渲染 format 和三种安装机制（per agent 单文件、roster 合并文件、plugin 构建产物），并明确约定相同 format 名必须产出字节级一致的文件。App 和脚本读的是同一份事实源，因此不存在两套 agent 内容分叉的问题。 当前 tools.json 里的 17 个工具是：claude code、codex、gemini cli、copilot、qwen、cursor、openco..."
+    },
+    {
       "title": "ohmygame 实测：6.3 千星开源「一人游戏工作室」，我在无头服务器跑了 523 个测试看它靠不靠谱",
       "url": "/articles/2026/12/15/ohmygame/",
       "type": "blog",
@@ -6314,6 +6334,26 @@
   ],
   "articles": [
     {
+      "title": "agency-agents 五个月后再测：238 到 283 个 AI 专家，还多出一个官方原生桌面 App",
+      "url": "/articles/2026/12/15/agency-agents-update/",
+      "type": "blog",
+      "date": "2026-12-15",
+      "description": "对 17.5 万星仓库 msitarzewski/agency-agents 的进阶实测。相较 2026-07 旧稿的 238 个专家，当前版本带 frontmatter 的 roster agent 增至 283 个、专业分区 18 个、可铺设工具 17 个，并新增官方原生桌面 App（macOS/Linux/Windows，图形化浏览安装、自动更新）与 152 个 agent 的中文化映射。在 1.9GB 无头 Linux 服务器实跑：check-divisions/check-tools/check-runbooks 三项一致性检查全过，lint-agents 0 error/58 warning，干净环境下 21 个 shell 测试脚本全部通过（含 283×15 渲染的 32 项断言）。记录两个环境坑：默认 python3 缺 PyYAML、HERMES_HOME 污染隔离测试，并清理了误写入真实 ~/.hermes 的内容。原生 App 属独立仓库本次未安装，能力描述基于官方 README。",
+      "excerpt": "对 17.5 万星仓库 msitarzewski/agency-agents 的进阶实测。相较 2026-07 旧稿的 238 个专家，当前版本带 frontmatter 的 roster agent 增至 283 个、专业分区 18 个、可铺设工具 17 个，并新增官方原生桌面 App（macOS/Linux/Windows，图形化浏览安装、自动更新）与 152 个 agent 的中文化映射。在 1.9GB 无头 Linux 服务器实跑：check-divisions/check-tools/check-runbooks 三项一致性检查全过，lint-agents 0 error/58 warning，干净环境下 21 个 shell 测试脚本全部通过（含 283×15 渲染的 32 项断言）。记录两个环境坑：默认 python3 缺 PyYAML、HERMES_HOME 污染隔离测试，并清理了误写入真实 ~/.hermes 的内容。原生 App 属独立仓库本次未安装，能力描述基于官方 README。",
+      "topic": "",
+      "topicSlug": "",
+      "series": "",
+      "tags": [
+        "开源",
+        "AI Agent",
+        "实操",
+        "Claude Code",
+        "Cursor"
+      ],
+      "priority": 0,
+      "content": "今年 7 月我写过一篇 agency agents 安装实测，当时这个仓库提供 238 个带人格与工作流的 AI 专家，靠一份 install.sh 就能铺到 Claude Code、Cursor、Codex、Hermes 等 15 个工具里。五个月过去，它已经涨到 175631 星、28716 fork，是 GitHub 上体量最大的 agent 人格合集之一。这种高速增长的项目最容易「名不副实」，所以我重新克隆、在那台只有 1.9GB 内存的无头服务器上完整跑了一遍它的质量脚本。 这是一篇进阶篇，不重复旧文的安装入门和 NEXUS 编队，只回答三个问题：这五个月它实质进化了什么、在干净环境里测试能不能全过、以及现在这个阶段到底该怎么用。 一、增量盘点：283 个专家、18 个分区、17 个工具，外加一个 App 我以旧稿为基线，逐项核对当前 main 分支。带 frontmatter 的正式 roster agent 从 238 个增长到 283 个，净增 45 个；专业分区 division 从 17 个增加到 18 个；可一键铺设的 AI 工具从 15 个增加到 17 个。中文化从无到有，scripts/i18n 下有 152 个 agent 的中文名与中文描述映射，还配了 PowerShell 本地化脚本。 最大的结构性变化是交付方式。以前只有「clone + 跑脚本」一条路，现在官方推出了独立的原生桌面应用（仓库 agency agents app，官网 agencyagents.app），支持 macOS、Linux、Windows，图形界面里浏览全部专家、点击安装到主流 AI 编码工具，无需 clone、自动更新。 需要先界定统计口径，避免数字打架：283 指的是 18 个 division 目录内带 frontmatter 的 agent 文件数，仓库自己的 test convert outputs 脚本用的就是「283 roster agents」这个值；examples 等非目录资产不计入。仓库里另有 330 个 Markdown 文件，差额来自 README、CONTRIBUTING、playbook 等非 agent 文档。 二、283 个专家如何分布：工程和专项库占大头 按分区统计后，结构很能说明项目定位。engineering 以 66 个居首，specialized 专项专家库 59 个，marketing 营销 37 个，三块合计 162 个、超过总量一半。其后是 game development 21、gis 13、security 12、design 10、testing 和 sales 各 9。 值得注意的是垂直领域的成体系扩张。GIS（13）、spatial computing（6）、healthcare（3）、paid media（7）这些都不是泛泛的万能助手，而是有明确岗位职责的专家。我抽查了 engineering 下一个「AI 数据修复工程师」的完整结构：frontmatter 含 name、description、color、emoji、vibe，正文分身份记忆、核心使命、关键规则等段落，并且明确写出职责边界——「只生成修复逻辑，绝不直接触碰生产数据」。这种「我不做什么」的负向定义，比常见的「你是一个专业的 XX」式空泛 prompt 可靠得多。 整个目录的单一事实源是 divisions.json，18 个分区各自声明 Lucide 图标名和品牌色。文件开头的注释把机制讲得很清楚：CI 的 check divisions 脚本会校验这个 JSON、磁盘目录、convert.sh 与 lint agents.sh 里的 AGENT DIRS 数组、CI 路径过滤几处完全一致，任何一处漂移都会让构建失败。strategy 和 integrations 这类非分区目录则通过 NON DIVISION DIRS 显式排除。 三、两条安装路径：脚本给极客，App 给所有人 旧文讲过的脚本路径完整保留。convert.sh 负责把同一份 Markdown agent 源渲染成各工具需要的格式，install.sh 负责按工具、分区或单个 agent 铺设，支持 dry run 空跑、link 软链接、清单批量等高级参数，Hermes 依旧采用懒加载 router 插件而不是一次性写入数百个 skill。 新增的 App 路径把门槛降到接近零。它是独立维护的原生应用，打开即可图形化浏览 283 个专家、点选安装，并跟随仓库 roster 自动更新。我重点确认了一个隐患：两条路径会不会各搞一套、内容逐渐漂移。答案是不会，底层 tools.json 统一定义了每种工具的检测目录、渲染 format 和三种安装机制（per agent 单文件、roster 合并文件、plugin 构建产物），并明确约定相同 format 名必须产出字节级一致的文件。App 和脚本读的是同一份事实源，因此不存在两套 agent 内容分叉的问题。 当前 tools.json 里的 17 个工具是：claude code、codex、gemini cli、copilot、qwen、cursor、openco..."
+    },
+    {
       "title": "ohmygame 实测：6.3 千星开源「一人游戏工作室」，我在无头服务器跑了 523 个测试看它靠不靠谱",
       "url": "/articles/2026/12/15/ohmygame/",
       "type": "blog",
@@ -6709,29 +6749,29 @@
       ],
       "priority": 0,
       "content": "我之前写过单个 TTS 模型的本地平替，比如 omnivoice、VoxCPM2。这次读者让我看的 yovoice 完全不是一个量级的东西——它不是某个模型的图形外壳，而是一个把语音合成、声音克隆、AI 作曲、MIDI 编曲、音轨分离、语音转写整条创作链都收进本地的音频工作站。GitHub 上 2389 个 Star，Apache 2.0 许可，今年 9 月中旬才创建，两个多月迭代到了 v0.9.0。 按老规矩，我没有只看 README，而是把仓库完整克隆下来，甚至专门装了 Go 1.26 把它的测试整套跑了一遍。下面所有结论都有一手依据。 先看它到底想替代什么 理解 yovoice 最好的方式，是算一笔你现在做有声内容的账。 一条带旁白、背景音乐、还要分轨剪辑的内容，传统做法往往要拼四五个付费服务：ElevenLabs 类工具做 TTS 和声音克隆，按字符计费；Suno 类音乐云按首或按月订阅，工程文件在别人服务器上；专业 DAW 加插件做编曲分轨，学习曲线陡峭；转写字幕还得再买一个按时长计费的服务。结果是多套账号、多张账单，而且你的文稿和声音样本都要传出本机。 yovoice 的定位是把这些环节合并成一个本地优先（Local first）的桌面应用：所有模型在自己的显卡或 CPU 上推理，没有按字按秒的扣费，断网也能跑，稿件和声音样本永不上传。它同时提供桌面图形界面、命令行和 MCP 服务三种用法，而不是把能力锁死在一个界面里。 技术栈：Go 为主的双栈架构，绕开 Python 依赖地狱 GitHub 把这个仓库的主语言标成 TypeScript，但我克隆下来逐目录统计后，真实结构是一个 Go 为主的双栈项目。 后端是 293 个 Go 文件、约 5.07 万行代码 ，go.mod 要求 Go 1.26，内部拆成 18 个模块：workbench 管工作台、engine 管引擎调度、catalog 管模型目录、llm 管可选 AI 助手、score 管编曲、remote 里放着 MCP 实现，存储用的是 modernc.org/sqlite——这是纯 Go 的 SQLite 实现，不依赖 CGO，编译和分发都省了很多麻烦。前端是 280 个 TS/TSX 文件、约 2.89 万行 ，基于 React 19 + Vite。 最关键的设计是它不要求用户装 Python。现在多数开源音频 AI 项目都意味着 Conda、PyTorch、CUDA 版本对齐的依赖地狱，yovoice 把推理放在一个叫 audio.cpp v0.9.3 的原生 C++ 引擎上：macOS 走 Metal、Windows 提供 CUDA 12.4 和 13.3 两个开箱即用的安装包、Linux 用 Vulkan。模型全部是 GGUF 量化格式。最终编译出三个二进制：主程序 yovoice、提供 HTTP/MCP 服务的 yovoice service、负责增量更新的 yovoice delta。桌面壳也是三端各有原生实现——macOS 是 Swift 包、Windows 有完整安装器工程、Linux 走 WebKitGTK。 68 个模型、25 个家族，是仓库而不是单模型 这是它和我之前写过的 omnivoice 类项目最大的区别。我直接解析了它的 internal/catalog/catalog.json，里面登记了 68 个模型条目，分属 25 个 family，全部下载合计约 265.9 GB ，最小的 32MB，最大的单体 24.6GB。 按用途分，语音合成与克隆这一族最厚：IndexTTS 2.0/2.5、Qwen3 TTS（9 个条目，数量最多）、VoxCPM2、OmniVoice、支持 17 种语言的 XTTS v2、轻量的 Kokoro 82M 等等；AI 音乐有 ACE Step 1.5、YuE2 3B、Stable Audio 3，既能生成带人声歌词的整首歌，也能生成纯音乐和音效；编曲侧用 General MIDI 音色库配合 MuScriptor、SheetSage2，可以写谱、渲染、转 MIDI；识别侧有 Qwen3 ASR、Parakeet TDT 做转写，HTDemucs 做六轨分离，BS RoFormer 做人声伴奏拆分，还有专门的歌词对齐模型。 模型不是一次塞进安装包，而是在 App 或 CLI 里按需下载，目录里带文件大小、remotePath 和校验信息。这个设计让安装包保持轻量，用户按自己的创作类型挑模型即可。我还注意到 catalog.json 里保留了模型的 history 字段，记录每次权重替换的日期、revision 和新旧 sha256——也就是说模型升级不是静默覆盖，而是有完整的来源追溯，配合引擎的最低版本声明（engine.json 里的 minimum 约束），可以避免「应用更新后老模型不兼容」这类常见的本地 AI 工具事故。对一个管理着 266GB 权重的系统来说，这种版本治理意识比单纯堆模型数量更见功力。 本地优先是架构事实，不是营销话术 「本地运行」这四个字很多项目都在写，但实现方式差别很大。我顺着代码和文档核对了 yovoice 的数据流。 默认路径是一个完整的本地闭环：文本、歌词或..."
-    },
+    }
+  ],
+  "latestArticles": [
     {
-      "title": "一个月涨到 1 万星：我把 Mika 的 42 万行 Kotlin 克隆下来，看手机 Agent 到底怎么自己点 App",
-      "url": "/articles/2026/11/29/mika/",
+      "title": "agency-agents 五个月后再测：238 到 283 个 AI 专家，还多出一个官方原生桌面 App",
+      "url": "/articles/2026/12/15/agency-agents-update/",
       "type": "blog",
-      "date": "2026-11-29",
-      "description": "本地克隆实测 Mika：一个月 10233 Star 的 Android on-device AI 智能体，在独立后台屏幕操作任意 App。42 万行 Kotlin、9731 个测试注解、三层安全护栏与 8 类评测，拆解它的感知-决策-行动闭环和真实边界。",
-      "excerpt": "本地克隆实测 Mika：一个月 10233 Star 的 Android on-device AI 智能体，在独立后台屏幕操作任意 App。42 万行 Kotlin、9731 个测试注解、三层安全护栏与 8 类评测，拆解它的感知-决策-行动闭环和真实边界。",
+      "date": "2026-12-15",
+      "description": "对 17.5 万星仓库 msitarzewski/agency-agents 的进阶实测。相较 2026-07 旧稿的 238 个专家，当前版本带 frontmatter 的 roster agent 增至 283 个、专业分区 18 个、可铺设工具 17 个，并新增官方原生桌面 App（macOS/Linux/Windows，图形化浏览安装、自动更新）与 152 个 agent 的中文化映射。在 1.9GB 无头 Linux 服务器实跑：check-divisions/check-tools/check-runbooks 三项一致性检查全过，lint-agents 0 error/58 warning，干净环境下 21 个 shell 测试脚本全部通过（含 283×15 渲染的 32 项断言）。记录两个环境坑：默认 python3 缺 PyYAML、HERMES_HOME 污染隔离测试，并清理了误写入真实 ~/.hermes 的内容。原生 App 属独立仓库本次未安装，能力描述基于官方 README。",
+      "excerpt": "对 17.5 万星仓库 msitarzewski/agency-agents 的进阶实测。相较 2026-07 旧稿的 238 个专家，当前版本带 frontmatter 的 roster agent 增至 283 个、专业分区 18 个、可铺设工具 17 个，并新增官方原生桌面 App（macOS/Linux/Windows，图形化浏览安装、自动更新）与 152 个 agent 的中文化映射。在 1.9GB 无头 Linux 服务器实跑：check-divisions/check-tools/check-runbooks 三项一致性检查全过，lint-agents 0 error/58 warning，干净环境下 21 个 shell 测试脚本全部通过（含 283×15 渲染的 32 项断言）。记录两个环境坑：默认 python3 缺 PyYAML、HERMES_HOME 污染隔离测试，并清理了误写入真实 ~/.hermes 的内容。原生 App 属独立仓库本次未安装，能力描述基于官方 README。",
       "topic": "",
       "topicSlug": "",
       "series": "",
       "tags": [
         "开源",
         "AI Agent",
-        "Android",
-        "手机自动化",
-        "MCP"
+        "实操",
+        "Claude Code",
+        "Cursor"
       ],
       "priority": 0,
-      "content": "电脑上的 computer use 你可能已经看腻了，但手机上真正能自己点开 App、刷群、下单、填表的开源智能体还很少见。这次读者让我看的 Mika，是一个 Android 上的 on device AI 智能体：你说一句话，它在一个独立的后台屏幕里把整段任务做完，而你照常用自己的手机。它 10 月 29 日才创建，一个月左右拿到 10233 个 Star、2287 个 Fork，还冲上了 Trendshift Kotlin 日榜和周榜第一。 我把整个仓库克隆下来逐目录拆了一遍。这是我目前实测过体量最大的项目：全仓 2781 个 Kotlin 文件、42.4 万行代码，测试文件就有 1259 个。下面的结论都基于本地核验，不是照抄 README。 它和聊天机器人的本质区别 普通手机助手停留在「告诉你怎么做」：给你一段文案、一个建议，然后你自己跳到各个 App 手动操作。Mika 是执行体，它自己完成动作。 它最关键的设计是 独立后台屏幕 。Mika 在一个不占用你当前界面的后台屏幕上打开 App、点击、输入、滑动，主屏幕你可以继续刷视频或回消息，想看进度就点开小悬浮窗围观。这和那种必须停在前台、你只能干等的自动化脚本是两种体验。 另一个关键取舍是它 不依赖任何 App 的官方 API ，也不做逐应用的私有集成。它像人一样看屏幕：截图加 UI 树理解当前界面，找到对应按钮再操作。理论上手机里任何 App 和网页都能操作，内置的使用知识只是让热门应用走得更稳。 双模块架构：42 万行代码怎么拆 我统计了 Gradle 结构，工程只有两个主模块，但职责切得很干净。 app 模块有 1671 个 Kotlin 文件、约 27 万行，基于 Jetpack Compose，负责界面、无障碍服务、悬浮胶囊、前台服务和 12 种界面语言的资源。core 模块 1108 个文件、约 15.4 万行，是智能体内核：agent 决策、screen 屏幕理解、safety 安全护栏、learn 技能学习、mcp 协议、proactive 定时任务都在这里。 原生层让我有点意外：app/src/main/cpp 里有 mikarun.c，jniLibs 打了 libmikarun、libproot、libproot loader 三个 arm64 动态库。借助 proot，它能为每个对话起一个隔离的 Linux 沙箱，在里面跑 Python、Node 和 shell 处理你发过去的文件，不需要 root。模型层反而很克制——Mika 自己不带模型，你填自己选择的服务商 key，或者用 ChatGPT、xAI、OpenRouter 账号登录，也可以接局域网里的 Ollama，前提是主模型支持 tool call。我核对了它的 provider 预设，国内的 DeepSeek、通义千问、Kimi、智谱、硅基流动、火山方舟、MiniMax、阶跃星辰、腾讯混元、百度千帆都在列，海外的 Anthropic、Gemini、OpenAI、xAI、Mistral、Groq、Cloudflare Workers AI 也齐了，自定义端点支持任意 OpenAI 兼容、Anthropic、Gemini 或 OpenAI Responses 协议。这种「模型可替换、智能体是自己的」设计，避免了被单一厂商锁死，也意味着 API 费用完全由你和模型商结算，项目方不经手。 感知—决策—行动的闭环，加上 78 份使用知识 它的工作循环分四步：先看屏幕，通过截图和 UI 树理解当前界面；然后模型按你的目标拆解动作序列；接着执行点击、输入、滑动或分享文本；最后用证据账本核对结果再决定下一步。 我数了 core/src/main/resources/knowledge，里面有 49 个 App 和 29 个网站的纯文本使用知识 。App 覆盖微信、支付宝、淘宝、抖音、小红书、BOSS 直聘、美团、Netflix 这些国内外主流应用，网站覆盖 12306、携程、豆瓣、Gmail、Google Maps、GitHub 等。这些知识是纯文本格式，不会写代码的人也能贡献，这解释了为什么一个月能聚集 91 位贡献者。README 也明确说了：没列进去的应用照样能用，因为通用屏幕理解是底座，知识文件只是让熟门应用的路径更稳。 手机 Agent 的真正门槛是安全护栏 会点按钮不难，敢不敢把手机交给它才是产品成败。我特意把 core/safety 包翻了一遍，发现护栏是真写进代码的，分三层。 第一层 gate 确认门：ConfirmationGate 在花钱动作前强制询问，IrreversibleDetector 专门识别删除这类不可逆操作，支付、密码、验证码页面直接交还用户本人。第二层 guard 守卫：OffScreenGuard 约束后台屏幕边界，OperationGuards 用硬规则限制操作范围，Fingerprints 靠页面指纹识别风险界面。第三层 verify 核验：EvidenceLedger 给整条操作链路留证据账本，Grounding 要求模型结论必须有界面依据，AnswerSources 让回答带来源。 默认运行在 Ask 模式：只有下单、付款这类花钱动作才打断你确认，其..."
-    }
-  ],
-  "latestArticles": [
+      "content": "今年 7 月我写过一篇 agency agents 安装实测，当时这个仓库提供 238 个带人格与工作流的 AI 专家，靠一份 install.sh 就能铺到 Claude Code、Cursor、Codex、Hermes 等 15 个工具里。五个月过去，它已经涨到 175631 星、28716 fork，是 GitHub 上体量最大的 agent 人格合集之一。这种高速增长的项目最容易「名不副实」，所以我重新克隆、在那台只有 1.9GB 内存的无头服务器上完整跑了一遍它的质量脚本。 这是一篇进阶篇，不重复旧文的安装入门和 NEXUS 编队，只回答三个问题：这五个月它实质进化了什么、在干净环境里测试能不能全过、以及现在这个阶段到底该怎么用。 一、增量盘点：283 个专家、18 个分区、17 个工具，外加一个 App 我以旧稿为基线，逐项核对当前 main 分支。带 frontmatter 的正式 roster agent 从 238 个增长到 283 个，净增 45 个；专业分区 division 从 17 个增加到 18 个；可一键铺设的 AI 工具从 15 个增加到 17 个。中文化从无到有，scripts/i18n 下有 152 个 agent 的中文名与中文描述映射，还配了 PowerShell 本地化脚本。 最大的结构性变化是交付方式。以前只有「clone + 跑脚本」一条路，现在官方推出了独立的原生桌面应用（仓库 agency agents app，官网 agencyagents.app），支持 macOS、Linux、Windows，图形界面里浏览全部专家、点击安装到主流 AI 编码工具，无需 clone、自动更新。 需要先界定统计口径，避免数字打架：283 指的是 18 个 division 目录内带 frontmatter 的 agent 文件数，仓库自己的 test convert outputs 脚本用的就是「283 roster agents」这个值；examples 等非目录资产不计入。仓库里另有 330 个 Markdown 文件，差额来自 README、CONTRIBUTING、playbook 等非 agent 文档。 二、283 个专家如何分布：工程和专项库占大头 按分区统计后，结构很能说明项目定位。engineering 以 66 个居首，specialized 专项专家库 59 个，marketing 营销 37 个，三块合计 162 个、超过总量一半。其后是 game development 21、gis 13、security 12、design 10、testing 和 sales 各 9。 值得注意的是垂直领域的成体系扩张。GIS（13）、spatial computing（6）、healthcare（3）、paid media（7）这些都不是泛泛的万能助手，而是有明确岗位职责的专家。我抽查了 engineering 下一个「AI 数据修复工程师」的完整结构：frontmatter 含 name、description、color、emoji、vibe，正文分身份记忆、核心使命、关键规则等段落，并且明确写出职责边界——「只生成修复逻辑，绝不直接触碰生产数据」。这种「我不做什么」的负向定义，比常见的「你是一个专业的 XX」式空泛 prompt 可靠得多。 整个目录的单一事实源是 divisions.json，18 个分区各自声明 Lucide 图标名和品牌色。文件开头的注释把机制讲得很清楚：CI 的 check divisions 脚本会校验这个 JSON、磁盘目录、convert.sh 与 lint agents.sh 里的 AGENT DIRS 数组、CI 路径过滤几处完全一致，任何一处漂移都会让构建失败。strategy 和 integrations 这类非分区目录则通过 NON DIVISION DIRS 显式排除。 三、两条安装路径：脚本给极客，App 给所有人 旧文讲过的脚本路径完整保留。convert.sh 负责把同一份 Markdown agent 源渲染成各工具需要的格式，install.sh 负责按工具、分区或单个 agent 铺设，支持 dry run 空跑、link 软链接、清单批量等高级参数，Hermes 依旧采用懒加载 router 插件而不是一次性写入数百个 skill。 新增的 App 路径把门槛降到接近零。它是独立维护的原生应用，打开即可图形化浏览 283 个专家、点选安装，并跟随仓库 roster 自动更新。我重点确认了一个隐患：两条路径会不会各搞一套、内容逐渐漂移。答案是不会，底层 tools.json 统一定义了每种工具的检测目录、渲染 format 和三种安装机制（per agent 单文件、roster 合并文件、plugin 构建产物），并明确约定相同 format 名必须产出字节级一致的文件。App 和脚本读的是同一份事实源，因此不存在两套 agent 内容分叉的问题。 当前 tools.json 里的 17 个工具是：claude code、codex、gemini cli、copilot、qwen、cursor、openco..."
+    },
     {
       "title": "ohmygame 实测：6.3 千星开源「一人游戏工作室」，我在无头服务器跑了 523 个测试看它靠不靠谱",
       "url": "/articles/2026/12/15/ohmygame/",
@@ -6815,26 +6855,6 @@
       ],
       "priority": 0,
       "content": "你有没有遇到过这种情况：让 AI 生成一张立体绘本、纸艺风格的图，结果满屏塑料感、光影假得一眼出戏，而且每次抽卡结果都不一样，没法复现、更没法回归。这个 4301 星的开源 Agent Skill 给出的思路完全相反——它 不生成任何图片 ，而是教 AI 用代码把卡片一张张「折」起来，再用自动化测试去约束「折得到底像不像纸」。这篇文章记录我在一台 1.9GB 无头服务器上真实克隆、跑测试的全过程，包括一个环境依赖坑，以及我没能跑起来的部分和原因。 一、先厘清它是什么：不是应用，是一份「可执行的审美方法论」 papercraft（xikhar/papercraft，MIT 协议，当前 v0.7.0）本质上是一个 Agent Skill ：一个交给 AI 编程助手加载的技能包，而不是一个双击运行的软件。它的目标是让 AI 在浏览器里用 three.js 或 Canvas/SVG/CSS，做出手工立体书（pop up book）风格的游戏、交互场景、网页、动画甚至视频，任何题材、任何画幅（16:9、9:16 竖屏、方形、4K）都可以，全程不需要图像生成模型。 整个仓库没有 package.json、零第三方运行时依赖，规模是 7131 行 JavaScript + 3426 行 Python + 18 篇 Markdown 文档 。它的代码分两层：assets/ 里是可以直接 import 的渲染 kit（纸张材质、卡片、铰链、灯光、移轴镜头、行走场、生命系统），scripts/ 里是五个 Python 工程化脚本，其中最关键的是 measure.py——一个把主观审美翻译成客观指标的测量器。 二、先看真实效果：同一套规则，能折出多少种世界 在讲量化规则之前，先看 papercraft 官方仓库 gallery 里自带的真实渲染成果。它们全部由代码生成、再经 measure.py 闸门校验过风格，而不是 AI 画出来的贴图。 春日花园是明亮暖调：所有花树都是两片卡纸对插的立牌，能看到纸片厚度和哑光纸面，前景远景按景深虚化，模拟微距镜头拍桌面纸模的观感。 换成秋日农场，配色整体转向暖橙与卡其，小屋是卡纸折叠出的盒型结构、烟囱的烟圈用半透明薄纸模拟，但「纸片立在底纸上、投浅软阴影」的底层规则完全没变。 再到水乡小镇，连水面都做成装饰化的柔白纸纹而不是写实反光。题材从花园、农场换到城镇，视觉语言却高度统一——这正是「风格被规则约束住」的直接证据，也是后面那些量化闸门存在的意义。 三、核心机制：把「像不像纸」拆成 8 条可量化规则 普通教程会告诉你「要做得像纸」，但这句话没法测试。papercraft 把它拆成了 8 条带具体数值的材质模型规则，每一条都解释了为什么： 万物皆有厚度的薄片 ：形体只来自切割、折叠、层叠、插槽，绝不靠雕塑体积；卡纸厚度取主角高度的 1.5–3%，零厚度会像贴纸，太厚又像泡沫板。 绝对哑光（Dead matte） ：只用漫反射，柔和的明暗交界（wrap≈0.3），没有镜面高光、没有反射、没有光泽；裁切像素控制在 1% 以下。 单侧低光 + 彩色软阴影 ：主光偏离相机轴 45–65°、抬高 45–55°，阴影带世界本身的颜色——暖地上是琥珀色、雪地上是淡紫蓝、水下是深青，绝不用灰黑阴影。 每张印刷品都是小型拼贴 ：剪影内部用 3–5 种墨水、3 个以上明度层级加一个装饰纹样，层与层之间投短而软的暖阴影。 切边（cut edge） ：剪影处一条细深棕线（屏幕上约 1.5–2.5px）模拟卡纸厚度，只在受光边内侧留浅色高光，绝不允许一圈均匀白边（那是贴纸光晕）。 俯视世界的微距镜头 ：24–32° 垂直视场角、相机俯角 40–55°，画面里只有一条清晰焦带（约 36–45% 区域锐利），上下方按景深虚化到 1080p 下 12–18px 模糊半径。 题材自己的调色板 ：颜色从题材、情绪、时段推导，禁止照抄示例的十六进制值；纸面比卡片亮 0.16–0.22、饱和度低 0.16–0.25。 密集、厚重、可读 ：一个完整模型世界而非空白布景，画面里要有约 20 种、100–250 个纸片。 真正的巧思在于：这些数字不是装饰，而是 measure.py 里可执行的 GATES（闸门） 。比如 focusHeight 闸门要求在 0.35 以上（源游戏实测帧在 0.67–0.72），调色板用 CIELAB 色彩空间做 k means 聚类，色差 CIEDE2000 超过 9 就判定为「调色板漂移」，绿色占比超过 15% 会警告「太像电子游戏草皮，调灰一档」。 审美第一次有了类似单测的通过/失败判定。 四、无头实测：45 项自动化检查是怎么跑过的 我把最小可复现任务定义为：在不启动浏览器、不调用任何付费 API 的前提下，跑通所有能离线运行的测试。仓库自带三套测试，我实跑了其中两套。 第一套：JavaScript 单元测试 node tests/unit.mjs，17/17 通过。 它分四组，覆盖 paperkit 2d 的正多边形/圆角矩形/云朵形状与自交检测、paper motion 的弹性弹簧超调收敛与动画路径连续性（包括角度 π 环绕接缝）、paper sound 的纸张翻动声合成与 16 bit PCM WAV ..."
-    },
-    {
-      "title": "163 个测试只挂了 1 个，为什么我说这个 441 星项目反而工程质量过硬：wechat-mp-tools 无头实测",
-      "url": "/articles/2026/12/10/wechat-mp-tools-test-engineering/",
-      "type": "blog",
-      "date": "2026-12-10",
-      "description": "换一个角度实测 441 星的六平台采集工具箱 wechat-mp-tools：不谈下载能力，专测工程质量。在无头 Linux 用 Python 3.12 跑全套 163 个 pytest 用例，162 通过、唯一失败经源码取证确认是测试写死了 macOS 沙盒条件而非代码 bug；记录 CHROME_PATH 浏览器路径约定、Flask 离线接口契约、SQLite 持久化与短链纯函数验证，并明确真实下载链路零在线验证的合规边界。文末留出实战截图位待补。",
-      "excerpt": "换一个角度实测 441 星的六平台采集工具箱 wechat-mp-tools：不谈下载能力，专测工程质量。在无头 Linux 用 Python 3.12 跑全套 163 个 pytest 用例，162 通过、唯一失败经源码取证确认是测试写死了 macOS 沙盒条件而非代码 bug；记录 CHROME_PATH 浏览器路径约定、Flask 离线接口契约、SQLite 持久化与短链纯函数验证，并明确真实下载链路零在线验证的合规边界。文末留出实战截图位待补。",
-      "topic": "",
-      "topicSlug": "",
-      "series": "",
-      "tags": [
-        "开源",
-        "Python",
-        "测试",
-        "工程质量",
-        "实操"
-      ],
-      "priority": 0,
-      "content": "先说结论，再讲怎么验证的。wechat mp tools 是一个把微信公众号、视频号、抖音、快手、小红书、哔哩哔哩六个平台的内容下载、归档和 RSS 订阅整合在一起的 Python 工具箱，441 星、MIT 协议、当前版本 v2.3.10。我这个账号在 12 月 3 日已经发过一篇讲它「公众号归档与部署选型」的文章，这次 刻意换一个不重叠的角度 ：不谈它能下载什么，专门回答一个工程问题——这个项目的代码质量到底靠不靠谱？我的验证方式是在无头服务器上跑它的全套自动化测试，最终 163 个用例里 162 个通过，唯一的失败经过源码取证，确认是 测试用例本身写死了 macOS 平台条件 ，在 Linux 上天然不可达，而不是业务代码的缺陷。这篇文章会完整还原从 3 个失败收敛到 1 个平台条件失败的全过程，并明确标出哪些功能我没有、也不应该在评测环境里真实验证。 一、为什么从测试切入，而不是演示下载 这类采集工具的宣传重点永远是「支持多少平台、能不能无水印」，但这些功能有两个评测硬伤：第一，真实下载需要扫码登录你的个人账号，批量请求还可能触发风控甚至封号，让评测者承担账号风险；第二，平台接口随时在变，今天能下不代表下周还能下，一次性演示没有长期参考价值。 相比之下， 测试套件反映的是工程组织能力 ：作者如何处理缓存、断点续传、会话失效、跨平台路径差异，这些才是一个项目能不能长期维护的根本。所以我把无头环境下的最小任务（证据①②）定义为四件可离线复现、零账号风险的事：跑通全套 pytest、启动轻量 Flask 服务验证 HTTP 契约、确认数据库持久化、验证纯函数行为。全程不登录任何平台、不触发一次真实下载，输入全部是测试夹具和我构造的本地请求。 先说清环境（证据①）。项目 CI 固定在 Python 3.12，而我这台服务器是 3.14.9，版本错配可能制造假阳性，所以我用 uv 单独建了一个 3.12 的虚拟环境；依赖也不装完整的 requirements.txt（里面 mitmproxy、curl cffi、scrapling 这些对抗性库很重），而是用项目为「公众号+RSS」轻量服务准备的 requirements mp.txt，外加 pytest 和 pyyaml。项目本体约 7.3MB，192 个 Python 文件、6.37 万行代码。 二、实战环节：从零跑起测试环境 这一节按真实操作顺序写，方便你复现。 第一步：克隆并建立隔离环境。 截图位 1（待补）：终端中 uv venv 与依赖安装完成的输出，建议截到显示「Installed xx packages」那一行。 第二步：第一次跑测试，观察真实失败。 我首跑的结果是 3 failed、160 passed ，而不是一片绿。这其实是好事——一个有 15 个测试文件的项目如果在陌生环境零失败，反而要怀疑测试是不是全是 mock 出来的摆设。下面逐个解剖这 3 个失败。 三、两个 PDF 失败：浏览器路径约定，不是代码问题 失败的前两个用例都在 test md and pdf.py，报错信息是 find chromium executable() 返回 None，意思是「找不到 Chrome 或 Edge 浏览器」。这个工具的 PDF 导出功能依赖无头浏览器把 HTML 打印成 PDF，逻辑上合理。 我先按常规思路装了 Playwright 自带的 Chromium，重跑—— 还是失败 。这说明问题不在「有没有浏览器」，而在「代码去哪里找浏览器」。读 backend/downloader.py 的源码后定位到关键逻辑： 它的查找顺序是：先读 CHROME PATH 环境变量，再按各操作系统的常规安装位置找，最后用 shutil.which 扫 PATH—— 唯独不识别 Playwright 下载到 ms playwright 缓存目录里的浏览器 。这是桌面应用的合理设计（面向普通用户的 Chrome），但在无头服务器上就构成了一个真实的部署门槛。 解决办法是显式把环境变量指过去： 截图位 2（待补）：设置 CHROME PATH 后 PDF 测试从失败变 4 passed 的对比，能直观展示环境变量的作用。 这个坑我认为值得专门记录：项目 README 的 Docker 章节提到默认镜像不装浏览器、需要 INSTALL BROWSERS=1，但 没有明说即使装了 Playwright Chromium，自托管 Linux 仍要手动提供 CHROME PATH 。我的实测把这条隐含约定变成了显式知识。 四、最后一个失败：测试自己写死了 macOS 第三个失败在 test channels optimization.py，断言清缓存接口在遇到权限错误时应返回 HTTP 400，但实际返回了 200。这种「接口没按预期报错」的现象最容易被误判成业务 bug，所以我做了源码取证。 测试的写法是用 mock 让 os.listdir 抛出 PermissionError，模拟 macOS 的 TCC 沙盒拦截；而 backend/channels.py 的真实处理逻辑里，400 返回被一个平台判断包住了： 注意那个 sys.platform == \"darwin\" 硬条件..."
     }
   ],
   "tutorials": [
@@ -10084,6 +10104,26 @@
   ],
   "recentUpdates": [
     {
+      "title": "agency-agents 五个月后再测：238 到 283 个 AI 专家，还多出一个官方原生桌面 App",
+      "url": "/articles/2026/12/15/agency-agents-update/",
+      "type": "文章",
+      "date": "2026-12-15",
+      "description": "对 17.5 万星仓库 msitarzewski/agency-agents 的进阶实测。相较 2026-07 旧稿的 238 个专家，当前版本带 frontmatter 的 roster agent 增至 283 个、专业分区 18 个、可铺设工具 17 个，并新增官方原生桌面 App（macOS/Linux/Windows，图形化浏览安装、自动更新）与 152 个 agent 的中文化映射。在 1.9GB 无头 Linux 服务器实跑：check-divisions/check-tools/check-runbooks 三项一致性检查全过，lint-agents 0 error/58 warning，干净环境下 21 个 shell 测试脚本全部通过（含 283×15 渲染的 32 项断言）。记录两个环境坑：默认 python3 缺 PyYAML、HERMES_HOME 污染隔离测试，并清理了误写入真实 ~/.hermes 的内容。原生 App 属独立仓库本次未安装，能力描述基于官方 README。",
+      "excerpt": "对 17.5 万星仓库 msitarzewski/agency-agents 的进阶实测。相较 2026-07 旧稿的 238 个专家，当前版本带 frontmatter 的 roster agent 增至 283 个、专业分区 18 个、可铺设工具 17 个，并新增官方原生桌面 App（macOS/Linux/Windows，图形化浏览安装、自动更新）与 152 个 agent 的中文化映射。在 1.9GB 无头 Linux 服务器实跑：check-divisions/check-tools/check-runbooks 三项一致性检查全过，lint-agents 0 error/58 warning，干净环境下 21 个 shell 测试脚本全部通过（含 283×15 渲染的 32 项断言）。记录两个环境坑：默认 python3 缺 PyYAML、HERMES_HOME 污染隔离测试，并清理了误写入真实 ~/.hermes 的内容。原生 App 属独立仓库本次未安装，能力描述基于官方 README。",
+      "topic": "",
+      "topicSlug": "",
+      "series": "",
+      "tags": [
+        "开源",
+        "AI Agent",
+        "实操",
+        "Claude Code",
+        "Cursor"
+      ],
+      "priority": 0,
+      "content": "今年 7 月我写过一篇 agency agents 安装实测，当时这个仓库提供 238 个带人格与工作流的 AI 专家，靠一份 install.sh 就能铺到 Claude Code、Cursor、Codex、Hermes 等 15 个工具里。五个月过去，它已经涨到 175631 星、28716 fork，是 GitHub 上体量最大的 agent 人格合集之一。这种高速增长的项目最容易「名不副实」，所以我重新克隆、在那台只有 1.9GB 内存的无头服务器上完整跑了一遍它的质量脚本。 这是一篇进阶篇，不重复旧文的安装入门和 NEXUS 编队，只回答三个问题：这五个月它实质进化了什么、在干净环境里测试能不能全过、以及现在这个阶段到底该怎么用。 一、增量盘点：283 个专家、18 个分区、17 个工具，外加一个 App 我以旧稿为基线，逐项核对当前 main 分支。带 frontmatter 的正式 roster agent 从 238 个增长到 283 个，净增 45 个；专业分区 division 从 17 个增加到 18 个；可一键铺设的 AI 工具从 15 个增加到 17 个。中文化从无到有，scripts/i18n 下有 152 个 agent 的中文名与中文描述映射，还配了 PowerShell 本地化脚本。 最大的结构性变化是交付方式。以前只有「clone + 跑脚本」一条路，现在官方推出了独立的原生桌面应用（仓库 agency agents app，官网 agencyagents.app），支持 macOS、Linux、Windows，图形界面里浏览全部专家、点击安装到主流 AI 编码工具，无需 clone、自动更新。 需要先界定统计口径，避免数字打架：283 指的是 18 个 division 目录内带 frontmatter 的 agent 文件数，仓库自己的 test convert outputs 脚本用的就是「283 roster agents」这个值；examples 等非目录资产不计入。仓库里另有 330 个 Markdown 文件，差额来自 README、CONTRIBUTING、playbook 等非 agent 文档。 二、283 个专家如何分布：工程和专项库占大头 按分区统计后，结构很能说明项目定位。engineering 以 66 个居首，specialized 专项专家库 59 个，marketing 营销 37 个，三块合计 162 个、超过总量一半。其后是 game development 21、gis 13、security 12、design 10、testing 和 sales 各 9。 值得注意的是垂直领域的成体系扩张。GIS（13）、spatial computing（6）、healthcare（3）、paid media（7）这些都不是泛泛的万能助手，而是有明确岗位职责的专家。我抽查了 engineering 下一个「AI 数据修复工程师」的完整结构：frontmatter 含 name、description、color、emoji、vibe，正文分身份记忆、核心使命、关键规则等段落，并且明确写出职责边界——「只生成修复逻辑，绝不直接触碰生产数据」。这种「我不做什么」的负向定义，比常见的「你是一个专业的 XX」式空泛 prompt 可靠得多。 整个目录的单一事实源是 divisions.json，18 个分区各自声明 Lucide 图标名和品牌色。文件开头的注释把机制讲得很清楚：CI 的 check divisions 脚本会校验这个 JSON、磁盘目录、convert.sh 与 lint agents.sh 里的 AGENT DIRS 数组、CI 路径过滤几处完全一致，任何一处漂移都会让构建失败。strategy 和 integrations 这类非分区目录则通过 NON DIVISION DIRS 显式排除。 三、两条安装路径：脚本给极客，App 给所有人 旧文讲过的脚本路径完整保留。convert.sh 负责把同一份 Markdown agent 源渲染成各工具需要的格式，install.sh 负责按工具、分区或单个 agent 铺设，支持 dry run 空跑、link 软链接、清单批量等高级参数，Hermes 依旧采用懒加载 router 插件而不是一次性写入数百个 skill。 新增的 App 路径把门槛降到接近零。它是独立维护的原生应用，打开即可图形化浏览 283 个专家、点选安装，并跟随仓库 roster 自动更新。我重点确认了一个隐患：两条路径会不会各搞一套、内容逐渐漂移。答案是不会，底层 tools.json 统一定义了每种工具的检测目录、渲染 format 和三种安装机制（per agent 单文件、roster 合并文件、plugin 构建产物），并明确约定相同 format 名必须产出字节级一致的文件。App 和脚本读的是同一份事实源，因此不存在两套 agent 内容分叉的问题。 当前 tools.json 里的 17 个工具是：claude code、codex、gemini cli、copilot、qwen、cursor、openco..."
+    },
+    {
       "title": "ohmygame 实测：6.3 千星开源「一人游戏工作室」，我在无头服务器跑了 523 个测试看它靠不靠谱",
       "url": "/articles/2026/12/15/ohmygame/",
       "type": "文章",
@@ -10166,26 +10206,6 @@
       ],
       "priority": 0,
       "content": "你有没有遇到过这种情况：让 AI 生成一张立体绘本、纸艺风格的图，结果满屏塑料感、光影假得一眼出戏，而且每次抽卡结果都不一样，没法复现、更没法回归。这个 4301 星的开源 Agent Skill 给出的思路完全相反——它 不生成任何图片 ，而是教 AI 用代码把卡片一张张「折」起来，再用自动化测试去约束「折得到底像不像纸」。这篇文章记录我在一台 1.9GB 无头服务器上真实克隆、跑测试的全过程，包括一个环境依赖坑，以及我没能跑起来的部分和原因。 一、先厘清它是什么：不是应用，是一份「可执行的审美方法论」 papercraft（xikhar/papercraft，MIT 协议，当前 v0.7.0）本质上是一个 Agent Skill ：一个交给 AI 编程助手加载的技能包，而不是一个双击运行的软件。它的目标是让 AI 在浏览器里用 three.js 或 Canvas/SVG/CSS，做出手工立体书（pop up book）风格的游戏、交互场景、网页、动画甚至视频，任何题材、任何画幅（16:9、9:16 竖屏、方形、4K）都可以，全程不需要图像生成模型。 整个仓库没有 package.json、零第三方运行时依赖，规模是 7131 行 JavaScript + 3426 行 Python + 18 篇 Markdown 文档 。它的代码分两层：assets/ 里是可以直接 import 的渲染 kit（纸张材质、卡片、铰链、灯光、移轴镜头、行走场、生命系统），scripts/ 里是五个 Python 工程化脚本，其中最关键的是 measure.py——一个把主观审美翻译成客观指标的测量器。 二、先看真实效果：同一套规则，能折出多少种世界 在讲量化规则之前，先看 papercraft 官方仓库 gallery 里自带的真实渲染成果。它们全部由代码生成、再经 measure.py 闸门校验过风格，而不是 AI 画出来的贴图。 春日花园是明亮暖调：所有花树都是两片卡纸对插的立牌，能看到纸片厚度和哑光纸面，前景远景按景深虚化，模拟微距镜头拍桌面纸模的观感。 换成秋日农场，配色整体转向暖橙与卡其，小屋是卡纸折叠出的盒型结构、烟囱的烟圈用半透明薄纸模拟，但「纸片立在底纸上、投浅软阴影」的底层规则完全没变。 再到水乡小镇，连水面都做成装饰化的柔白纸纹而不是写实反光。题材从花园、农场换到城镇，视觉语言却高度统一——这正是「风格被规则约束住」的直接证据，也是后面那些量化闸门存在的意义。 三、核心机制：把「像不像纸」拆成 8 条可量化规则 普通教程会告诉你「要做得像纸」，但这句话没法测试。papercraft 把它拆成了 8 条带具体数值的材质模型规则，每一条都解释了为什么： 万物皆有厚度的薄片 ：形体只来自切割、折叠、层叠、插槽，绝不靠雕塑体积；卡纸厚度取主角高度的 1.5–3%，零厚度会像贴纸，太厚又像泡沫板。 绝对哑光（Dead matte） ：只用漫反射，柔和的明暗交界（wrap≈0.3），没有镜面高光、没有反射、没有光泽；裁切像素控制在 1% 以下。 单侧低光 + 彩色软阴影 ：主光偏离相机轴 45–65°、抬高 45–55°，阴影带世界本身的颜色——暖地上是琥珀色、雪地上是淡紫蓝、水下是深青，绝不用灰黑阴影。 每张印刷品都是小型拼贴 ：剪影内部用 3–5 种墨水、3 个以上明度层级加一个装饰纹样，层与层之间投短而软的暖阴影。 切边（cut edge） ：剪影处一条细深棕线（屏幕上约 1.5–2.5px）模拟卡纸厚度，只在受光边内侧留浅色高光，绝不允许一圈均匀白边（那是贴纸光晕）。 俯视世界的微距镜头 ：24–32° 垂直视场角、相机俯角 40–55°，画面里只有一条清晰焦带（约 36–45% 区域锐利），上下方按景深虚化到 1080p 下 12–18px 模糊半径。 题材自己的调色板 ：颜色从题材、情绪、时段推导，禁止照抄示例的十六进制值；纸面比卡片亮 0.16–0.22、饱和度低 0.16–0.25。 密集、厚重、可读 ：一个完整模型世界而非空白布景，画面里要有约 20 种、100–250 个纸片。 真正的巧思在于：这些数字不是装饰，而是 measure.py 里可执行的 GATES（闸门） 。比如 focusHeight 闸门要求在 0.35 以上（源游戏实测帧在 0.67–0.72），调色板用 CIELAB 色彩空间做 k means 聚类，色差 CIEDE2000 超过 9 就判定为「调色板漂移」，绿色占比超过 15% 会警告「太像电子游戏草皮，调灰一档」。 审美第一次有了类似单测的通过/失败判定。 四、无头实测：45 项自动化检查是怎么跑过的 我把最小可复现任务定义为：在不启动浏览器、不调用任何付费 API 的前提下，跑通所有能离线运行的测试。仓库自带三套测试，我实跑了其中两套。 第一套：JavaScript 单元测试 node tests/unit.mjs，17/17 通过。 它分四组，覆盖 paperkit 2d 的正多边形/圆角矩形/云朵形状与自交检测、paper motion 的弹性弹簧超调收敛与动画路径连续性（包括角度 π 环绕接缝）、paper sound 的纸张翻动声合成与 16 bit PCM WAV ..."
-    },
-    {
-      "title": "163 个测试只挂了 1 个，为什么我说这个 441 星项目反而工程质量过硬：wechat-mp-tools 无头实测",
-      "url": "/articles/2026/12/10/wechat-mp-tools-test-engineering/",
-      "type": "文章",
-      "date": "2026-12-10",
-      "description": "换一个角度实测 441 星的六平台采集工具箱 wechat-mp-tools：不谈下载能力，专测工程质量。在无头 Linux 用 Python 3.12 跑全套 163 个 pytest 用例，162 通过、唯一失败经源码取证确认是测试写死了 macOS 沙盒条件而非代码 bug；记录 CHROME_PATH 浏览器路径约定、Flask 离线接口契约、SQLite 持久化与短链纯函数验证，并明确真实下载链路零在线验证的合规边界。文末留出实战截图位待补。",
-      "excerpt": "换一个角度实测 441 星的六平台采集工具箱 wechat-mp-tools：不谈下载能力，专测工程质量。在无头 Linux 用 Python 3.12 跑全套 163 个 pytest 用例，162 通过、唯一失败经源码取证确认是测试写死了 macOS 沙盒条件而非代码 bug；记录 CHROME_PATH 浏览器路径约定、Flask 离线接口契约、SQLite 持久化与短链纯函数验证，并明确真实下载链路零在线验证的合规边界。文末留出实战截图位待补。",
-      "topic": "",
-      "topicSlug": "",
-      "series": "",
-      "tags": [
-        "开源",
-        "Python",
-        "测试",
-        "工程质量",
-        "实操"
-      ],
-      "priority": 0,
-      "content": "先说结论，再讲怎么验证的。wechat mp tools 是一个把微信公众号、视频号、抖音、快手、小红书、哔哩哔哩六个平台的内容下载、归档和 RSS 订阅整合在一起的 Python 工具箱，441 星、MIT 协议、当前版本 v2.3.10。我这个账号在 12 月 3 日已经发过一篇讲它「公众号归档与部署选型」的文章，这次 刻意换一个不重叠的角度 ：不谈它能下载什么，专门回答一个工程问题——这个项目的代码质量到底靠不靠谱？我的验证方式是在无头服务器上跑它的全套自动化测试，最终 163 个用例里 162 个通过，唯一的失败经过源码取证，确认是 测试用例本身写死了 macOS 平台条件 ，在 Linux 上天然不可达，而不是业务代码的缺陷。这篇文章会完整还原从 3 个失败收敛到 1 个平台条件失败的全过程，并明确标出哪些功能我没有、也不应该在评测环境里真实验证。 一、为什么从测试切入，而不是演示下载 这类采集工具的宣传重点永远是「支持多少平台、能不能无水印」，但这些功能有两个评测硬伤：第一，真实下载需要扫码登录你的个人账号，批量请求还可能触发风控甚至封号，让评测者承担账号风险；第二，平台接口随时在变，今天能下不代表下周还能下，一次性演示没有长期参考价值。 相比之下， 测试套件反映的是工程组织能力 ：作者如何处理缓存、断点续传、会话失效、跨平台路径差异，这些才是一个项目能不能长期维护的根本。所以我把无头环境下的最小任务（证据①②）定义为四件可离线复现、零账号风险的事：跑通全套 pytest、启动轻量 Flask 服务验证 HTTP 契约、确认数据库持久化、验证纯函数行为。全程不登录任何平台、不触发一次真实下载，输入全部是测试夹具和我构造的本地请求。 先说清环境（证据①）。项目 CI 固定在 Python 3.12，而我这台服务器是 3.14.9，版本错配可能制造假阳性，所以我用 uv 单独建了一个 3.12 的虚拟环境；依赖也不装完整的 requirements.txt（里面 mitmproxy、curl cffi、scrapling 这些对抗性库很重），而是用项目为「公众号+RSS」轻量服务准备的 requirements mp.txt，外加 pytest 和 pyyaml。项目本体约 7.3MB，192 个 Python 文件、6.37 万行代码。 二、实战环节：从零跑起测试环境 这一节按真实操作顺序写，方便你复现。 第一步：克隆并建立隔离环境。 截图位 1（待补）：终端中 uv venv 与依赖安装完成的输出，建议截到显示「Installed xx packages」那一行。 第二步：第一次跑测试，观察真实失败。 我首跑的结果是 3 failed、160 passed ，而不是一片绿。这其实是好事——一个有 15 个测试文件的项目如果在陌生环境零失败，反而要怀疑测试是不是全是 mock 出来的摆设。下面逐个解剖这 3 个失败。 三、两个 PDF 失败：浏览器路径约定，不是代码问题 失败的前两个用例都在 test md and pdf.py，报错信息是 find chromium executable() 返回 None，意思是「找不到 Chrome 或 Edge 浏览器」。这个工具的 PDF 导出功能依赖无头浏览器把 HTML 打印成 PDF，逻辑上合理。 我先按常规思路装了 Playwright 自带的 Chromium，重跑—— 还是失败 。这说明问题不在「有没有浏览器」，而在「代码去哪里找浏览器」。读 backend/downloader.py 的源码后定位到关键逻辑： 它的查找顺序是：先读 CHROME PATH 环境变量，再按各操作系统的常规安装位置找，最后用 shutil.which 扫 PATH—— 唯独不识别 Playwright 下载到 ms playwright 缓存目录里的浏览器 。这是桌面应用的合理设计（面向普通用户的 Chrome），但在无头服务器上就构成了一个真实的部署门槛。 解决办法是显式把环境变量指过去： 截图位 2（待补）：设置 CHROME PATH 后 PDF 测试从失败变 4 passed 的对比，能直观展示环境变量的作用。 这个坑我认为值得专门记录：项目 README 的 Docker 章节提到默认镜像不装浏览器、需要 INSTALL BROWSERS=1，但 没有明说即使装了 Playwright Chromium，自托管 Linux 仍要手动提供 CHROME PATH 。我的实测把这条隐含约定变成了显式知识。 四、最后一个失败：测试自己写死了 macOS 第三个失败在 test channels optimization.py，断言清缓存接口在遇到权限错误时应返回 HTTP 400，但实际返回了 200。这种「接口没按预期报错」的现象最容易被误判成业务 bug，所以我做了源码取证。 测试的写法是用 mock 让 os.listdir 抛出 PermissionError，模拟 macOS 的 TCC 沙盒拦截；而 backend/channels.py 的真实处理逻辑里，400 返回被一个平台判断包住了： 注意那个 sys.platform == \"darwin\" 硬条件..."
     },
     {
       "title": "第01章：MySQL概述与安装",
