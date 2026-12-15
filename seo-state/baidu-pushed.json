@@ -1,10 +1,10 @@
 {
   "version": 1,
   "site": "jackssybin.cn",
-  "lastRunAt": "2026-12-14T20:50:45.133Z",
+  "lastRunAt": "2026-12-15T10:24:28.925Z",
   "daily": {
     "date": "2026-12-15",
-    "pushed": 1
+    "pushed": 2
   },
   "urls": {
     "https://jackssybin.cn/articles/2026/06/07/ai-ming-xing-gong-si-pai-dui-shang-shi-pu-tong-ren-zui-gai-jing-ti-shen-me.html": {
@@ -2204,14 +2204,14 @@
       "pushes": 1,
       "lastmod": "2026-12-15T04:40:00+08:00",
       "pushedAt": "2026-12-14T20:50:45.133Z"
+    },
+    "https://jackssybin.cn/articles/2026/12/15/openidea/": {
+      "pushes": 1,
+      "lastmod": "2026-12-15T18:05:00+08:00",
+      "pushedAt": "2026-12-15T10:24:28.925Z"
     }
   },
   "history": [
-    {
-      "date": "2026-10-14",
-      "pushed": 8,
-      "source": "daily"
-    },
     {
       "date": "2026-10-15",
       "pushed": 8,
@@ -2651,6 +2651,11 @@
       "date": "2026-12-14",
       "pushed": 1,
       "source": "daily"
+    },
+    {
+      "date": "2026-12-15",
+      "pushed": 1,
+      "source": "changed"
     },
     {
       "date": "2026-12-15",
