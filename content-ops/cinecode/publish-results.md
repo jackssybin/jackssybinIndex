@@ -30,12 +30,13 @@
 - IP 双翼封面（随机 c3：深焦糖棕渐变+困惑 IP+#07C160，verify rc=0，vision 双图过）；lapis；8 图；digest 93 字；content_source_url 已设置；5 篇真实相关阅读（全在库）
 - set-digest 本次成功，上次腾讯 WAF 501 已解除
 
-### 知乎（⏸ 待用户扫码登录，尚未建稿）
-- cookie 探活 /api/v4/me 返回 401；~/.hermes/secrets/zhihu_cookie.txt 为 2026-11-13 版，已失效
-- Hermes 浏览器与真实 Chrome 9222 均未登录知乎；browser_vault 无保存项
-- 已备好：zhihu-upload.md（1980 中文字、8 图、无 H1、无本地绝对路径）、zhihu-media/01-08、标题「如何评价开源项目 cinecode：AI 不用文生视频模型，而是写代码把每一帧做成电影」
-- 登录后流程：--markdown-file --upload-images 取 CDN → image-map → build_zhihu_compact_html.py → 正式 column --html-file；临时草稿需手动删
+### 知乎（草稿，未公开）
+- 用户自行导出新 Cookie 写入 /root/.hermes/secrets/zhihu_cookie.txt 后，/api/v4/me 验证 jackssybin 200（旧 11-13 cookie 曾 401；扫码反复超时）
+- 正式草稿 id：2116950210781917232，https://zhuanlan.zhihu.com/p/2116950210781917232/edit
+- compact HTML 4540 字符、8 图全 zhimg CDN、4 个代码块、零违规；payload 复核通过
+- 正文 1980 中文字；标题「如何评价开源项目 cinecode：AI 不用文生视频模型，而是写代码把每一帧做成电影」
+- 临时草稿（传图产生，待手动删）：2116950055819265931，https://zhuanlan.zhihu.com/p/2116950055819265931
 
 ## 待用户
-1. 扫码登录知乎后通知我继续建稿（本次未建任何知乎草稿，无临时草稿需删）
+1. 知乎后台删临时草稿 2116950055819265931，保留正式 2116950210781917232
 2. 微信/知乎审阅后自行公开（仅草稿）
