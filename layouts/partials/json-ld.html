@@ -1,3 +1,44 @@
+{{- /* SEO：首页输出 WebSite + Organization 实体，帮助搜索引擎建立站点身份（2026-12） */ -}}
+{{- if .IsHome }}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": {{ (print .Site.BaseURL "#organization") | jsonify | safeJS }},
+      "name": {{ .Site.Title | jsonify | safeJS }},
+      "url": {{ .Site.BaseURL | jsonify | safeJS }},
+      "logo": {
+        "@type": "ImageObject",
+        "url": {{ (print .Site.BaseURL "favicon.svg") | jsonify | safeJS }}
+      }
+      {{- with .Site.Params.sameAs }},
+      "sameAs": {{ . | jsonify | safeJS }}
+      {{- end }}
+    },
+    {
+      "@type": "WebSite",
+      "@id": {{ (print .Site.BaseURL "#website") | jsonify | safeJS }},
+      "url": {{ .Site.BaseURL | jsonify | safeJS }},
+      "name": {{ .Site.Title | jsonify | safeJS }},
+      "description": {{ .Site.Params.description | jsonify | safeJS }},
+      "publisher": { "@id": {{ (print .Site.BaseURL "#organization") | jsonify | safeJS }} }
+      {{- with .OutputFormats.Get "RSS" }},
+      "potentialAction": {
+        "@type": "SearchAction",
+        "target": {
+          "@type": "EntryPoint",
+          "urlTemplate": {{ (print $.Site.BaseURL "search.html?keyword={search_term_string}") | jsonify | safeJS }}
+        },
+        "query-input": "required name=search_term_string"
+      }
+      {{- end }}
+    }
+  ]
+}
+</script>
+{{- end }}
 {{- if .IsPage }}
 {{- $isArticle := or (eq .Params.contentType "article") (hasPrefix .RelPermalink "/articles/") }}
 <script type="application/ld+json">

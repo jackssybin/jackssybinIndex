@@ -40,7 +40,8 @@
     {{- if not $skip }}
   <url>
     <loc>{{ .Permalink }}</loc>
-    {{- $lastmod := .Params.lastmod | default .Params.date }}
+    {{- /* SEO：三级回退保证每个 URL 都有 lastmod，无 date 的首页/独立页回退到 .Lastmod（构建时间） */ -}}
+    {{- $lastmod := .Params.lastmod | default .Params.date | default .Lastmod }}
     {{- with $lastmod }}
     <lastmod>{{ partial "format-content-date.html" . | safeHTML }}</lastmod>
     {{- end }}

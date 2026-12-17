@@ -1,7 +1,12 @@
 <header>
   <div class="banner">
     <div class="fn-clear wrapper">
+      {{- /* SEO：文章详情页把站名 H1 让给文章标题，这里降级为 p（class 保留，样式不变） */ -}}
+      {{- if .IsPage }}
+      <p class="fn-inline"><a href="/" rel="start">{{ .Site.Title }}</a></p>
+      {{- else }}
       <h1 class="fn-inline"><a href="/" rel="start">{{ .Site.Title }}</a></h1>
+      {{- end }}
       <small> &nbsp; {{ .Site.Params.description }}</small>
     </div>
   </div>
