@@ -1,6 +1,6 @@
 ---
 title: "cinecode 实测：让 AI 编程助手用代码拍电影，252 项测试与无头渲染 MP4 全记录"
-date: 2026-12-17T14:30:00+08:00
+date: 2026-12-17T14:15:00+08:00
 slug: cinecode
 description: "实测 3506 星开源技能包 sarpstar/cinecode：它把剧本、分镜、Canvas/three.js 画面、Web Audio 声音和 ffmpeg 后期串成 AI 编码 agent 的电影制作流水线。详解快速模式与电影模式、Claude Code/Cursor 安装、第一部片的提问模板和确认节点。在 1.9GB 无 GPU 无头 Linux 上，252 项 unittest 整体 OK（22 跳过、75.75 秒），用 Chromium 1208 实际渲染仓库自带 8 秒模板的 192 帧，输出 1080×1920 H.264 MP4 与 48kHz 立体声 WAV，并记录 root 下 Chrome 需 --no-sandbox 的坑。完整 AI 剧情创作、电影模式 GPU 渲染、AI 旁白与长片未复现；官方示例静帧与本机渲染图已分别标注。"
 keywords: ["cinecode", "AI 视频", "代码生成视频", "Claude Code", "three.js", "ffmpeg", "开源实测", "Agent Skill"]
