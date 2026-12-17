@@ -5,7 +5,7 @@
     <main class="{{ if eq .Section "articles" }}post post--detail{{ else }}other{{ end }}">
       {{ if eq .Section "articles" }}
       <header>
-        <h2><a rel="bookmark" href="{{ .RelPermalink }}">{{ .Title }}</a></h2>
+        <h1><a rel="bookmark" href="{{ .RelPermalink }}">{{ .Title }}</a></h1>
         <div class="meta">
           <span class="vditor-tooltipped vditor-tooltipped__n" aria-label="创建日期">
             <i class="icon-date"></i>
