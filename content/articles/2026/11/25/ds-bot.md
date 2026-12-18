@@ -7,6 +7,11 @@ categories: ["开源项目", "AI Agent"]
 tags: ["开源", "DS-Bot", "DeepSeek Harness", "dsh", "多智能体", "Agent", "本地部署", "群聊", "MCP", "Apache2.0"]
 cover: "/images/ds-bot/cover-zhihu.png"
 description: "DS-Bot 是基于 DeepSeek Harness（dsh）的开源社区项目（Apache-2.0，非 DeepSeek 官方），把 dsh 改造成一支长生命周期 bot 团队，GitHub 8885 Star、903 Fork，仓库已从 Fei2411 迁移至 Fei-Craft 组织。本文基于本地真实克隆逐文件核验：核心 ds-bot 插件 615 个 JS/MJS 脚本约 27.35 万行、282 个测试文件，配套 Electron 桌面端、Expo 移动端、link 中继与浏览器插件，7 周内 CHANGELOG 迭代 24 个版本。文章讲清四件事：第一，产品形态差异——每个 bot 是持久身份，有独立记忆、工作文件夹、权限预设和模型，Main Bot（Chief）用 tools.js 的 rt.isMain/isAdminOf 做代码级分权，群聊用管理员默认回复加显式 @ 的机制控制 token 成本，Goal 模式先对齐验收标准再拆阶段；第二，群聊 token 经济学，朴素全员推理每条消息 N 次调用，DS-Bot 用管理员闸门把常规对话压回接近单人调用；第三，四种部署形态（dsh 插件、Electron、Docker 13080 端口、移动+中继 E2EE）与浏览器、电脑操控、Office、8 个 IM、MCP、连接器等能力地图，以及接入 Claude Code/Codex/Cursor 等 10 种本地 CLI 的方式；第四，安全模型，依据 SECURITY_MODEL.md 拆解六条信任边界、prompt injection 首要威胁、secrets.json 权限 600 加 AES-256-GCM 静态加密与 redaction 机制，并诚实指出静态加密不保护运行进程、Docker 全权限、隐私 bot 非系统沙箱等维护者明确接受的风险，最后给出适用与缓行判断。"
+related:
+  - "/articles/2026/11/24/ag-ui-protocol"
+  - "/articles/2026/10/27/openbot-local-multiagent-workspace"
+  - "/articles/2026/11/10/aperant-multi-agent-coding"
+
 ---
 
 这个网站之前写过几篇 DeepSeek Harness（dsh）生态的文章，从 harness 本体到浏览器 agent、内容工作台都拆过。但最近有个项目让我觉得角度不一样：它不再问"一个 agent 能做什么"，而是问"怎么让一群 agent 像一个有编制的团队那样长期工作"。

@@ -7,6 +7,11 @@ categories: ["开源项目", "AI工具"]
 tags: ["开源", "OpenBot", "多智能体", "Codex", "Claude Code", "Agent", "AI编程", "Electron"]
 cover: "/images/openbot-local-multiagent-workspace/cover.png"
 description: "nightly-labs/openbot 是 2026 年 8 月才建仓、两个多月涨到 1.8K Star 的本地优先多 Agent 桌面工作台：Codex、Claude Code、Grok CLI、OpenCode、Gemini、Cursor CLI、Cline CLI 各占一个独立工作区，支持 FIFO 任务队列、Agent 互发消息、内置浏览器和 Computer Use，还能部署成 VPS 常开服务器并用 iPhone 远程指挥。本文克隆 v0.51.1 源码，拆解它的架构、七个 Provider 的接入方式、协作模型和安全边界，也如实说明它 PolyForm 非商用许可证和 danger-full-access 的风险。"
+related:
+  - "/articles/2026/11/10/aperant-multi-agent-coding"
+  - "/articles/2026/10/29/paperclip-ai-agent-company"
+  - "/articles/2026/11/05/agent-desktop-computer-use"
+
 ---
 
 过去一年你装了几个 Coding Agent？我自己机器上躺着 Claude Code、Codex CLI、Grok CLI、OpenCode，还试过 Cursor CLI 和 Cline。每个都要单开终端、各自登录、各自维护一套上下文，想让它们互相搭把手？只能手动复制粘贴。终端里开三个 tmux pane 假装是「多智能体协作」，本质上是三个互不相干的打工人，连个传文件的共享盘都没有。

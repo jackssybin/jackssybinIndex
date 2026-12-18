@@ -7,6 +7,10 @@ keywords: ["craft-anything", "Rust", "逆向工程", "clean room", "干净室", 
 categories: ["开源实测"]
 tags: ["开源", "Rust", "逆向工程", "AI Agent", "MCP", "clean-room"]
 cover: "/images/craft-anything/cover-zhihu.png"
+related:
+  - "/articles/2026/10/11/rea-agent-reverse-engineering-mcp"
+  - "/articles/2026/11/05/agent-desktop-computer-use"
+
 ---
 
 一个月拿到 4.6 万 GitHub 星是什么概念？这次读者让我看的 craft-anything，2026 年 10 月 31 日才建仓，到我克隆时已经有 45961 个 Star、9060 个 Fork、上百位贡献者，而且就在我读代码的当天，主分支还在以每几分钟一个 PR 的频率合并。它想做的事情相当激进：给任意一个网站、桌面应用、手机 App 或游戏"拍个 CT"，先用纯 Rust 的逆向引擎搞懂它怎么工作，再让编码 AI 在所谓"干净室"里给你重写一个功能相似、但版权干净、归你所有的版本。

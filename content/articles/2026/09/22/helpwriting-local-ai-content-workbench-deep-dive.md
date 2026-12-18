@@ -12,6 +12,10 @@ layout: article
 contentType: article
 type: article
 cover: "/images/helpwriting-local-ai-content-workbench-deep-dive/cover-zhihu.png"
+related:
+  - "/articles/2026/09/28/easel-social-media-agent"
+  - "/articles/2026/12/10/wechat-mp-tools-test-engineering"
+
 ---
 
 # 选题、写作、去AI味、排版、传草稿全在一个桌面软件里：我通读了 HelpWriting 源码，还发现它的「开源协议」藏着陷阱

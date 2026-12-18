@@ -7,6 +7,10 @@ categories: ["开源项目", "效率工具"]
 tags: ["开源", "抖音", "知识管理", "Obsidian", "Markdown", "Python", "语音转写", "自动化"]
 cover: "/images/douyin-favorites-to-knowledge/cover.png"
 description: "tars1230/douyin-favorites-to-knowledge 是一个 MIT 协议的 Python 小工具：授权登录自己的抖音账号后，把新增收藏（和可选的喜欢）同步成本地可搜索的 Markdown，可直接进 Obsidian，还能用 SiliconFlow SenseVoice 免费把口播视频转成全文、用免费 OCR 读图文画面上的字，每晚 23:00 自动出日报。本文克隆仓库（v2.3.6，约 3500 行 Python）拆解它的工作流、收藏与喜欢严格隔离、防重账本、原子事务（scan→review→promote）、安全边界（不存 Cookie/Key、Referer 防盗链）和三种转录方案的取舍，也说清它只是个人授权同步、不绕过平台控制、不做内容下载器这些边界。"
+related:
+  - "/articles/2026/11/05/mediacrawler-architecture-teardown"
+  - "/articles/2026/06/22/browser-use-ai-browser-agent-tutorial.html"
+
 ---
 
 每个人的抖音收藏夹都是一座数字坟场。

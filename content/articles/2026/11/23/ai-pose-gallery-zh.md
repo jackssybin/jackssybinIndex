@@ -7,6 +7,10 @@ categories: ["开源项目", "AI 绘画"]
 tags: ["开源", "AI绘画", "姿势库", "ComfyUI", "ControlNet", "Agent技能", "参考图", "i18n", "Cloudflare", "MIT"]
 cover: "/images/ai-pose-gallery-zh/cover-zhihu.png"
 description: "anhao/ai-pose-gallery-zh 是一个把日文 AI 绘画参考三站（姿势、服装、人像）汉化并重构的中文三合一工作台，GitHub 7869 Star、2040 Fork，TypeScript 为主、v2.0。本文基于本地真实克隆（不含 .git 约 1.2GB）与逐文件核验，而非照抄 README：实测三大主库 JSON 记录数为姿势 1439、写实服装 1407、人像 1499，另含动漫服装 1320、中国历代服装 57 套/227 视角、二次元 CharaDB 440 套；img 与 thumbs 目录各含 6011 张图，据此指出 README 顶部 12022 张是把缩略图和原图重复相加的口径。文章拆五层架构：静态本地镜像、日译中 i18n 流水线、React19+Vite8 合成台（人像+服装+姿势三槽位、12 画风、IndexedDB 持久化）、五大 AI 图像协议直连加 Cloudflare 同源代理、ComfyUI 原生四节点插件与九个 SKILL.md Agent 技能；代码规模实测 src 67 个 ts/tsx 共 11841 行、插件 1610 行、脚本 1342 行。最后给合规判断：代码 MIT 但图片版权归原作者 ギア 与 たき AI 且不被 MIT 覆盖，默认 SFW 隐藏 NSFW，商用与真人换脸需自行解决授权。"
+related:
+  - "/articles/2026/11/13/posewear-ai-tryon"
+  - "/articles/2026/12/07/handraw-studio"
+
 ---
 
 用 AI 画图的人大概都遇到过这个卡点：模型不缺，缺的是**参考图**。你想让角色摆出某个特定姿势、穿上某套衣服、保持一张稳定的脸，光靠文字提示词往往力不从心，得去找人体素体、服装参考、人像图。而这些高质量素材原本散落在三个独立的日文站点上，标签全日文，找到图还要手动下载、再分别喂给不同的生图工具，整条链是断的。

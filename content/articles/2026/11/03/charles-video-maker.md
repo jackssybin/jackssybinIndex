@@ -9,6 +9,11 @@ categories: ["开源项目", "AI视频"]
 tags: ["开源", "AI视频", "Agent Skill", "短视频", "抖音", "代码动画", "FFmpeg", "Playwright", "Whisper", "自动化"]
 cover: "/images/charles-video-maker/cover.png"
 description: "anneheartrecord/charles-video-maker 是一个 MIT 协议的 Agent Skill：文字稿进去，带配音、逐字字幕、封面和发布文案的竖屏成片出来，画面由模型写一个 render(t) 网页、用 Playwright 逐帧截图再经 FFmpeg 合成，不是抽卡式一句话生视频。它合并了 xilo-opus-video 的代码渲染流水线与 Anatomy 等距机器插画，内置事实核查闸门、-14 LUFS 响度、Whisper 逐字时间戳对齐、静止帧检查，还能实录/原片/免版税空镜打底、接 53 种 Lemo-Opuscar 画风。最有话题性的是它的抖音知识号模式：从一条正在爆的原片出发做风格复刻，作者用它零粉丝新号 13 天做到 37 万播放、0 投流，代表作 78 秒 23.1 万播放。本文克隆仓库（约 2.9 万行脚本）拆解它的制作流水线、四种画面路线、D-1→D5 抖音起号工作流和质量闸门，也说清它不做什么（不剪辑已有视频、不用视频模型、Claude 不亲手写文案）以及真实数据背后的边界。"
+related:
+  - "/articles/2026/12/02/stickman-video-director"
+  - "/articles/2026/12/14/stickman-video-director-update"
+  - "/articles/2026/09/28/anything2explainer"
+
 ---
 
 "一句话让 AI 生成视频"如今已经不稀奇，但真做过内容的人都知道那是什么体验：像抽卡。出来什么样、为什么是这样、下一条还能不能复现，全都不可控。

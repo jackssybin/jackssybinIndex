@@ -7,6 +7,11 @@ keywords: ["stickman-video-director", "火柴人视频", "AI Agent Skill", "Clau
 categories: ["开源实测"]
 tags: ["开源", "AI视频", "Agent Skill", "实操", "ffmpeg", "Node.js"]
 cover: "/images/stickman-video-director/cover-zhihu.png"
+related:
+  - "/articles/2026/12/14/stickman-video-director-update"
+  - "/articles/2026/11/03/charles-video-maker"
+  - "/articles/2026/09/28/anything2explainer"
+
 ---
 
 先说我做了什么、结果如何。这次我没有配置任何云端 AI 的 API key，就在一台普通 Linux 服务器上，把 9.5k 星的火柴人视频项目 stickman-video-director 的**本地渲染器**真实跑了一遍：用 ffmpeg 合成一段旁白，写一个两镜头的分镜文件，让它渲染出一支带旁白、字幕、音效的 mp4，再用 ffprobe 和逐帧联系表验证产物。结果是——视频 33109 字节、11 帧、h264 视频流加 aac 音频流都真实存在；随后我跑完全部 603 个自动化测试，**602 个通过、1 个失败**，而且这个失败我定位到了具体原因。如果你只想判断要不要用，看这一段加文末"谁该用/谁先等等"就够；想自己复现，跟第二、三节走；想了解它的架构设计，直接看第六节。

@@ -9,6 +9,10 @@ topic: "AI 工作流"
 topicSlug: "ai-workflow"
 layout: article
 contentType: article
+related:
+  - "/articles/2026/10/16/superpowers-agent-skills-methodology"
+  - "/articles/2026/12/15/agency-agents-update"
+
 ---
 
 ![封面](/images/ai-job-search-claude-code-career-workbench/cover-zhihu.png)

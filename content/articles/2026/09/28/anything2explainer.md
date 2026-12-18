@@ -9,6 +9,11 @@ categories: ["AI工具", "开源项目", "AI视频"]
 tags: ["AI", "开源", "AI视频", "Claude Code", "Remotion", "科普", "Agent Skill"]
 cover: "/images/anything2explainer/frame-chapter-card.jpg"
 description: "anything2explainer 是一个 Claude Code/Codex skill：给一个主题，产出黑底 MG 风格的科普讲解视频，带 TTS 配音、字幕和章节进度条。画面全部由 Remotion 代码绘制，事实可追溯、可逐帧修改、可复现，无需视频生成模型和 GPU。"
+related:
+  - "/articles/2026/10/13/lemo-opuscar-code-rendered-films"
+  - "/articles/2026/12/02/stickman-video-director"
+  - "/articles/2026/11/03/charles-video-maker"
+
 ---
 
 想做一条技术讲解视频，你大概会在三条路上反复纠结。

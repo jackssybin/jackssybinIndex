@@ -7,6 +7,11 @@ categories: ["开源项目", "AI创作"]
 tags: ["开源", "影策", "AI影视", "短剧", "无限画布", "Go", "React", "插件系统", "3D", "MIT"]
 cover: "/images/yingce-ai-film-canvas/cover-zhihu.png"
 description: "ddcat-ai/open-ai-canvas（影策）是一个 MIT 协议的开源 AI 影视与短剧创作工作台，上传小说即可走改编拆集、角色三视图、结构化分镜、逐段视频生成到时间线合成的完整流水线，并提供无限画布、3D 世界引擎（React Three Fiber）与可在画布上动手的 Agent。本文基于仓库源码实测：后端 Go 1.25 + Gin + GORM（1436 个 Go 文件、约 30 万行），前端 Bun + React 19 + Vite（1389 个 TS/TSX 文件、约 28 万行），数据层本地 SQLite 或 PostgreSQL+Redis，媒体支持本地/阿里云 OSS/腾讯云 COS；重点拆解 112 个模型协议插件如何用统一 Manifest 合同（apiVersion、permissions、contributes.provider、请求/响应字段映射、validations）把文本 23/图片 17/视频 22/音频及工作流插件的模型差异关进适配器，以及插件沙箱不触 Cookie/数据库、错误不静默降级的安全设计。同时如实说清它体量巨大、依赖 Bun+Go+Docker 运维、模型 API 费用自理、3D 世界引擎仍在内测、默认只适合个人/本地/可信环境而非裸奔公网等边界。"
+related:
+  - "/articles/2026/11/05/moyin-creator-ai-film"
+  - "/articles/2026/11/08/reveric-ai-native-studio"
+  - "/articles/2026/06/21/jellyfish-ai-short-drama-studio.html"
+
 ---
 
 AI 视频创作工具这两年不少，但多数是"给一句话、出一段片"的单点产品，链路是断的：剧本、分镜、角色设定、素材、剪辑散落在七八个软件里。今天这个项目想做的是把整条链收进一个工作台——上传一本小说，系统自动改编、拆集、建角色、出分镜、逐段生视频，最后合成成片，全程还能在一块无限画布上人工接管。

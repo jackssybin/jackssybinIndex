@@ -7,6 +7,10 @@ keywords: ["yovoice", "TTS", "声音克隆", "AI音乐", "本地优先", "MCP", 
 categories: ["开源实测"]
 tags: ["开源", "AI音频", "TTS", "本地部署", "MCP", "声音克隆"]
 cover: "/images/yovoice/cover-zhihu.png"
+related:
+  - "/articles/2026/09/05/voicestudio-audio-local-platform"
+  - "/articles/2026/07/10/omnivoice-studio-local-elevenlabs-alternative.html"
+
 ---
 
 我之前写过单个 TTS 模型的本地平替，比如 omnivoice、VoxCPM2。这次读者让我看的 yovoice 完全不是一个量级的东西——它不是某个模型的图形外壳，而是一个把语音合成、声音克隆、AI 作曲、MIDI 编曲、音轨分离、语音转写整条创作链都收进本地的音频工作站。GitHub 上 2389 个 Star，Apache-2.0 许可，今年 9 月中旬才创建，两个多月迭代到了 v0.9.0。

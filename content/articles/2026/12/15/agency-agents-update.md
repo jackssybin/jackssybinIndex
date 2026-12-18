@@ -7,6 +7,10 @@ keywords: ["agency-agents", "AI Agent", "Claude Code", "Cursor", "Codex", "开�
 categories: ["开源实测"]
 tags: ["开源", "AI Agent", "实操", "Claude Code", "Cursor"]
 cover: "/images/agency-agents-update/01-update-delta.png"
+related:
+  - "/articles/2026/10/16/superpowers-agent-skills-methodology"
+  - "/articles/2026/10/27/openbot-local-multiagent-workspace"
+
 ---
 
 今年 7 月我写过一篇 [agency-agents 安装实测](/articles/2026/07/08/agency-agents-238-specialist-installer.html)，当时这个仓库提供 238 个带人格与工作流的 AI 专家，靠一份 install.sh 就能铺到 Claude Code、Cursor、Codex、Hermes 等 15 个工具里。五个月过去，它已经涨到 175631 星、28716 fork，是 GitHub 上体量最大的 agent 人格合集之一。这种高速增长的项目最容易「名不副实」，所以我重新克隆、在那台只有 1.9GB 内存的无头服务器上完整跑了一遍它的质量脚本。

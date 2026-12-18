@@ -7,6 +7,10 @@ categories: ["开源项目", "AI创作"]
 tags: ["开源", "AI试穿", "虚拟试衣", "Cloudflare", "隐私", "原生JS", "PWA", "图片生成", "MIT"]
 cover: "/images/posewear-ai-tryon/cover-zhihu.png"
 description: "atuizz/posewear（衣姿 PoseWear）是一个 MIT 协议的纯静态参考图库与浏览器 AI 试穿工作台，聚合姿势线稿、1439 个深度姿势、分类服装与 CC0 人像，每张附中英文提示词，用你自己的 OpenAI/Gemini/豆包 Seedream/自定义中转 API Key 直接在浏览器生成试穿图。本文基于源码实测：前端是无框架原生 JavaScript（app.js/studio.js 等仅千余行），Python 脚本负责构建缩略图、详情页、sitemap 与 CSP 头；重点拆解它的隐私设计——Key 只存 localStorage、默认直连厂商官方接口、可选的 /api/proxy 代理有同源校验+官方域名白名单+内网拦截+每 IP 限流四道闸，post.py 生成严格 CSP（connect-src 限定厂商、object-src none、frame-ancestors none）；以及 studio.js 里 NEUTRAL 双语正则如何把性感/比基尼等敏感词中性化成电商目录措辞以降低安全审核误拦截（且不绕过真正的违规审核）。同时如实说清仓库不含素材需自行下载数 GB、生成费用自理、OpenAI 审核最严、代码 MIT 但姿势服装图片版权归原作者 @giaaibusi 不可随意商用等边界。"
+related:
+  - "/articles/2026/11/23/ai-pose-gallery-zh"
+  - "/articles/2026/12/07/handraw-studio"
+
 ---
 
 AI 试穿类工具这两年不少，但大多数有两个共同的别扭之处：要么得注册账号、把照片和 API Key 交给别人的服务器；要么是套壳应用，背后做了什么你根本看不见。最近我看到一个反着来的小项目——纯静态、不要后端数据库、密钥全程留在你自己浏览器里。

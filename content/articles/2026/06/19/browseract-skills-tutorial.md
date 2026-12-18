@@ -9,6 +9,11 @@ topic: "AI Agent"
 topicSlug: "ai-agent"
 layout: article
 contentType: article
+related:
+  - "/articles/2026/06/22/browser-use-ai-browser-agent-tutorial.html"
+  - "/articles/2026/09/04/h4ckf0r0day-obscura-rust-headless-browser/"
+  - "/articles/2026/11/05/agent-desktop-computer-use"
+
 ---
 
 ![封面](/images/browseract-skills-tutorial/cover-zhihu.png)

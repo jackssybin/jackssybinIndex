@@ -7,6 +7,11 @@ categories: ["开源项目", "AI创作"]
 tags: ["开源", "Flutter", "Agent", "AI小说", "短剧", "本地优先", "BYOK", "无限画布", "3D导演", "AGPL"]
 cover: "/images/reveric-ai-native-studio/cover.png"
 description: "looplj/reveric（幻界）是一个 2026 年 10 月底才建仓、半个月涨到 724 Star 的 Agent Native 桌面创作工作台，用 Flutter/Dart 写成，代码规模约 75 万行、2064 个 Dart 文件，覆盖长篇小说、剧本改编到短剧/漫剧制片的完整链路。它的核心主张不是又一个 AI 聊天写作工具，而是本地优先（SQLite 存储）+ BYOK 自带 Key（直连 OpenAI/Anthropic/Gemini/DeepSeek/Seedance/H3 或自建网关）+ 一个能操作全部模块的智能体：智能体按需检索整部作品、直接在小说编辑器、剧本编辑器、无限画布、3D 导演台和 6 轨剪辑台里动手，而不是只给文本建议。本文基于仓库源码拆解它的五大工作台、agent 编排架构（orchestrator/subagent、工具审批、循环检测、hook 验证）、实体关系图谱、插件 SDK（reveric-plugin-sdk 独立 MIT）、设计纪律（反紫蓝渐变 SaaS 风、手稿优先），也说清 AGPL-3.0 双许可边界、它本质是模型编排层而非模型本身、以及 v0.8.x 极早期项目的现实。"
+related:
+  - "/articles/2026/11/10/yingce-ai-film-canvas"
+  - "/articles/2026/11/05/moyin-creator-ai-film"
+  - "/articles/2026/11/19/concat-video-editor"
+
 ---
 
 AI 写作工具这两年不缺新玩家，但绝大多数停在"对话框+文档"：你把人物小传复制进聊天窗口，AI 给一段建议，你再手动粘回文档。项目一大、设定一多，上下文就断了，AI 永远像个没读过你全稿的临时工。

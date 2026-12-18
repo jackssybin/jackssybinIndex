@@ -7,6 +7,10 @@ keywords: ["Mika", "手机Agent", "Android", "AI智能体", "无障碍", "comput
 categories: ["开源实测"]
 tags: ["开源", "AI Agent", "Android", "手机自动化", "MCP"]
 cover: "/images/mika/cover-zhihu.png"
+related:
+  - "/articles/2026/11/05/agent-desktop-computer-use"
+  - "/articles/2026/10/27/openbot-local-multiagent-workspace"
+
 ---
 
 电脑上的 computer use 你可能已经看腻了，但手机上真正能自己点开 App、刷群、下单、填表的开源智能体还很少见。这次读者让我看的 Mika，是一个 Android 上的 on-device AI 智能体：你说一句话，它在一个独立的后台屏幕里把整段任务做完，而你照常用自己的手机。它 10 月 29 日才创建，一个月左右拿到 10233 个 Star、2287 个 Fork，还冲上了 Trendshift Kotlin 日榜和周榜第一。

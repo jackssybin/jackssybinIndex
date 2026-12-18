@@ -7,6 +7,11 @@ categories: ["开源项目", "AI工具"]
 tags: ["开源", "Paperclip", "多智能体", "Agent编排", "Claude Code", "Codex", "AI治理", "MIT"]
 cover: "/images/paperclip-ai-agent-company/cover.png"
 description: "paperclipai/paperclip 是 2026 年 3 月建仓、八个月涨到 10.8 万 Star 的 MIT 开源项目：它不做 Agent，而是把 Claude Code、Codex、OpenClaw、Cursor、Gemini、OpenCode、Grok、Hermes 等一众 Agent 编排成一家有组织架构、预算、审批和 KPI 的「公司」。Node.js 服务端 + React 仪表盘，支持心跳唤醒、原子任务认领、成本预算硬停止、技能工作室、定时例行任务和多组织隔离。本文克隆仓库（1.2 万+文件、2700+ 已合并 PR）拆解它的四大支柱、控制平面架构、接入方式与自托管部署，也说明它和 OpenBot 这类桌面工作台的差别、6766 个 open issues 与默认遥测这些需要留意的地方。"
+related:
+  - "/articles/2026/10/27/openbot-local-multiagent-workspace"
+  - "/articles/2026/11/10/aperant-multi-agent-coding"
+  - "/articles/2026/11/25/ds-bot"
+
 ---
 
 如果你电脑上同时开着 20 个 Claude Code 终端，大概率会陷入一种很具体的混乱：这个在改登录，那个在写测试，第三个跑飞了循环在烧 token，重启电脑后一切归零，没人知道哪个窗口到底在干什么。

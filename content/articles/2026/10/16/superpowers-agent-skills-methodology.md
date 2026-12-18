@@ -9,6 +9,10 @@ categories: ["开源项目", "AI工具"]
 tags: ["开源", "Claude Code", "Agent Skill", "TDD", "工作流", "Hermes", "AI编程"]
 cover: "/images/superpowers-agent-skills-methodology/workflow.png"
 description: "obra/superpowers 是一年涨到 30 万 Star 的编码 Agent 方法论插件：15 个可组合 skill 加一个 SessionStart 钩子，强制 AI 先头脑风暴、再写规格与计划、用子 Agent 执行、TDD、评审。本文克隆 v7.0.0 源码、实跑启动钩子，拆解它的注入机制、七步工作流、跨 16 种 Agent 外壳的适配，以及那个反直觉的 94% PR 拒绝率。"
+related:
+  - "/articles/2026/12/15/agency-agents-update"
+  - "/articles/2026/11/10/aperant-multi-agent-coding"
+
 ---
 
 你给 Claude Code 或 Cursor 下一句「帮我做个待办应用」，它最常见的反应是什么？几秒沉默，然后开始疯狂写文件，半小时后甩给你一个能跑、但不是你想要的东西。你想要的它没问，你没说的它替你拍了板，测试？它说「建议补充」。这不是模型不够聪明——它太想立刻「动手帮忙」了，而软件工程里最贵的错误，恰恰都发生在动手之前。

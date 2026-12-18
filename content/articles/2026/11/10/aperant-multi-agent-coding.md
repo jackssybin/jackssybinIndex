@@ -9,6 +9,11 @@ categories: ["开源项目", "AI编程"]
 tags: ["开源", "Aperant", "Claude Code", "AI编程", "多智能体", "Electron", "git worktree", "AGPL", "自动化"]
 cover: "/images/aperant-multi-agent-coding/cover-zhihu.png"
 description: "AndyMik90/Aperant（前身 Auto Claude）是一个 1.46 万 Star 的自主多会话 AI 编码框架，以 Electron 40 + React 19 桌面应用形态，把 Claude Code CLI 编排成最多 12 个并行 agent 终端：每个任务在独立 git worktree 中规划、编码、自验证、智能合并，主分支保持只读安全。本文基于 1146 个 TS 文件、约 31.4 万行源码实测，拆解它的自主编码闭环（spec 规划→parallel-executor 并行→qa-loop 自验证→auto-merger 语义合并）、worktree 隔离机制、基于 libSQL 图数据库与五级 embedding 降级的记忆层、OS 沙箱/文件系统限制/命令白名单/secret-scanner 四层安全模型，也如实说清它的本质是 Claude Code 的工程化外壳而非新模型、强依赖 Claude Pro/Max 订阅、2.x 已进入维护模式且 3.0 在独立仓库推倒重构（PR 暂停、最近 release 停在 2026-03），以及 AGPL-3.0 的闭源 SaaS 商业授权边界。"
+related:
+  - "/articles/2026/10/27/openbot-local-multiagent-workspace"
+  - "/articles/2026/10/29/paperclip-ai-agent-company"
+  - "/articles/2026/10/16/superpowers-agent-skills-methodology"
+
 ---
 
 AI 编程工具这一年卷得厉害，但大多数产品的形态高度趋同：一个对话框，你提需求、它改代码、你 review。真正在"并行"和"自主"上动刀子的不多。今天这个项目选择了一个很硬核的方向——**让十几个 AI agent 同时在你的代码库里分头干活，还互不干扰、能自己测、自己合**。

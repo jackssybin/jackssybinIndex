@@ -7,6 +7,10 @@ keywords: ["Ghost-Downloader", "下载器", "多线程下载", "Range", "pytest"
 categories: ["开源实测"]
 tags: ["开源", "Python", "下载器", "实操", "pytest", "Qt"]
 cover: "/images/ghost-downloader-3-hands-on/cover-zhihu.png"
+related:
+  - "/articles/2026/11/28/ghost-downloader-3"
+  - "/articles/2026/10/04/res-downloader-proxy-sniffer"
+
 ---
 
 先说我做了什么、结果如何。这次我没有装 Ghost-Downloader-3 的图形界面，而是在一台没有显示器的 Linux 服务器上，把它的**真实下载引擎**跑了起来：用本地 HTTP 服务器喂给它一个 2MB 文件，分别用单线程和 8 线程下载，核对落盘文件的哈希，再把它仓库里的测试整套跑完。最终结果是——端到端下载两次的 sha256 与源文件完全一致，全量 **847 个 pytest 通过、10 个跳过、0 失败**。如果你只想判断要不要用，看这一段和文末"谁该用/谁先等等"就够；想自己复现，跟着第二、三节走；想了解它为什么这么设计，直接跳到第六节。

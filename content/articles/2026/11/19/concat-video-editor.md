@@ -7,6 +7,11 @@ categories: ["开源项目", "效率工具"]
 tags: ["开源", "视频剪辑", "Rust", "MCP", "本地优先", "AI", "FFmpeg", "AGPL"]
 cover: "/images/concat-video-editor/cover-zhihu.png"
 description: "jub0t/Concat 是一个 2026 年 8 月底才建仓、三个月冲到 1.87 万 Star 的开源视频编辑器，AGPL-3.0 协议，用 Rust 写成，覆盖 macOS/Windows/Linux/Android/iOS 五平台、26 种语言，主打无水印、无账号、无订阅、素材从不上传的本地优先体验。本文基于仓库源码实测：它由 18 个 crate 组成单一 Cargo workspace、276 个 Rust 源文件约 18.9 万行，Slint+Skia 做界面、FFmpeg 7 做媒体引擎，187 个测试文件把关；22 个 AI 模型（RVM 抠像、ISNet/SAM 分割、Real-ESRGAN 超分、Chatterbox/Kokoro 语音合成与声音克隆、Whisper 转写、Spleeter 人声分离）不打进安装包而是按需下载、sha256 校验、镜像到自有 release，下载后完全离线。重点拆解它最有差异化的设计：内置 MCP 服务器（concat --mcp）让 Claude 等 Agent 通过 40 余个工具像人一样操作时间线，支持 window/headless 双模式、工程锁防双写、家目录沙箱，并提供 JSON-RPC 与源码编译可得的 gRPC/CLI；同时如实说清它仍是 v0.2.x beta、Windows 未签名会触发 SmartScreen、本地模型吃算力、以及 AGPL-3.0 强 copyleft 对闭源商用和 SaaS 二次开发的授权要求。"
+related:
+  - "/articles/2026/11/08/reveric-ai-native-studio"
+  - "/articles/2026/11/10/yingce-ai-film-canvas"
+  - "/articles/2026/11/05/moyin-creator-ai-film"
+
 ---
 
 视频剪辑软件长期是付费订阅的天下：Premiere、Final Cut、剪映专业版各有壁垒，而近几年打着"AI 剪辑"旗号的在线工具又普遍要求注册、上传素材、成品带水印。最近有个叫 [Concat](https://github.com/jub0t/Concat) 的开源项目反着来——完全免费、本地运行、素材从不上传，还把一个 MCP 服务器内置进了编辑器，让 AI Agent 能直接操作时间线。

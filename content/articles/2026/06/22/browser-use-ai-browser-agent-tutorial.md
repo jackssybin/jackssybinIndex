@@ -9,6 +9,11 @@ topic: "AI、Agent 与本地模型"
 topicSlug: "ai-agent"
 layout: article
 contentType: article
+related:
+  - "/articles/2026/09/22/jev-ultrafast-browser-agent-7-seconds-deep-dive"
+  - "/articles/2026/06/19/browseract-skills-tutorial.html"
+  - "/articles/2026/11/05/mediacrawler-architecture-teardown"
+
 ---
 # Browser Use：让 AI 真的打开网页、点击按钮、填写表单
 

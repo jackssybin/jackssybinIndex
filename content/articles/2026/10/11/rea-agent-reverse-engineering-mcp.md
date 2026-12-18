@@ -7,6 +7,10 @@ categories: ["开源项目", "AI工具"]
 tags: ["开源", "逆向工程", "MCP", "Agent", "Electron", "Ghidra", "安全工具"]
 cover: "/images/rea-agent-reverse-engineering-mcp/rea-architecture.png"
 description: "REA（morluto/rea）是一个 8.3 万 Star 的 MCP 服务，把 Hopper、Ghidra、JADX、浏览器等逆向工具统一接到 Claude Code、Codex、Hermes 等 17 种 AI Agent 上。本文克隆源码、读架构，并在本机用真实的 Electron 小工程跑通静态分析，拆解它的证据契约、能力边界与适用人群。"
+related:
+  - "/articles/2026/11/30/craft-anything"
+  - "/articles/2026/11/05/agent-desktop-computer-use"
+
 ---
 
 看到竞品 App 里一个做得好的功能，想弄清原理再自己实现一个，传统路径是什么？解包、拖进 Hopper 或 Ghidra、搜字符串、追交叉引用，再在反编译窗口和笔记之间来回切换，几天就过去了。如果这个过程能直接交给 AI Agent——但不是让模型「猜」，而是让它调用真正的反汇编引擎、每一句结论都附上函数地址和源码行号呢？
