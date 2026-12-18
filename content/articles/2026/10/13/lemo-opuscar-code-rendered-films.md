@@ -7,6 +7,11 @@ categories: ["开源项目", "AI视频"]
 tags: ["开源", "Claude Code", "AI视频", "Canvas", "动画", "Agent Skill", "程序化生成"]
 cover: "/images/lemo-opuscar-code-rendered-films/style-grid.png"
 description: "Lemo-Opuscar 是 Lemomo 开源的 Claude Code 电影工作室：43 种影片风格每种都带一支纯代码成片，画面是 window.render(t) 确定性函数，Playwright 逐帧截图，TTS 配音、采样器配乐、ffmpeg 标准化混音。本文克隆仓库通读 DIRECTOR/TECHNIQUE 与 core/ 源码，讲清它的机制、上手成本与能力边界。"
+related:
+  - "/articles/2026/09/28/anything2explainer/"
+  - "/articles/2026/12/02/stickman-video-director/"
+  - "/articles/2026/11/03/charles-video-maker/"
+
 ---
 
 2026 年想做一支动画短片，默认路径已经变成了打开视频生成模型、抽卡、再抽卡。可真正做过内容的人都知道那种别扭：同样一句提示词，两次出片人物长得不一样；想要 30 秒就得分段生成再祈祷接缝别崩；画面里的文字基本靠运气；想复用同一个角色拍系列片，更是玄学。更不用说训练数据授权那笔一直没算清的账。

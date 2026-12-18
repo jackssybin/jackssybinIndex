@@ -9,6 +9,11 @@ topic: "AI、Agent 与本地工具"
 topicSlug: "ai-agent"
 layout: article
 contentType: article
+related:
+  - "/articles/2026/06/19/browseract-skills-tutorial/"
+  - "/articles/2026/06/22/browser-use-ai-browser-agent-tutorial/"
+  - "/articles/2026/11/05/agent-desktop-computer-use/"
+
 ---
 # harness-anything：让 AI Agent 操控 WPS、Zotero 和设计软件
 

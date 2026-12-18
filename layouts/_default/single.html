@@ -30,7 +30,16 @@
         </footer>
       {{ end }}
 
+      {{/* 编辑推荐：front matter related 配置路径时优先使用，未配置则回退自动 Related（A2 2026-12） */}}
       {{ $related := where (.Site.RegularPages.Related .) "Section" "articles" | first 6 }}
+      {{ with .Params.related }}
+        {{ $manual := slice }}
+        {{ range . }}
+          {{ $p := site.GetPage . }}
+          {{ if $p }}{{ $manual = $manual | append $p }}{{ end }}
+        {{ end }}
+        {{ if $manual }}{{ $related = first 6 $manual }}{{ end }}
+      {{ end }}
       {{ if $related }}
       <section class="related-posts">
         <h3>推荐阅读</h3>

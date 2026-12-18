@@ -24,6 +24,14 @@
         {{ end }}
 
         {{ $related := where (.Site.RegularPages.Related .) "Params.contentType" "article" | first 6 }}
+        {{ with .Params.related }}
+          {{ $manual := slice }}
+          {{ range . }}
+            {{ $p := site.GetPage . }}
+            {{ if $p }}{{ $manual = $manual | append $p }}{{ end }}
+          {{ end }}
+          {{ if $manual }}{{ $related = first 6 $manual }}{{ end }}
+        {{ end }}
         {{ if $related }}
         <section class="related-posts">
           <h3>推荐阅读</h3>

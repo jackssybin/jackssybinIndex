@@ -10,6 +10,11 @@ topicSlug: "open-source-tools"
 layout: article
 contentType: article
 draft: false
+related:
+  - "/articles/2026/07/03/archify-agent-skill-diagram-generator/"
+  - "/articles/2026/09/16/obscura-rust-rendering-engine-deep-dive/"
+  - "/articles/2026/09/12/jellyfish-ai-short-drama-studio-source-deep-dive/"
+
 ---
 # diagram-design：让 AI 画的图第一次不像 AI 画的
 

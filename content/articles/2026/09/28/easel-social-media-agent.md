@@ -7,6 +7,11 @@ categories: ["AI工具", "开源项目", "AI Agent"]
 tags: ["AI", "开源", "AI Agent", "社交媒体", "内容创作", "OpenClaw", "自动化"]
 cover: "/images/easel-social-media-agent/brand.png"
 description: "浙江大学与北京大学开源的社媒内容工作台 Easel，基于 OpenClaw 提供 114 个可执行技能，覆盖发现、策划、创作、发布、归因五层闭环，支持小红书、抖音、知乎等 7 个平台直发，Apache-2.0 协议。"
+related:
+  - "/articles/2026/09/22/helpwriting-local-ai-content-workbench-deep-dive/"
+  - "/articles/2026/11/19/concat-video-editor/"
+  - "/articles/2026/07/31/ai-comic-workbench/"
+
 ---
 
 一个人做社媒，最耗人的从来不是"写一条文案"。

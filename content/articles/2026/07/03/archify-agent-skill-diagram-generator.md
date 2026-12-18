@@ -9,6 +9,11 @@ topic: "AI 工具"
 topicSlug: "ai-tools"
 layout: article
 contentType: article
+related:
+  - "/articles/2026/09/06/cathrynlavery-diagram-design-editorial-diagrams/"
+  - "/articles/2026/11/13/papermorph/"
+  - "/articles/2026/06/25/skill-zoo-ai-skills-manager/"
+
 ---
 
 ![封面](/images/archify-agent-skill-diagram-generator/cover-zhihu.png)

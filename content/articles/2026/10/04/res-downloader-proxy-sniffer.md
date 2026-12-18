@@ -7,6 +7,11 @@ categories: ["开源项目", "效率工具"]
 tags: ["开源", "视频号", "资源下载", "代理抓包", "MITM", "Go", "Wails", "m3u8"]
 cover: "/images/res-downloader-proxy-sniffer/architecture.png"
 description: "res-downloader（爱享素材下载器）是 GitHub 上 20.4k Star 的开源资源嗅探下载器，支持视频号、小程序、抖音、快手、小红书、m3u8、直播流。本文基于源码拆解其 MITM 代理 + 规则筛选 + 插件化处理的实现机制，给出完整使用步骤、证书风险提示与谁该用/谁该等的判断。"
+related:
+  - "/articles/2026/12/02/ghost-downloader-3-hands-on/"
+  - "/articles/2026/11/28/ghost-downloader-3/"
+  - "/articles/2026/11/03/charles-video-maker/"
+
 ---
 
 刷视频号时看到一条想存档的采访，小红书里有个教程想离线反复看，小程序里买的课想在电脑上留一份——打开 App 找了一圈，没有任何「保存」按钮。这类需求每天都有，但平台们默契地不给入口。
