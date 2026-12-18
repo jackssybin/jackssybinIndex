@@ -1,10 +1,10 @@
 {
   "version": 1,
   "site": "jackssybin.cn",
-  "lastRunAt": "2026-12-17T06:50:35.630Z",
+  "lastRunAt": "2026-12-18T02:03:10.239Z",
   "daily": {
-    "date": "2026-12-17",
-    "pushed": 8
+    "date": "2026-12-18",
+    "pushed": 2
   },
   "urls": {
     "https://jackssybin.cn/articles/2026/06/07/ai-ming-xing-gong-si-pai-dui-shang-shi-pu-tong-ren-zui-gai-jing-ti-shen-me.html": {
@@ -703,9 +703,9 @@
       "pushedAt": "2026-10-06T07:04:24.194Z"
     },
     "https://jackssybin.cn/articles/2026/06/27/mediacrawler-multi-platform-crawler-tutorial.html": {
-      "pushes": 1,
-      "lastmod": "2026-08-14T13:26:30+08:00",
-      "pushedAt": "2026-10-06T07:04:24.194Z"
+      "pushes": 2,
+      "lastmod": "2026-06-27T16:00:00+08:00",
+      "pushedAt": "2026-12-18T02:03:10.239Z"
     },
     "https://jackssybin.cn/articles/2026/06/27/openmontage-ai-video-studio.html": {
       "pushes": 2,
@@ -1068,9 +1068,9 @@
       "pushedAt": "2026-10-15T05:27:35.471Z"
     },
     "https://jackssybin.cn/articles/2026/06/20/harness-anything-ai-control-hub.html": {
-      "pushes": 1,
-      "lastmod": "2026-06-20T09:43:42+08:00",
-      "pushedAt": "2026-10-15T05:27:35.471Z"
+      "pushes": 2,
+      "lastmod": "2026-06-20T00:00:00+08:00",
+      "pushedAt": "2026-12-18T02:03:10.239Z"
     },
     "https://jackssybin.cn/articles/2026/06/20/headroom-ai-context-compression.html": {
       "pushes": 1,
@@ -2222,11 +2222,6 @@
   },
   "history": [
     {
-      "date": "2026-10-18",
-      "pushed": 8,
-      "source": "daily"
-    },
-    {
       "date": "2026-10-19",
       "pushed": 8,
       "source": "daily"
@@ -2670,6 +2665,11 @@
       "date": "2026-12-17",
       "pushed": 7,
       "source": "daily"
+    },
+    {
+      "date": "2026-12-18",
+      "pushed": 2,
+      "source": "changed"
     }
   ]
 }
