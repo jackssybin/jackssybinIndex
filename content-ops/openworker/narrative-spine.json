@@ -1,0 +1,27 @@
+{
+  "pain": "AI 助手一旦能读文件、跑命令、连 Slack/GitHub，用户就面临两难：逐次批准太累，放开自动执行又怕它误删、越权或被提示词注入利用。",
+  "usual_workflow_gap": "聊天机器人只会给建议，不能在本机执行；全自动 coding agent 能动手，但权限、审计、隔离和无人值守审批往往散落在配置或外部插件里。",
+  "mechanism": "OpenWorker 把桌面办公 agent、Rust harness SDK 和 WorkerBots 分成三条产品线；桌面 Python 后端以硬底线、渐进授权、reviewer 自动审查、工具调用审计和 OpenShell/平台沙箱构成治理层，模型与连接器由用户选择。",
+  "evidence": [
+    "GitHub API：andrewyng/openworker，MIT，约 2.38 万 star、3379 fork、514 open issues，语言标注 Rust；版本 0.3.4。",
+    "隔离 HOME 与工作区运行 openworker version/--help/machine status 正常；server --check 返回 ok；本地 8799 服务启动。",
+    "对照实验：/v1/health 按设计免 token 且只给最小状态；/v1/sessions 无 token 401、携带 sidecar token 200 且 sessions 为空。",
+    "后端首次全量 pytest：6030 passed、66 skipped、1 failed。唯一失败为 HOME=/root 时路径显示把 /root 缩写为 ~，测试期待绝对路径；授权返回值本身正确。HOME=/tmp/ow-home 后 test_run_cli.py 34 项全过。",
+    "TypeScript SDK：npm ci 后 npm test，构建成功，32 项测试全过。",
+    "官方文档与源码：Mode 枚举、OpenShell 挂载/网络/密钥边界、本地模型接入和桌面平台说明均已核对。"
+  ],
+  "hands_on_task_loop": {
+    "input": "空目录 /tmp/ow-work、隔离 HOME=/tmp/ow-home、本地端口 8799；不使用真实笔记、账号、模型密钥或付费 API。",
+    "steps": [
+      "python3.11 -m venv .venv 并安装 .[messaging,dev,bedrock]",
+      "openworker version 与 machine status --json",
+      "python -m coworker.server.run --cwd /tmp/ow-work --port 8799 --check",
+      "启动服务，分别请求 /v1/health 和 /v1/sessions，对照有无 X-OpenWorker-Token"
+    ],
+    "real_output": "CLI 0.3.4；--check=ok；health=status ok；sessions 无 token HTTP 401，有 token HTTP 200 且 []。",
+    "verification": "后端与 SDK 测试、HTTP 鉴权对照、源码中的 tokenless_paths 与权限模式定义。",
+    "boundary": "未调用付费/云端模型，未完成会议纪要到 brief.md 的端到端生成，未安装 macOS/Windows 桌面 App，未配置 OpenShell 或第三方连接器，未验证 Slack 委派和语音。",
+    "rollback": "停止本地服务，删除隔离 HOME、工作区与临时 venv；不触碰真实 ~/.hermes 或用户文件。"
+  },
+  "judgment": "适合重视权限可见性、想自带模型并把 agent 接入现有工具的个人和团队，也适合用 Rust/TypeScript SDK 开发受控 agent 应用。仍需等待桌面 beta 打磨、核实各连接器与平台支持，并自行评估云端模型的数据边界；不要把 local-first、auto-approve 或 OpenShell 当成绝对安全保证。"
+}
