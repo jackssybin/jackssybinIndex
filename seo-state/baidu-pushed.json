@@ -1,10 +1,10 @@
 {
   "version": 1,
   "site": "jackssybin.cn",
-  "lastRunAt": "2026-12-18T02:16:24.296Z",
+  "lastRunAt": "2026-12-18T03:26:14.416Z",
   "daily": {
     "date": "2026-12-18",
-    "pushed": 3
+    "pushed": 6
   },
   "urls": {
     "https://jackssybin.cn/articles/2026/06/07/ai-ming-xing-gong-si-pai-dui-shang-shi-pu-tong-ren-zui-gai-jing-ti-shen-me.html": {
@@ -678,9 +678,9 @@
       "pushedAt": "2026-10-05T06:28:21.261Z"
     },
     "https://jackssybin.cn/articles/2026/06/19/browseract-skills-tutorial.html": {
-      "pushes": 1,
-      "lastmod": "2026-08-14T13:26:30+08:00",
-      "pushedAt": "2026-10-05T06:28:21.261Z"
+      "pushes": 2,
+      "lastmod": "2026-06-19T18:00:00+08:00",
+      "pushedAt": "2026-12-18T03:26:14.416Z"
     },
     "https://jackssybin.cn/articles/2026/06/24/avoid-ai-writing-agent-skill-tutorial.html": {
       "pushes": 1,
@@ -758,9 +758,9 @@
       "pushedAt": "2026-10-07T06:45:02.194Z"
     },
     "https://jackssybin.cn/articles/2026/07/08/ai-job-search-claude-code-career-workbench.html": {
-      "pushes": 1,
-      "lastmod": "2026-08-14T13:26:30+08:00",
-      "pushedAt": "2026-10-07T06:45:02.194Z"
+      "pushes": 2,
+      "lastmod": "2026-07-08T13:00:00+08:00",
+      "pushedAt": "2026-12-18T03:26:14.416Z"
     },
     "https://jackssybin.cn/articles/2026/07/10/cowart-codex-tldraw-native-canvas-widget.html": {
       "pushes": 1,
@@ -1043,9 +1043,9 @@
       "pushedAt": "2026-10-14T05:40:43.609Z"
     },
     "https://jackssybin.cn/articles/2026/06/22/browser-use-ai-browser-agent-tutorial.html": {
-      "pushes": 1,
-      "lastmod": "2026-06-22T23:38:46+08:00",
-      "pushedAt": "2026-10-14T05:40:43.609Z"
+      "pushes": 2,
+      "lastmod": "2026-06-22T00:00:00+08:00",
+      "pushedAt": "2026-12-18T03:26:14.416Z"
     },
     "https://jackssybin.cn/articles/2026/06/22/revfactory-harness-agent-team-factory.html": {
       "pushes": 1,
@@ -2227,11 +2227,6 @@
   },
   "history": [
     {
-      "date": "2026-10-20",
-      "pushed": 8,
-      "source": "daily"
-    },
-    {
       "date": "2026-10-21",
       "pushed": 8,
       "source": "daily"
@@ -2674,6 +2669,11 @@
     {
       "date": "2026-12-18",
       "pushed": 1,
+      "source": "changed"
+    },
+    {
+      "date": "2026-12-18",
+      "pushed": 3,
       "source": "changed"
     }
   ]
