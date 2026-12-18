@@ -1,10 +1,10 @@
 {
   "version": 1,
   "site": "jackssybin.cn",
-  "lastRunAt": "2026-12-18T03:26:14.416Z",
+  "lastRunAt": "2026-12-18T06:04:19.415Z",
   "daily": {
     "date": "2026-12-18",
-    "pushed": 6
+    "pushed": 8
   },
   "urls": {
     "https://jackssybin.cn/articles/2026/06/07/ai-ming-xing-gong-si-pai-dui-shang-shi-pu-tong-ren-zui-gai-jing-ti-shen-me.html": {
@@ -1213,9 +1213,9 @@
       "pushedAt": "2026-10-19T05:31:54.078Z"
     },
     "https://jackssybin.cn/about.html": {
-      "pushes": 2,
-      "lastmod": "2026-11-22T01:54:21+08:00",
-      "pushedAt": "2026-11-21T17:58:53.739Z"
+      "pushes": 3,
+      "lastmod": "2026-12-18T06:02:28.878303822Z",
+      "pushedAt": "2026-12-18T06:04:19.415Z"
     },
     "https://jackssybin.cn/articles/2019/07/31/1564568923421.html": {
       "pushes": 2,
@@ -2068,9 +2068,9 @@
       "pushedAt": "2026-11-26T09:03:57.617Z"
     },
     "https://jackssybin.cn/services/": {
-      "pushes": 1,
-      "lastmod": "2026-11-22T01:25:07+08:00",
-      "pushedAt": "2026-11-21T17:34:22.020Z"
+      "pushes": 2,
+      "lastmod": "2026-12-18T06:02:28.878263982Z",
+      "pushedAt": "2026-12-18T06:04:19.415Z"
     },
     "https://jackssybin.cn/articles/2026/11/23/socratic-tutor/": {
       "pushes": 2,
@@ -2226,11 +2226,6 @@
     }
   },
   "history": [
-    {
-      "date": "2026-10-21",
-      "pushed": 8,
-      "source": "daily"
-    },
     {
       "date": "2026-10-22",
       "pushed": 8,
@@ -2675,6 +2670,11 @@
       "date": "2026-12-18",
       "pushed": 3,
       "source": "changed"
+    },
+    {
+      "date": "2026-12-18",
+      "pushed": 2,
+      "source": "daily"
     }
   ]
 }
