@@ -1,10 +1,10 @@
 {
   "version": 1,
   "site": "jackssybin.cn",
-  "lastRunAt": "2026-12-18T02:03:10.239Z",
+  "lastRunAt": "2026-12-18T02:16:24.296Z",
   "daily": {
     "date": "2026-12-18",
-    "pushed": 2
+    "pushed": 3
   },
   "urls": {
     "https://jackssybin.cn/articles/2026/06/07/ai-ming-xing-gong-si-pai-dui-shang-shi-pu-tong-ren-zui-gai-jing-ti-shen-me.html": {
@@ -2218,14 +2218,14 @@
     "https://jackssybin.cn/articles/2026/12/17/cinecode/": {
       "pushes": 1,
       "pushedAt": "2026-12-17T06:29:15.866Z"
+    },
+    "https://jackssybin.cn/articles/2026/12/18/openworker/": {
+      "pushes": 1,
+      "lastmod": "2026-12-18T09:55:00+08:00",
+      "pushedAt": "2026-12-18T02:16:24.296Z"
     }
   },
   "history": [
-    {
-      "date": "2026-10-19",
-      "pushed": 8,
-      "source": "daily"
-    },
     {
       "date": "2026-10-20",
       "pushed": 8,
@@ -2669,6 +2669,11 @@
     {
       "date": "2026-12-18",
       "pushed": 2,
+      "source": "changed"
+    },
+    {
+      "date": "2026-12-18",
+      "pushed": 1,
       "source": "changed"
     }
   ]
