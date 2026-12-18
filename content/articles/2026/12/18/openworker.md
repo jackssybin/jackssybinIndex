@@ -111,7 +111,7 @@ HOME=/root，TMPDIR 位于 /root 下：该用例失败
 HOME=/tmp/ow-home，其余不变：同一用例通过
 ```
 
-随后在 `HOME=/tmp/ow-home`、`TMPDIR=/tmp` 下重跑整个 `tests/test_run_cli.py`，**34 项全部通过**。因此这次失败更像测试对 home 路径显示的假设，而不是目录批准逻辑失效。CI 使用的 runner home 与 `/tmp` 布局和这台机器不同，不能把这个红色失败直接写成项目核心功能损坏，也不能假装首轮全绿。
+随后在 `HOME=/tmp/ow-home`、`TMPDIR=/tmp` 下重跑整个 `tests/test_run_cli.py`，**34 项全部通过**。为了排除单文件重跑的偶然性，我又在这一环境执行了一次完整测试，最终 **6031 passed、66 skipped、0 failed，退出码 0**，用时约 9 分 22 秒。首轮那个失败与 home 路径显示有关的判断由此得到进一步支持；它不是目录授权逻辑失效，也不是全量套件在所有机器上都必然出现的问题。
 
 SDK 侧的验证更简单。进入 `harness/typescript-sdk`，执行 `npm ci && npm test`，TypeScript 构建成功，**32 项测试全部通过，0 失败、0 跳过**。这些测试覆盖配置、传输、输出、mailroom 等模块，但不等于真实模型端到端对话。
 
