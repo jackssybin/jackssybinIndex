@@ -1,0 +1,41 @@
+<p>编程 Agent 的完成声明一直缺少可靠度量。它说测试通过，可能只覆盖了顺利路径；它说按钮可用，可能没有在真实页面点过；它总结修复内容，也可能来自上下文记忆而不是保存的证据。100x Engineer Skill 约 8132 星，尝试把 brief、构建、风险验证、第二模型评审、截图和报告串成一条可复查的流程。</p>
+<p>我在隔离环境运行了它的属性检查器、突变实验、完整测试和安装初始化。结论是：它最有价值的部分不是“形式化验证”这个标签，而是要求检查先在植入错误上失败，并把验证范围和未完成项保留下来。</p>
+<h2>它不是一个更大的提示词，而是技能包加 CLI</h2>
+<p>100x 由十余个 <code>SKILL.md</code> 入口和一个 Node CLI 组成，支持 Claude Code、Codex、Cursor、OpenCode、Windsurf 等工具。普通运行从 <code>/100x-setup</code> 和 <code>/100x</code> 开始；<code>100x-mockup</code> 用于约 15 分钟的原型预览，但会跳过独立评审；<code>100x-status</code>、<code>100x-continue</code>、<code>100x-judge</code> 等分别负责状态、续跑和评审。</p>
+<p>CLI 负责提示词检查、时钟、端口、截图、验证账本、评审进程和报告。运行记录写入 <code>.100x/</code>，长期检查与覆盖关系写入 <code>verify/</code>。这意味着它既要读取项目，也会以你的权限执行项目命令。安装器则会在 home 下创建 <code>~/.100x</code>、<code>~/.agents/skills</code> 链接和 <code>~/.local/bin/100x</code>。</p>
+<img class="content_image" src="https://picx.zhimg.com/v2-1e76f0784c1f5a4eca7617b255df9ad0.png">
+<p>完整运行可能持续数小时，每轮打磨和评审都会消耗模型额度。它更适合值得反复验证的复杂功能，而不是所有小改动的默认外壳。</p>
+<h2>六种性质与“小模型”的边界</h2>
+<p>100x 没有声称能证明整个应用。它把关键逻辑切成小块，为每块建立显式状态模型，再调用项目自己的真实函数。</p>
+<p>六类性质包括状态、迁移、前置条件、后置条件、不变量和活性。以支付为例，状态可能有订单总额、已付金额和退款金额；迁移包括支付、发货、取消和退款；前置条件说明什么状态允许支付；后置条件要求支付后金额与状态如何变化；不变量限制金额不能为负；活性则讨论有效订单最终能否在公平调度下完成。</p>
+<img class="content_image" src="https://pic1.zhimg.com/v2-26d61995b579e356b31ca3ed0f8a87ec.png">
+<p>这种方法的优势是把“必须正确”改写成可以被反例推翻的句子。它的局限同样明确：</p>
+<p>第一，守卫只对实际列出的输入值生效，因此工具会检查是否尝试了零、负数、小数和越界值，但列表本身仍由人编写。</p>
+<p>第二，<code>pinned</code> 检查某个变化字段是否缺少约束时采用抽样，并非穷尽所有可能值。</p>
+<p>第三，状态空间搜索触及上限后会标记 <code>BOUNDED</code>，此时不能据此判定活性成立。</p>
+<p>第四，模型和整结果测试是互补关系。模型没有写出的业务规则，例如“支付金额必须是正整数”或“拆股不应显示为暴跌”，不会自动进入证明范围。</p>
+<h2>一个可复现的突变实验</h2>
+<p>仓库自带订单检查器。我先运行原版：</p>
+<pre lang="bash"><code>node skills/100x/assets/property-checker.mjs</code></pre>
+<p>退出码为 0，支付守卫、后置条件、参数值、死锁、覆盖和活性检查通过。随后只在临时副本中删除 <code>pay</code> 实现的 <code>!Number.isInteger(amount) ||</code>，保留模型前置条件不变。</p>
+<p>副本以退出码 1 结束，并报告 <code>guard:pay</code>：模型禁止 <code>pay(1.5)</code>，实现却接受了它，状态中出现 <code>paid:1.5</code>，复现路径为 <code>Steps: pay(1.5)</code>。</p>
+<img class="content_image" src="https://picx.zhimg.com/v2-6a42baa501a0ee5c152d705aca1287a9.png">
+<p>这个实验对应 Issue 26 的教训。旧检查器没有尝试小数，因此同样的缺陷可能一路通过；当前示例把 <code>0.5</code>、<code>1.5</code> 等输入纳入参数列表后才能发现它。这里的 <code>FAIL guard:pay</code> 指守卫与模型不一致，不是支付操作本身失败。</p>
+<p>进一步运行 <code>node --test test/property-checker-strength.test.mjs</code>，39 项测试全部通过。套件包含同一组 95 个植入缺陷的新旧对照：0.1.4 捕获 77 个，当前版本捕获 95 个。官方文档同时提醒，新版作者已经知道旧版的 18 个存活突变，所以这个结果证明已知缺口被关闭，不能外推成对未知缺陷的检出率。</p>
+<p>这也是它与普通“测试全绿”叙事最大的区别：检查器本身也要接受突变测试。对使用者来说，下一步应在自己的项目里运行 <code>100x verify mutate</code>，逐个阅读存活的突变，而不是只看示例的 95/95。</p>
+<h2>安装、初始化与全量测试</h2>
+<p>我在 Node 22.22.0 下执行 <code>npm ci &amp;&amp; npm test</code>，结果为 1192 项测试、1145 通过、47 跳过、0 失败，耗时约 1012 秒。<code>node bin/100x.mjs validate</code> 返回 <code>validate ok</code>。跳过项与环境或可选依赖有关。</p>
+<p>安装使用隔离的 HOME 和 X100_HOME，避免修改真实 <code>~/.agents</code>。<code>install.sh --dry-run</code> 与实际安装均成功，13 个技能入口和 <code>unslop-text</code> 链接被创建，CLI 与配置目录生成。doctor 为 21/24，警告包括未选择评审模型、未找到 Playwright 和 PATH 提示。</p>
+<p>在空项目中，<code>100x init</code> 成功生成 <code>.100x/</code>、<code>project.md</code>、<code>decisions.tsv</code>、<code>STATE.md</code> 并初始化 git；<code>100x status</code> 显示 Stage 0 Open、运行未完成。由于目录为空，stack 尚未识别。</p>
+<p>这些结果说明 CLI、安装链接、项目骨架和属性检查器在本机可运行，但不代表一次完整 Agent 交付已经成功。</p>
+<img class="content_image" src="https://picx.zhimg.com/v2-cd2bc8b75b232d76c636db04a5da09a2.png">
+<h2>它在 AI 编程工具中的位置</h2>
+<p>Claude Code、Codex 等工具本身已经能写代码、运行测试和调用浏览器。100x 并没有替代这些底层 Agent，而是在其上增加一套更固定的交付规程和证据格式。它更接近“给 Agent 使用的验证与评审操作系统”，而不是另一个代码补全工具。</p>
+<p>与单纯的提示词模板相比，它的差异在 CLI、状态文件、验证账本、截图和突变测试；与传统属性测试框架相比，它又包含模型评审、UI 检查、报告和多轮运行流程。代价是更重的配置、更多模型调用和更长的运行时间。</p>
+<p>因此，是否采用主要取决于任务失败成本。金额、日期、权限、导入导出等边界较多的功能，值得把关键规则形式化并保留证据；一次性原型、简单文案或低风险页面，完整流水线可能得不偿失。</p>
+<img class="content_image" src="https://picx.zhimg.com/v2-facd430a2b5089791cf2d6f97855b1a6.jpg">
+<h2>结论</h2>
+<p>100x 适合愿意为复杂功能投入多轮验证、希望审查 Agent 决策与证据的开发者和小团队。它不适合被理解成“一键证明生产级正确”的工具，也不适合在不受信任的仓库里不加检查地执行验证命令。</p>
+<p>本次没有运行 <code>/100x</code> 完整模型流水线，没有调用构建或评审模型，没有安装 Playwright，也没有生成真实项目报告。Windows/macOS、自动部署和长时间无人值守运行均未复现。</p>
+<p>它最值得借鉴的是对绿色结果的怀疑：一个检查只有在植入错误时确实失败，才有资格暂时被信任。至于需求是否完整、模型是否准确、未尝试的输入是否安全，仍然需要人负责。</p>
+<p>#AI编程 #ClaudeCode #形式化验证 #软件测试 #开源项目</p>

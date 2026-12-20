@@ -1,0 +1,10 @@
+node property-checker original: exit 0
+pass  guard:pay. 104 enabled and refused cases agree with the implementation, every refusal an error, exhaustive
+pass  post:pay. 6 transitions checked, exhaustive
+pass  values:pay. tried [-1,0,0.5,1,1.5,2,3,4]
+pass  live:every-started-order-settles. holds from 12 states under strong fairness, exhaustive
+pass  live:a-cancelled-order-is-refunded. holds from 6 states under strong fairness, exhaustive
+mutant (integer guard removed): exit 1
+FAIL  guard:pay. the model forbids pay(1.5) but the implementation accepted it and changed the state to {"total":3,"status":"open","paid":1.5,"refunded":0} (and 2 more). Steps: pay(1.5).
+strength suite: 39 pass; includes 95/95 and 77/95 assertions
+full npm test: 1192 tests / 1145 pass / 47 skipped / 0 fail

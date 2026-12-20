@@ -1,0 +1,29 @@
+{
+  "pain": "编程 Agent 能生成界面和代码，却常在最后 10% 翻车：按钮没反应、边界输入崩溃、摘要与实际检查不符；开发者还要反复追问和人工复测。",
+  "usual_gap": "普通提示词只要求“测试一下”，测试需求、输入值、拒绝语义、后置条件和证据保存仍靠模型自觉；代码一变，旧测试是否覆盖新实现也不清楚。",
+  "mechanism": "100x 是安装到编程 Agent 中的技能包加 Node CLI：把 brief、构建、风险点验证、第二模型评审、截图和 REPORT 串成流程；property-checker 用显式状态模型调用真实函数，ledger 记录规则与代码覆盖，突变测试再检验检查器本身。",
+  "evidence": {
+    "repo": "GitHub API 8132 star、556 fork、MIT、JavaScript，v0.1.9，13 个 SKILL.md 入口；仓库介绍称作者为前 Cursor 工程师，该身份未独立核实。",
+    "install": "隔离 HOME/X100_HOME 下 install.sh --dry-run 与实际安装均 EXIT=0；13 个技能及 unslop-text 链接、~/.100x、~/.local/bin/100x 生成；doctor 21/24，警告含 PATH/judge/Playwright；未写真实 ~/.agents。",
+    "init": "空目录 100x init EXIT=0，生成 .100x、project.md、decisions.tsv、STATE.md，并初始化 git；status 显示 Stage 0 Open。",
+    "validate": "node bin/100x.mjs validate 输出 validate ok，EXIT=0。",
+    "full_tests": "npm ci 后 npm test：1192 tests，1145 pass，47 skipped，0 fail，约 1011.8 秒，EXIT=0。",
+    "strength": "node --test test/property-checker-strength.test.mjs：39 tests 全过；包含同一组 95 个植入缺陷下 0.1.4 捕获 77、当前版本捕获 95 的断言。",
+    "mutation": "原版 property-checker 全 pass、EXIT=0；只删除 pay 实现里的 !Number.isInteger(amount) || 后，副本 EXIT=1，FAIL guard:pay，明确指出模型禁止 pay(1.5) 而实现接受，状态 paid=1.5，Steps: pay(1.5)。"
+  },
+  "task_loop": {
+    "input": "仓库自带订单状态机与 pay 函数，初始 total=3；未使用真实业务数据或模型额度。",
+    "steps": [
+      "node skills/100x/assets/property-checker.mjs",
+      "复制 checker 到 /tmp，仅删除 pay 实现中的整数检查，模型 pre 不变",
+      "node /tmp/100x-mutation/checker-mutated.mjs",
+      "运行强度测试与全量 npm test",
+      "隔离 HOME 安装并在空项目执行 100x init/status"
+    ],
+    "output": "原版通过；突变版准确失败并给出最短复现路径；强度与全量测试通过；安装和初始化产物经文件列表与 status 核实。",
+    "verification": "退出码、FAIL 行、paid=1.5 状态、测试计数、文件路径和 CLI status；原始日志摘要保存 verification-evidence.txt。",
+    "boundary": "未运行 /100x 完整模型流水线，未调用构建/评审模型，未安装 Playwright/Chromium，未生成真实项目 REPORT.html，未验证数小时运行、第二模型评审、截图、部署或 Windows/macOS；未做完整安全审计。",
+    "rollback": "删除 /tmp 克隆、/tmp/100x-home、/tmp/100x-demo、/tmp/100x-mutation；未修改用户真实技能目录。"
+  },
+  "judgment": "适合已经使用 Claude Code/Codex/Cursor 等、愿意为复杂功能付出多轮模型额度并希望留下验证证据的开发者；不适合把它当成“一键保证生产级正确”或所有小改动的默认流程。95/95 只说明已知的 18 个旧漏洞被补上，不代表未尝试的缺陷也能抓住；模型规约遗漏、抽样、BOUNDED 和应用整体行为仍是边界。"
+}
