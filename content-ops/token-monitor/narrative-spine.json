@@ -1,0 +1,16 @@
+{
+ "pain":"同时使用 Claude Code、Codex、Cursor、Hermes 等工具后，Token、缓存、成本、套餐重置和不同设备的用量散落在各处；只看供应商账单很难定位到工具、模型、项目和会话。",
+ "usual":"单一工具自带的用量页只覆盖自己；通用 API 网关统计不到订阅版 CLI 和本地日志；手工汇总又无法处理缓存 Token、模型定价、会话清理与多设备重复 ID。",
+ "mechanism":"Token Monitor 在每台设备本地扫描 transcript、SQLite 和供应商缓存，经 tokscale 等解析形成统一周期账本；桌面 Widget 或 headless Agent 展示，可选 Node/桌面/Cloudflare Hub 通过 SSE 汇总设备摘要，明细和标题有独立隐私开关。",
+ "evidence":{
+  "repo":"GitHub API 4817 star、458 fork、159 open issues、MIT、JavaScript；v0.110.0，Node >=22.22.0；README 宣称 57+ 工具，功能段仍见 44+ 旧表述。",
+  "fixture":"隔离 HOME/CODEX_HOME，写入两份完全虚构 Codex rollout 与固定 token_count；模型 gpt-5.2-codex、项目 fake-project；未读取真实会话。",
+  "timezone":"首次 preview EXIT=1：--bucket-timezone requires valid IANA timezone；/etc/localtime 指向 Asia/Beijing（非有效 IANA）。进程设置 TZ=Asia/Shanghai 后成功，未改系统时区。",
+  "preview":"EXIT=0；today totalTokens=400、cacheReadTokens=80、outputTokens=100；models gpt-5.2-codex=400、projects fake-project=400；两个 session 分别 140 和 260。costUsd=0 且定价刷新失败，明确不能解读为免费。",
+  "hub":"本地 Node Hub 127.0.0.1:17421，健康检查 200，/api/devices 无密钥 401；agent once EXIT=0；带 Bearer secret 查询确认 fake-test-device 注册，today/month/allTime 均 400/80/100。密钥只存临时文件，未输出。",
+  "typecheck":"npm run typecheck EXIT=0。",
+  "tests":"首次全量 npm test --test-concurrency=2：13233 tests、13210 pass、3 fail、20 skipped，约 503 秒。失败为 MiMo 缓存打开次数 3!==1 与两个 Hermes Nous 登录路径；当前机器 HERMES_HOME=/root/.hermes。env -u HERMES_HOME、HOME=/tmp/tm-test-home 后两个失败文件 19/19 通过，包括 MiMo。干净环境全量复跑结果待最终记录。"
+ },
+ "boundary":"未验证桌面 GUI、真实供应商额度/Cookie/API Key、公网与多设备真实主机、iOS Widget、Cloudflare Worker、CSV 导出、真实成本价格和长时间常驻；未做安全审计。",
+ "judgment":"适合多工具/多设备且重视本地数据的开发者；先 preview 核对扫描器、模型、成本和时区，再接 Hub。不要把估算 API 成本当订阅账单，不要把 $0 当免费，也不要让两个采集器重复扫描同一数据。"
+}
