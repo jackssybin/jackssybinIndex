@@ -1,0 +1,7 @@
+{
+ "pain":"视频生成模型可以产出动态画面，但角色一致性、动作可控性、镜头修改和逐帧审查仍不稳定；一句话成片往往难以定位是哪一个动作、背景或镜头出了问题。",
+ "mechanism":"lemo-animi 把生成任务拆成导演方案、角色/动作/背景生图、透明素材切片与锚点、代码逐帧合成、配乐拟音、本地审片台。图像模型负责材质与造型，代码负责时间、运镜和修改。八种风格包固定提示词、光线、机位、声音。",
+ "evidence":{"repo":"GitHub 684 star、74 fork、0 open issues；Python；插件 v0.1.5；仓库最后提交 2026-11-23；LICENSE=CC BY-NC 4.0，不是 MIT/Apache；个人创作者有条件免费变现，客户接单与商用需授权。","environment":"已有 ffmpeg/ffprobe/zsh；独立 Python 3.11 venv 安装 pillow/numpy/opencv-headless/scipy/soundfile/soxr；未运行完整 setup.sh，未下载约1.4GB乐器采样和0.97GB抠图模型。","init":"init_film.py 4秒被拒，提示故事长度14–120秒；改为14秒成功，创建3镜头、168 drawings、sound.json和tools/film.py；初始 lint all passed。","render":"测试仅将本地渲染覆盖为640×360，其他流程未改；tools/film.py RENDER_EXIT=0，out/local-smoke.mp4，14.000秒、24fps、336帧；无音轨。","quality":"animi.py styles 列出8风格；stylecheck 全部通过；有效 slots 的 sheet8 prompt 生成2314字节；selfcheck EXIT=0、too dark none，生成帧/切点接触表；liveness 警告2.75秒起6.83秒和10.50秒起3.42秒几乎不动。","review":"review.py add 成功，复制MP4/shots、生成shot图和WebM及review.html；未启动30分钟等待、未提交修改意见。","caveat":"内置占位角色/背景没有全部进入MISSING，因此输出到out/<name>.mp4且未带-draft；不能只凭out路径或MP4判断正式素材完整。此为本机模板实测现象，未断言上游bug。"},
+ "boundary":"未调用Codex/生图模型，未验证角色一致性、八种材质真实效果、完整配乐/旁白、官方1080p/40秒成片、审片意见回改、macOS/Windows、完整安装器、商业授权法律解释。官方样片和截图来自仓库。",
+ "judgment":"适合已有可用生图账号、能接受数小时制作与多轮审片、追求定格材质和可控修改的Codex/Claude用户；不适合寻找完全免费离线一键成片、商用授权未解决或希望快速出短视频的人。"
+}

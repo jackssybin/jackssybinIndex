@@ -1,0 +1,18 @@
+lemo-animi local verification (2026-12-21)
+Repository: https://github.com/lemomo-ai/lemo-animi
+Plugin: 0.1.5; GitHub API 684 stars / 74 forks; last commit 2026-11-23; license CC BY-NC 4.0.
+Environment: Python 3.11.6 venv /tmp/lemo-venv; ffmpeg/ffprobe/zsh present; no image-model call.
+Not run: full setup.sh, instrument samples (~1.4GB), optional matting model (~0.97GB), edge-tts.
+
+init_film.py 4s: rejected, story length must be 14-120 seconds.
+init_film.py 14s: exit 0; 3 shots / 168 drawings; sound.json and tools/film.py created.
+film.py lint: all passed (structural lint; not image completeness or story quality).
+Local test-only override: W,H=640,360; animation logic unchanged.
+film.py render: exit 0; out/local-smoke.mp4; ffprobe 640x360, 24/1, 336 frames, 14.000s, no audio mix.
+animi.py styles: 8 styles listed; stylecheck all passed.
+sheet8 prompt from test slots: exit 0, 2314 bytes.
+selfcheck.py: exit 0; too dark: none; work/selfcheck_frames.jpg and selfcheck_cuts.jpg produced.
+liveness warnings: from 2.75s 6.83s nearly still; from 10.50s 3.42s nearly still.
+review.py add: exit 0; review.html, review/smoke-v1/local-smoke.mp4, .webm, shots and shot jpg created.
+Not tested: review wait/notes/reply/v2, real generated images, score, narration, official 1080p film, desktop OS installs.
+Note: built-in placeholder plates/cells did not all set animi.MISSING; MP4 landed in out/ without -draft. Verify src and production log before treating any MP4 as final.
