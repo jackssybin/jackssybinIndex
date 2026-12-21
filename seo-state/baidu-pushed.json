@@ -1,10 +1,10 @@
 {
   "version": 1,
   "site": "jackssybin.cn",
-  "lastRunAt": "2026-12-21T06:09:47.778Z",
+  "lastRunAt": "2026-12-21T06:41:36.599Z",
   "daily": {
     "date": "2026-12-21",
-    "pushed": 1
+    "pushed": 8
   },
   "urls": {
     "https://jackssybin.cn/articles/2026/06/07/ai-ming-xing-gong-si-pai-dui-shang-shi-pu-tong-ren-zui-gai-jing-ti-shen-me.html": {
@@ -283,9 +283,9 @@
       "pushedAt": "2026-12-20T05:50:56.130Z"
     },
     "https://jackssybin.cn/articles/2026/08/02/gcc-quan-mian-ju-jue-ai-dai-ma-wo-que-jue-de-zhe-bu-zou-de-te-bie-cong-ming.html": {
-      "pushes": 1,
-      "lastmod": "2026-09-18T22:38:30+08:00",
-      "pushedAt": "2026-09-25T05:38:13.621Z"
+      "pushes": 2,
+      "lastmod": "2026-08-02T00:00:00Z",
+      "pushedAt": "2026-12-21T06:41:36.599Z"
     },
     "https://jackssybin.cn/articles/2026/08/03/ai-ju-tou-lian-ming-hu-yu-kong-zhi-yan-fa-bie-zhi-kan-an-quan-kan-kan-pai-zhuo.html": {
       "pushes": 2,
@@ -803,14 +803,14 @@
       "pushedAt": "2026-10-08T06:52:30.069Z"
     },
     "https://jackssybin.cn/articles/2026/07/31/ai-comic-workbench.html": {
-      "pushes": 1,
-      "lastmod": "2026-08-14T13:26:30+08:00",
-      "pushedAt": "2026-10-08T06:52:30.069Z"
+      "pushes": 2,
+      "lastmod": "2026-07-31T15:30:00+08:00",
+      "pushedAt": "2026-12-21T06:41:36.599Z"
     },
     "https://jackssybin.cn/articles/2026/08/01/auto-redbook-skills-xiaohongshu-ai.html": {
-      "pushes": 1,
-      "lastmod": "2026-08-14T13:26:30+08:00",
-      "pushedAt": "2026-10-09T07:01:34.202Z"
+      "pushes": 2,
+      "lastmod": "2026-08-01T00:00:00+08:00",
+      "pushedAt": "2026-12-21T06:41:36.599Z"
     },
     "https://jackssybin.cn/netty/part1-basics/1-netty.html": {
       "pushes": 1,
@@ -1003,9 +1003,9 @@
       "pushedAt": "2026-10-13T07:16:50.110Z"
     },
     "https://jackssybin.cn/articles/2026/07/31/microsoft-ai-for-beginners.html": {
-      "pushes": 2,
-      "lastmod": "2026-11-02T15:44:22+08:00",
-      "pushedAt": "2026-11-03T05:32:56.137Z"
+      "pushes": 3,
+      "lastmod": "2026-07-31T12:00:00+08:00",
+      "pushedAt": "2026-12-21T06:41:36.599Z"
     },
     "https://jackssybin.cn/articles/2026/08/08/monkeycode-ai-dev-platform.html": {
       "pushes": 2,
@@ -1213,9 +1213,9 @@
       "pushedAt": "2026-10-19T05:31:54.078Z"
     },
     "https://jackssybin.cn/about.html": {
-      "pushes": 5,
-      "lastmod": "2026-12-20T05:49:26.25793587Z",
-      "pushedAt": "2026-12-20T05:50:56.130Z"
+      "pushes": 6,
+      "lastmod": "2026-12-21T06:39:39.245428893Z",
+      "pushedAt": "2026-12-21T06:41:36.599Z"
     },
     "https://jackssybin.cn/articles/2019/07/31/1564568923421.html": {
       "pushes": 2,
@@ -2068,9 +2068,9 @@
       "pushedAt": "2026-11-26T09:03:57.617Z"
     },
     "https://jackssybin.cn/services/": {
-      "pushes": 4,
-      "lastmod": "2026-12-20T05:49:26.257884854Z",
-      "pushedAt": "2026-12-20T05:50:56.130Z"
+      "pushes": 5,
+      "lastmod": "2026-12-21T06:39:39.245383234Z",
+      "pushedAt": "2026-12-21T06:41:36.599Z"
     },
     "https://jackssybin.cn/articles/2026/11/23/socratic-tutor/": {
       "pushes": 2,
@@ -2228,14 +2228,14 @@
       "pushes": 1,
       "lastmod": "2026-12-21T14:04:00+08:00",
       "pushedAt": "2026-12-21T06:09:47.778Z"
+    },
+    "https://jackssybin.cn/articles/2026/12/20/100x-engineer-skill/": {
+      "pushes": 1,
+      "lastmod": "2026-12-20T15:26:00+08:00",
+      "pushedAt": "2026-12-21T06:41:36.599Z"
     }
   },
   "history": [
-    {
-      "date": "2026-10-25",
-      "pushed": 8,
-      "source": "daily"
-    },
     {
       "date": "2026-10-26",
       "pushed": 8,
@@ -2680,6 +2680,11 @@
       "date": "2026-12-21",
       "pushed": 1,
       "source": "changed"
+    },
+    {
+      "date": "2026-12-21",
+      "pushed": 7,
+      "source": "daily"
     }
   ]
 }
