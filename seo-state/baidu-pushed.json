@@ -1,10 +1,10 @@
 {
   "version": 1,
   "site": "jackssybin.cn",
-  "lastRunAt": "2026-12-20T05:50:56.130Z",
+  "lastRunAt": "2026-12-21T06:09:47.778Z",
   "daily": {
-    "date": "2026-12-20",
-    "pushed": 8
+    "date": "2026-12-21",
+    "pushed": 1
   },
   "urls": {
     "https://jackssybin.cn/articles/2026/06/07/ai-ming-xing-gong-si-pai-dui-shang-shi-pu-tong-ren-zui-gai-jing-ti-shen-me.html": {
@@ -2223,14 +2223,14 @@
       "pushes": 1,
       "lastmod": "2026-12-18T09:55:00+08:00",
       "pushedAt": "2026-12-18T02:16:24.296Z"
+    },
+    "https://jackssybin.cn/articles/2026/12/21/token-monitor/": {
+      "pushes": 1,
+      "lastmod": "2026-12-21T14:04:00+08:00",
+      "pushedAt": "2026-12-21T06:09:47.778Z"
     }
   },
   "history": [
-    {
-      "date": "2026-10-24",
-      "pushed": 8,
-      "source": "daily"
-    },
     {
       "date": "2026-10-25",
       "pushed": 8,
@@ -2675,6 +2675,11 @@
       "date": "2026-12-20",
       "pushed": 8,
       "source": "daily"
+    },
+    {
+      "date": "2026-12-21",
+      "pushed": 1,
+      "source": "changed"
     }
   ]
 }
