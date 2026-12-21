@@ -1,5 +1,5 @@
 ---
-title: "不用视频模型生成画面，这个684星插件让Codex一格一格拍出定格动画"
+title: "不用视频模型也能做定格动画？lemo-animi让Codex逐格拍摄"
 date: 2026-12-21T19:43:00+08:00
 slug: lemo-animi
 description: "实测 lemomo-ai/lemo-animi：684 星、插件 v0.1.5，用 Codex/Claude Code 生成角色与动作表，再由 Python/OpenCV 逐帧合成黏土、纸艺、铁皮等八种定格风格。未调用付费生图模型，使用模板占位素材完成 14 秒、640×360、24fps、336 帧无音轨测试片；init/lint/render、8 风格检查、sheet8 提示词、selfcheck 与 review 登记通过。liveness 仍警告两段长时间近乎静止，证明自动检查不能替代逐帧审阅。讲清 20–60 秒制作所需生图数量、约 1.7GB 首次环境、Codex/Claude 安装、审片台和 CC BY-NC 4.0 商用边界。未验证真实生图、完整配乐、1080p 成片和意见回改。"
