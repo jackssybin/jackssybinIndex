@@ -1,6 +1,26 @@
 {
   "allArticles": [
     {
+      "title": "几个AI编程工具一起烧Token，我用这份假账单跑通了多设备监控",
+      "url": "/articles/2026/12/21/token-monitor/",
+      "type": "blog",
+      "date": "2026-12-21",
+      "description": "实测 4817 星的 Token Monitor v0.110.0：本地优先的 Claude Code、Codex、Hermes 等 57+ AI 编程工具用量、成本、额度和多设备同步面板。用两份完全虚构的 Codex 会话跑通 agent preview 与本地 Node Hub：400 Token、80 缓存读取、100 输出，once 上报后今日/本月/总计一致；无密钥设备接口 401、健康检查 200。记录 Asia/Beijing 非有效 IANA 导致 bucket-timezone 的坑与 TZ=Asia/Shanghai 修复。typecheck 通过；首轮 13233 项测试 13210 通过/3 失败/20 跳过，隔离 HERMES_HOME 后相关 19 项全过，干净环境全量复跑 13213 通过/20 跳过/0 失败。未测桌面 GUI、真实额度、公网同步和 iOS 小组件。",
+      "excerpt": "实测 4817 星的 Token Monitor v0.110.0：本地优先的 Claude Code、Codex、Hermes 等 57+ AI 编程工具用量、成本、额度和多设备同步面板。用两份完全虚构的 Codex 会话跑通 agent preview 与本地 Node Hub：400 Token、80 缓存读取、100 输出，once 上报后今日/本月/总计一致；无密钥设备接口 401、健康检查 200。记录 Asia/Beijing 非有效 IANA 导致 bucket-timezone 的坑与 TZ=Asia/Shanghai 修复。typecheck 通过；首轮 13233 项测试 13210 通过/3 失败/20 跳过，隔离 HERMES_HOME 后相关 19 项全过，干净环境全量复跑 13213 通过/20 跳过/0 失败。未测桌面 GUI、真实额度、公网同步和 iOS 小组件。",
+      "topic": "",
+      "topicSlug": "",
+      "series": "",
+      "tags": [
+        "AI 编程",
+        "Token",
+        "成本监控",
+        "开源",
+        "自托管"
+      ],
+      "priority": 0,
+      "content": "同时开着 Claude Code、Codex、Hermes，偶尔再用 Cursor，月底最让人困惑的不是某一次调用花了多少 Token，而是这些数字分散在不同工具、不同机器和不同账单里。订阅额度、API 成本、缓存命中和会话消耗，也经常被混成一个「用量」。 Token Monitor 想把这些数据收拢到一块看板。它在 GitHub 上约 4817 星、458 fork，采用 MIT 协议，当前仓库版本为 0.110.0。桌面端覆盖 macOS、Windows 和 Linux，另有 headless Agent、Node Hub、npm CLI 与 Cloudflare Worker，适合没有图形界面的服务器。 我没有拿你的真实会话做展示，而是构造了两份完全虚构的 Codex 日志，在隔离 HOME 中跑通「本地扫描 → JSON 预览 → 一次上报 → Hub 查询」。这篇会给出具体数字，也会说明为什么成本栏的 $0 不能当成免费。 一、它到底统计什么，数据又发到哪里 Token Monitor 的数据源不止一种。Claude Code、Codex、OpenCode、Hermes 等工具主要读取本机会话 transcript 或 SQLite；Cursor 等可能读取账号层级的缓存导出；额度视图则可能需要供应商 API、Cookie 或登录状态。README 宣称支持 57+ 工具，但功能介绍段还保留着「44+」的旧表述，实际支持项应以文档表格和你安装版本的扫描结果为准。 用量维度包括输入、输出、缓存读取/写入、推理 Token、模型、项目、会话和设备。成本是按模型价格估算的 API 价值，不是订阅套餐的实际扣款。额度则是另一套数据：5 小时、每周、月度、credits 或余额窗口，取决于具体供应商是否支持。 多设备架构也不复杂：每台设备的 Agent 或桌面端扫描自己的数据，再把周期摘要发送到 Hub。Hub 可以是桌面内置服务、长期开机机器上的 Node Hub，也可以是 Cloudflare Worker，通过 SSE 推送更新。单设备使用时不需要 Hub。 隐私上要分开看。提示词、回复、源代码和会话明细默认留在本机，不会因为打开会话视图就自动同步；但 Token 数字、估算成本、项目名、设备与部分会话元数据会进入同步摘要。会话标题同步默认关闭，需要 Hub 允许且 Agent 同意。额度查询所需的 Cookie/API Key 更应单独评估，最好使用专用、低权限凭据。 二、构造两份假会话，preview 先算出 400 Token 为了避免读取真实项目，我在临时 HOME 下建立了两个 Codex rollout 文件，模型写成 gpt 5.2 codex，项目目录统一为 /tmp/fake project。两份记录分别包含： 注意这里的 total tokens 按输入加输出记录，分别是 140 和 260，所以总计是 400 ，而不是再把缓存和推理字段重复加一遍。 运行预览： 第一次并没有成功，而是报： 检查后发现，这台机器的 /etc/localtime 指向 Asia/Beijing。它不是有效的 IANA 时区名称，常见的正确写法是 Asia/Shanghai。我没有修改系统时区，只给当前进程加上： 随后退出码为 0，JSON 摘要中的关键值为： 两个会话、模型和项目归属也能分别找到。这说明扫描、解析、按日期分桶和项目识别确实跑通了，而不是只启动了一个空界面。 不过结果里的 costUsd 是 0，同时日志出现定价刷新失败并保留缓存价格。这个 0 只表示当前没有可用价格或未完成计价，不能解释成这次调用免费。官方也用 + ? 表示未计入定价的 Token，核对账单时要特别留意。 三、再跑一次本地 Hub，验证设备不是只注册成功 接着我在 127.0.0.1:17421 启动临时 Node Hub，数据库放在 /tmp，共享密钥由随机数生成并只保存在临时文件中。 未携带密钥请求 /api/devices 返回 401 ，而 /api/health 返回 200 和 ok: true。这与文档一致：健康检查保持公开，其他数据接口在配置密钥后需要鉴权。 然后执行一次上报： 退出码为 0。携带 Authorization: Bearer … 查询 Hub，可以看到 fake test device，其 periods.today、periods.month 和 periods.allTime 都是： 这一步验证的是「摘要确实到达 Hub 并进入设备周期数据」。我没有验证真实多主机、公网 TLS、Cloudflare Worker 或 iOS 小组件；本地回环成功不等于这些部署形态都已复现。 四、测试很多，但要说明 3 个失败及对照 项目测试规模超出我的预期。首次运行： 共记录 13233 项测试，13210 通过、3 失败、20 跳过 ，约 503 秒，退出码 1；npm run typecheck 则一次通过。 3 个失败分别是： MiMo 账户元数据测试：无关 Settings 读取打开健康存储的次数为 3，断言期待 1。 两个 Hermes Nous 登录路径测试：期待 ok 或共享登录内容，实际为 no..."
+    },
+    {
       "title": "AI说做完的按钮没反应？100x把测试、审查和证据报告串成了一条流水线",
       "url": "/articles/2026/12/20/100x-engineer-skill/",
       "type": "blog",
@@ -6395,6 +6415,26 @@
   ],
   "articles": [
     {
+      "title": "几个AI编程工具一起烧Token，我用这份假账单跑通了多设备监控",
+      "url": "/articles/2026/12/21/token-monitor/",
+      "type": "blog",
+      "date": "2026-12-21",
+      "description": "实测 4817 星的 Token Monitor v0.110.0：本地优先的 Claude Code、Codex、Hermes 等 57+ AI 编程工具用量、成本、额度和多设备同步面板。用两份完全虚构的 Codex 会话跑通 agent preview 与本地 Node Hub：400 Token、80 缓存读取、100 输出，once 上报后今日/本月/总计一致；无密钥设备接口 401、健康检查 200。记录 Asia/Beijing 非有效 IANA 导致 bucket-timezone 的坑与 TZ=Asia/Shanghai 修复。typecheck 通过；首轮 13233 项测试 13210 通过/3 失败/20 跳过，隔离 HERMES_HOME 后相关 19 项全过，干净环境全量复跑 13213 通过/20 跳过/0 失败。未测桌面 GUI、真实额度、公网同步和 iOS 小组件。",
+      "excerpt": "实测 4817 星的 Token Monitor v0.110.0：本地优先的 Claude Code、Codex、Hermes 等 57+ AI 编程工具用量、成本、额度和多设备同步面板。用两份完全虚构的 Codex 会话跑通 agent preview 与本地 Node Hub：400 Token、80 缓存读取、100 输出，once 上报后今日/本月/总计一致；无密钥设备接口 401、健康检查 200。记录 Asia/Beijing 非有效 IANA 导致 bucket-timezone 的坑与 TZ=Asia/Shanghai 修复。typecheck 通过；首轮 13233 项测试 13210 通过/3 失败/20 跳过，隔离 HERMES_HOME 后相关 19 项全过，干净环境全量复跑 13213 通过/20 跳过/0 失败。未测桌面 GUI、真实额度、公网同步和 iOS 小组件。",
+      "topic": "",
+      "topicSlug": "",
+      "series": "",
+      "tags": [
+        "AI 编程",
+        "Token",
+        "成本监控",
+        "开源",
+        "自托管"
+      ],
+      "priority": 0,
+      "content": "同时开着 Claude Code、Codex、Hermes，偶尔再用 Cursor，月底最让人困惑的不是某一次调用花了多少 Token，而是这些数字分散在不同工具、不同机器和不同账单里。订阅额度、API 成本、缓存命中和会话消耗，也经常被混成一个「用量」。 Token Monitor 想把这些数据收拢到一块看板。它在 GitHub 上约 4817 星、458 fork，采用 MIT 协议，当前仓库版本为 0.110.0。桌面端覆盖 macOS、Windows 和 Linux，另有 headless Agent、Node Hub、npm CLI 与 Cloudflare Worker，适合没有图形界面的服务器。 我没有拿你的真实会话做展示，而是构造了两份完全虚构的 Codex 日志，在隔离 HOME 中跑通「本地扫描 → JSON 预览 → 一次上报 → Hub 查询」。这篇会给出具体数字，也会说明为什么成本栏的 $0 不能当成免费。 一、它到底统计什么，数据又发到哪里 Token Monitor 的数据源不止一种。Claude Code、Codex、OpenCode、Hermes 等工具主要读取本机会话 transcript 或 SQLite；Cursor 等可能读取账号层级的缓存导出；额度视图则可能需要供应商 API、Cookie 或登录状态。README 宣称支持 57+ 工具，但功能介绍段还保留着「44+」的旧表述，实际支持项应以文档表格和你安装版本的扫描结果为准。 用量维度包括输入、输出、缓存读取/写入、推理 Token、模型、项目、会话和设备。成本是按模型价格估算的 API 价值，不是订阅套餐的实际扣款。额度则是另一套数据：5 小时、每周、月度、credits 或余额窗口，取决于具体供应商是否支持。 多设备架构也不复杂：每台设备的 Agent 或桌面端扫描自己的数据，再把周期摘要发送到 Hub。Hub 可以是桌面内置服务、长期开机机器上的 Node Hub，也可以是 Cloudflare Worker，通过 SSE 推送更新。单设备使用时不需要 Hub。 隐私上要分开看。提示词、回复、源代码和会话明细默认留在本机，不会因为打开会话视图就自动同步；但 Token 数字、估算成本、项目名、设备与部分会话元数据会进入同步摘要。会话标题同步默认关闭，需要 Hub 允许且 Agent 同意。额度查询所需的 Cookie/API Key 更应单独评估，最好使用专用、低权限凭据。 二、构造两份假会话，preview 先算出 400 Token 为了避免读取真实项目，我在临时 HOME 下建立了两个 Codex rollout 文件，模型写成 gpt 5.2 codex，项目目录统一为 /tmp/fake project。两份记录分别包含： 注意这里的 total tokens 按输入加输出记录，分别是 140 和 260，所以总计是 400 ，而不是再把缓存和推理字段重复加一遍。 运行预览： 第一次并没有成功，而是报： 检查后发现，这台机器的 /etc/localtime 指向 Asia/Beijing。它不是有效的 IANA 时区名称，常见的正确写法是 Asia/Shanghai。我没有修改系统时区，只给当前进程加上： 随后退出码为 0，JSON 摘要中的关键值为： 两个会话、模型和项目归属也能分别找到。这说明扫描、解析、按日期分桶和项目识别确实跑通了，而不是只启动了一个空界面。 不过结果里的 costUsd 是 0，同时日志出现定价刷新失败并保留缓存价格。这个 0 只表示当前没有可用价格或未完成计价，不能解释成这次调用免费。官方也用 + ? 表示未计入定价的 Token，核对账单时要特别留意。 三、再跑一次本地 Hub，验证设备不是只注册成功 接着我在 127.0.0.1:17421 启动临时 Node Hub，数据库放在 /tmp，共享密钥由随机数生成并只保存在临时文件中。 未携带密钥请求 /api/devices 返回 401 ，而 /api/health 返回 200 和 ok: true。这与文档一致：健康检查保持公开，其他数据接口在配置密钥后需要鉴权。 然后执行一次上报： 退出码为 0。携带 Authorization: Bearer … 查询 Hub，可以看到 fake test device，其 periods.today、periods.month 和 periods.allTime 都是： 这一步验证的是「摘要确实到达 Hub 并进入设备周期数据」。我没有验证真实多主机、公网 TLS、Cloudflare Worker 或 iOS 小组件；本地回环成功不等于这些部署形态都已复现。 四、测试很多，但要说明 3 个失败及对照 项目测试规模超出我的预期。首次运行： 共记录 13233 项测试，13210 通过、3 失败、20 跳过 ，约 503 秒，退出码 1；npm run typecheck 则一次通过。 3 个失败分别是： MiMo 账户元数据测试：无关 Settings 读取打开健康存储的次数为 3，断言期待 1。 两个 Hermes Nous 登录路径测试：期待 ok 或共享登录内容，实际为 no..."
+    },
+    {
       "title": "AI说做完的按钮没反应？100x把测试、审查和证据报告串成了一条流水线",
       "url": "/articles/2026/12/20/100x-engineer-skill/",
       "type": "blog",
@@ -6787,30 +6827,29 @@
       ],
       "priority": 0,
       "content": "如果你用 AI 画过图，一定熟悉这种挫败感：同一句\"画一只可爱的猫，文艺一点\"，今天出图是治愈水彩，明天就变成了僵硬的 3D 卡通。问题不在模型，而在\"可爱\"\"文艺\"\"高级感\"这些词根本无法稳定传达一种确定的视觉风格。这次读者让我看的 handraw style，正是冲着这个痛点来的——它把模糊的画风描述，变成了一套带编号、带参考图、带中英双语提示词的标准化资产库。 项目目前 8372 个 Star、988 个 Fork，由作者 yang0 一人维护、累计 195 次提交，已经发到 v1.9.14，还上了 HelloGitHub 推荐。我把整个仓库克隆下来逐个文件核验，结论先说：它的内容资产确实扎实且自洽，但我也实跑脚本发现了一个真实的测试维护瑕疵。需要提醒的是，GitHub 把它的主语言标成 HTML，容易让人误以为是个软件项目，其实它本质是一个\"提示词工程资产库 + 离线画廊 + AI Skill 封装\"。 它解决的核心问题：把玄学变成编号 AI 生图最大的不稳定来源是风格描述。普通玩法有两种：要么口头描述，\"可爱一点、松弛一点、有杂志感\"，全靠运气，同一个人都复现不出上一张的味道；要么去网上收藏零散的提示词合集，但那些合集通常只有文字没有参考图、堆在文档里难以检索、风格版式配色彼此割裂，也很少更新。 handraw style 的做法是给每一种视觉风格分配一个唯一编号。你不需要记住任何专业术语，只要在图鉴里挑中一个编号，再告诉它你想画的主题，它就输出一段经过实测、可直接粘到生图工具里的中英双语提示词。这样\"风格\"就从一个无法言传的形容词，变成了一个可选择、可组合、可复现、可在团队内对齐的工程参数。它的官方一句话概括很准确：不会描述画风、排不好版面构图，就选个编号，一键生成有辨识度的提示词。 四类编号化资产，我逐一核对了数量 我没有直接照抄 README 的宣传数字，而是把本地文件、图鉴 Markdown 和离线画廊 HTML 里的数据分别统计交叉验证。 第一类是手绘与写实风格，实际 372 个 ，编号 001 到 372，同时用 FA 到 FI 九个新分类组织（FA 国际社论幽默、FB 到 FH 各类手绘插画、FI 现代实景与写实摄影）。这里有个文档滞后的小问题：README 正文还写着\"001–365 种风格\"，但实际已经扩到 372，MANIFEST 和文件系统才是最新口径。配套图片方面，每个编号都有单图，另有四宫格 grid 参考图，我数到 individual 目录下 372 张单图加 36 张四宫格共 408 张，全仓 webp 总数 677 个。 第二类是排版图型，170 个 ，这个数字文档和实际完全一致，细分为 71 种漫画分镜（SB）、38 种数据信息图（IG）、24 种电商图型（EC）、24 种社媒卡（SC）和 13 种 IP 设计（IP）。 第三类是 36 个经典单色主题色 ，C 01 到 C 36，包括克莱因蓝、鼠尾草绿、爱马仕橙、佩恩灰这类有名字、有基调的颜色。 第四类是 16 个明暗影调 （TONES，T 01 到 T 16），控制高调低调等摄影阶调。我在画廊 HTML 里解析内嵌 JSON，得到的正是 372/170/36/16，四类资产在三处来源里全部对得上。 三种用法，从零基础到专业设计 它把使用门槛分成了三层。最友好的是 智能推荐模式 ：你完全不用查图鉴，直接说\"帮我生成猫咪在窗台晒太阳的治愈插画，风格和主题色你帮我选\"，Skill 会自动理解情绪氛围，匹配最契合的风格加配色，还会附上为什么这么配的理由；如果你只给了风格没给颜色，它也会自动补一个最搭的主题色。 进阶的是 精准指定模式 ：翻开 STYLES、LAYOUTS、COLORS 三个图鉴看图选编号，比如\"图型 SC 001、风格 FB 006、主题色 C 01，主题：秋天的第一杯奶茶\"，风格、版式、颜色自由组合，产出带完整限定条件的双语提示词。最高阶的是 AI 海报模式 ：只给一个\"秋分\"这样的主题，它按主题、场景、受众、内容密度、情感、主题色、editorial 风格、画风这 8 大设计字段输出结构化提示词，并附加图文一体的排版指导，直接喂给 GPT Image 这类模型就能产出带书法标题、印章、留白的节气海报。整个库还支持纯图模式（纯插画）和图文模式（字画一体构图）切换。 内容资产也能像软件一样工程化 这是我认为这个单人项目最被低估的地方。它不是一堆散装 Markdown，而是做了完整的工程封装。仓库里有 15 个职责单一的子 Skill：主提示词库 handdraw style prompter、海报生成器、IP 形象设计、文章封面设计器、长文配图规划、情侣婚纱摄影编排、跨媒介风格融合，还有一组导入器支持把个人画风、外部风格甚至 X 推文导入编号体系，外加社区发布和商业分析模块。 它的画廊是 6 个纯 HTML 文件，数据以内嵌 JSON 的方式直接打在页面里，双击就能在本地检索 372 种风格，不需要后端、不联网、不依赖任何服务。内容本身也走版本化迭代，v1.9.13 到 v1.9.14 每个 release 都在新增编号，并且提供了发布前的 audit 自检脚本来防止本机路径、凭据和视频文件混进分发包。所有图鉴和..."
-    },
+    }
+  ],
+  "latestArticles": [
     {
-      "title": "不买一台服务器，把 Gmail 搬进自己的 Cloudflare：我实测了 34 Star 的 cfw-mailbox",
-      "url": "/articles/2026/11/30/cfw-mailbox/",
+      "title": "几个AI编程工具一起烧Token，我用这份假账单跑通了多设备监控",
+      "url": "/articles/2026/12/21/token-monitor/",
       "type": "blog",
-      "date": "2026-11-30",
-      "description": "本地克隆实测 cfw-mailbox：一个跑在自有 Cloudflare 账号上的自托管网页邮箱，Email Routing+Email Service+Durable Object(SQLite)+R2 全 Serverless 拼装。162 个单测全过、typecheck 零错误，也发现 README 标 Apache 但仓库缺 LICENSE 的合规硬伤。",
-      "excerpt": "本地克隆实测 cfw-mailbox：一个跑在自有 Cloudflare 账号上的自托管网页邮箱，Email Routing+Email Service+Durable Object(SQLite)+R2 全 Serverless 拼装。162 个单测全过、typecheck 零错误，也发现 README 标 Apache 但仓库缺 LICENSE 的合规硬伤。",
+      "date": "2026-12-21",
+      "description": "实测 4817 星的 Token Monitor v0.110.0：本地优先的 Claude Code、Codex、Hermes 等 57+ AI 编程工具用量、成本、额度和多设备同步面板。用两份完全虚构的 Codex 会话跑通 agent preview 与本地 Node Hub：400 Token、80 缓存读取、100 输出，once 上报后今日/本月/总计一致；无密钥设备接口 401、健康检查 200。记录 Asia/Beijing 非有效 IANA 导致 bucket-timezone 的坑与 TZ=Asia/Shanghai 修复。typecheck 通过；首轮 13233 项测试 13210 通过/3 失败/20 跳过，隔离 HERMES_HOME 后相关 19 项全过，干净环境全量复跑 13213 通过/20 跳过/0 失败。未测桌面 GUI、真实额度、公网同步和 iOS 小组件。",
+      "excerpt": "实测 4817 星的 Token Monitor v0.110.0：本地优先的 Claude Code、Codex、Hermes 等 57+ AI 编程工具用量、成本、额度和多设备同步面板。用两份完全虚构的 Codex 会话跑通 agent preview 与本地 Node Hub：400 Token、80 缓存读取、100 输出，once 上报后今日/本月/总计一致；无密钥设备接口 401、健康检查 200。记录 Asia/Beijing 非有效 IANA 导致 bucket-timezone 的坑与 TZ=Asia/Shanghai 修复。typecheck 通过；首轮 13233 项测试 13210 通过/3 失败/20 跳过，隔离 HERMES_HOME 后相关 19 项全过，干净环境全量复跑 13213 通过/20 跳过/0 失败。未测桌面 GUI、真实额度、公网同步和 iOS 小组件。",
       "topic": "",
       "topicSlug": "",
       "series": "",
       "tags": [
+        "AI 编程",
+        "Token",
+        "成本监控",
         "开源",
-        "Cloudflare",
-        "自托管",
-        "邮箱",
-        "MCP",
-        "Serverless"
+        "自托管"
       ],
       "priority": 0,
-      "content": "提到自建邮箱，很多人第一反应是买一台 VPS，然后和 mailcow、mailu、Postfix、SpamAssassin 缠斗一周，最后发现发出的邮件照样进对方垃圾箱。这次读者让我看的 cfw mailbox 走了一条完全不同的路：它没有一台传统意义上的服务器，整个 Gmail 风格的网页邮箱跑在你自己的 Cloudflare 账号里，数据落在你账号下的 R2 和 Durable Object 中。 项目很新，2026 年 11 月 1 日才创建，目前 34 个 Star、4 个 Fork、只有 1 位贡献者、还没有正式 release。我照例把仓库完整克隆下来，装依赖、跑测试、读架构文档，下面的结论都基于一手核验，并且会重点讲一个我发现的合规硬伤。 三种自建邮箱路线，它选了最省心的那条 大厂邮箱（Gmail、企业微信邮箱之类）零运维，但数据在厂商服务器、功能受套餐限制、很难深度定制；传统自建用 mailcow、mailu，要一台 24 小时开机的 VPS，自己扛 IMAP/SMTP、反垃圾、IP 信誉，运维和安全责任都很重。 cfw mailbox 的思路是第三条路：全 Serverless。它用 Cloudflare 的 Email Routing 收信、Email Service 发信、Durable Object 当数据库、R2 存原始邮件和附件，前面再套 Cloudflare Access 做登录。你不需要管理任何操作系统，按 Cloudflare 的用量付费，并且因为所有资源都在自己的 Cloudflare 账号下，数据自持这一点是成立的。它的灵感来自 Cloudflare 官方的 agentic inbox 项目，但把它做成了一个完整、多用户、带管理后台的产品。 全 Cloudflare 原生组件的架构 我统计了代码，全仓 166 个 TypeScript/TSX 文件、约 2.5 万行，前端 React 19 那部分 81 个文件、1.26 万行，后端 Worker 36 个文件、6884 行，剩下是测试和共享代码。 收信时，Email Routing 调用 Worker 的 email() 处理器，超过 25 MiB 的邮件直接拒收；Worker 用 postal mime 解析，把原始 .eml、附件和大于 256KB 的 HTML 正文存进 R2，路径是 mailboxes/ /messages/。关键设计是 每个邮箱对应一个独立的 Durable Object ，里面用 SQLite（通过 Drizzle ORM）存消息、会话、标签、搜索和过滤器，天然做了租户隔离。 发信走 Cloudflare Email Service。Worker 层用 Hono 框架加 Zod 校验，所有请求先过 Cloudflare Access 的 JWT 校验（用 jose 库在 Worker 内自己验），再按 owner、member、read only viewer 三种角色判断这个邮箱能不能开。限流也分得很细：普通 API 每用户每分钟 600 次，发送/上传/导出 30 次，AI 请求 20 次。 把 Gmail 的细节做对了，而不只是能收发 真正让我对这个小项目加分的，是它把很多\"理所当然但实现麻烦\"的邮件体验补齐了。 收件侧，它在一个数据库事务里完成存储，用 Message ID 去重（因为 Email Routing 可能重复投递），再按 In Reply To、References 头，甚至\"回复比父邮件先到\"和\"30 天内 Re: 同主题\"这些规则串成会话线程，然后才跑你的过滤器。发件侧的\"撤销发送\"实现得很巧妙：点发送后邮件先进 OUTBOX，写一个 Durable Object alarm，在 5 到 30 秒的撤销窗口结束后才真正调用 Email Service；窗口内点撤销就退回草稿，根本不需要一个常驻的定时器进程。临时发送失败会按 1、5、15 分钟退避重试。 反垃圾的思路也值得一提：它 不维护黑名单、不扫描正文 ，而是看认证结果——DMARC 失败、或 SPF 失败且没有 DKIM 背书的邮件，加上你拉黑的发件人，直接进垃圾邮件并在 spam signals 留痕，界面上显示警告横幅。此外会话归档、删除、星标、标签全部可撤销，垃圾和回收站 30 天自动清空，支持 Gmail 操作符搜索、贪睡、过滤器、假期自动回复、vCard 通讯录和整个邮箱导出为 mbox。 四层安全防线，默认就关得很紧 邮件是天然的攻击面，这一块我看得最仔细，结论是它的安全设计比多数同体量开源项目严谨。 第一层身份与权限：Cloudflare Access 统一登录，Worker 自己验 JWT，按邮箱授予三级角色，无权访问的邮箱直接返回 404 而不是\"无权限\"，避免暴露邮箱是否存在；更狠的是，在你配好 Access 域名和 AUD 之前，整个 API 拒绝所有请求，默认 fail close。 第二层内容消毒：所有 HTML 邮件先用 DOMPurify 剥离脚本、事件处理器、表单和嵌入，再放进一个没有脚本权限的 iframe 沙箱渲染，链接新标签打开且不带 referrer。第三层防打开追踪：iframe ..."
-    }
-  ],
-  "latestArticles": [
+      "content": "同时开着 Claude Code、Codex、Hermes，偶尔再用 Cursor，月底最让人困惑的不是某一次调用花了多少 Token，而是这些数字分散在不同工具、不同机器和不同账单里。订阅额度、API 成本、缓存命中和会话消耗，也经常被混成一个「用量」。 Token Monitor 想把这些数据收拢到一块看板。它在 GitHub 上约 4817 星、458 fork，采用 MIT 协议，当前仓库版本为 0.110.0。桌面端覆盖 macOS、Windows 和 Linux，另有 headless Agent、Node Hub、npm CLI 与 Cloudflare Worker，适合没有图形界面的服务器。 我没有拿你的真实会话做展示，而是构造了两份完全虚构的 Codex 日志，在隔离 HOME 中跑通「本地扫描 → JSON 预览 → 一次上报 → Hub 查询」。这篇会给出具体数字，也会说明为什么成本栏的 $0 不能当成免费。 一、它到底统计什么，数据又发到哪里 Token Monitor 的数据源不止一种。Claude Code、Codex、OpenCode、Hermes 等工具主要读取本机会话 transcript 或 SQLite；Cursor 等可能读取账号层级的缓存导出；额度视图则可能需要供应商 API、Cookie 或登录状态。README 宣称支持 57+ 工具，但功能介绍段还保留着「44+」的旧表述，实际支持项应以文档表格和你安装版本的扫描结果为准。 用量维度包括输入、输出、缓存读取/写入、推理 Token、模型、项目、会话和设备。成本是按模型价格估算的 API 价值，不是订阅套餐的实际扣款。额度则是另一套数据：5 小时、每周、月度、credits 或余额窗口，取决于具体供应商是否支持。 多设备架构也不复杂：每台设备的 Agent 或桌面端扫描自己的数据，再把周期摘要发送到 Hub。Hub 可以是桌面内置服务、长期开机机器上的 Node Hub，也可以是 Cloudflare Worker，通过 SSE 推送更新。单设备使用时不需要 Hub。 隐私上要分开看。提示词、回复、源代码和会话明细默认留在本机，不会因为打开会话视图就自动同步；但 Token 数字、估算成本、项目名、设备与部分会话元数据会进入同步摘要。会话标题同步默认关闭，需要 Hub 允许且 Agent 同意。额度查询所需的 Cookie/API Key 更应单独评估，最好使用专用、低权限凭据。 二、构造两份假会话，preview 先算出 400 Token 为了避免读取真实项目，我在临时 HOME 下建立了两个 Codex rollout 文件，模型写成 gpt 5.2 codex，项目目录统一为 /tmp/fake project。两份记录分别包含： 注意这里的 total tokens 按输入加输出记录，分别是 140 和 260，所以总计是 400 ，而不是再把缓存和推理字段重复加一遍。 运行预览： 第一次并没有成功，而是报： 检查后发现，这台机器的 /etc/localtime 指向 Asia/Beijing。它不是有效的 IANA 时区名称，常见的正确写法是 Asia/Shanghai。我没有修改系统时区，只给当前进程加上： 随后退出码为 0，JSON 摘要中的关键值为： 两个会话、模型和项目归属也能分别找到。这说明扫描、解析、按日期分桶和项目识别确实跑通了，而不是只启动了一个空界面。 不过结果里的 costUsd 是 0，同时日志出现定价刷新失败并保留缓存价格。这个 0 只表示当前没有可用价格或未完成计价，不能解释成这次调用免费。官方也用 + ? 表示未计入定价的 Token，核对账单时要特别留意。 三、再跑一次本地 Hub，验证设备不是只注册成功 接着我在 127.0.0.1:17421 启动临时 Node Hub，数据库放在 /tmp，共享密钥由随机数生成并只保存在临时文件中。 未携带密钥请求 /api/devices 返回 401 ，而 /api/health 返回 200 和 ok: true。这与文档一致：健康检查保持公开，其他数据接口在配置密钥后需要鉴权。 然后执行一次上报： 退出码为 0。携带 Authorization: Bearer … 查询 Hub，可以看到 fake test device，其 periods.today、periods.month 和 periods.allTime 都是： 这一步验证的是「摘要确实到达 Hub 并进入设备周期数据」。我没有验证真实多主机、公网 TLS、Cloudflare Worker 或 iOS 小组件；本地回环成功不等于这些部署形态都已复现。 四、测试很多，但要说明 3 个失败及对照 项目测试规模超出我的预期。首次运行： 共记录 13233 项测试，13210 通过、3 失败、20 跳过 ，约 503 秒，退出码 1；npm run typecheck 则一次通过。 3 个失败分别是： MiMo 账户元数据测试：无关 Settings 读取打开健康存储的次数为 3，断言期待 1。 两个 Hermes Nous 登录路径测试：期待 ok 或共享登录内容，实际为 no..."
+    },
     {
       "title": "AI说做完的按钮没反应？100x把测试、审查和证据报告串成了一条流水线",
       "url": "/articles/2026/12/20/100x-engineer-skill/",
@@ -6891,27 +6930,6 @@
       ],
       "priority": 0,
       "content": "今年 7 月我写过一篇 agency agents 安装实测，当时这个仓库提供 238 个带人格与工作流的 AI 专家，靠一份 install.sh 就能铺到 Claude Code、Cursor、Codex、Hermes 等 15 个工具里。五个月过去，它已经涨到 175631 星、28716 fork，是 GitHub 上体量最大的 agent 人格合集之一。这种高速增长的项目最容易「名不副实」，所以我重新克隆、在那台只有 1.9GB 内存的无头服务器上完整跑了一遍它的质量脚本。 这是一篇进阶篇，不重复旧文的安装入门和 NEXUS 编队，只回答三个问题：这五个月它实质进化了什么、在干净环境里测试能不能全过、以及现在这个阶段到底该怎么用。 一、增量盘点：283 个专家、18 个分区、17 个工具，外加一个 App 我以旧稿为基线，逐项核对当前 main 分支。带 frontmatter 的正式 roster agent 从 238 个增长到 283 个，净增 45 个；专业分区 division 从 17 个增加到 18 个；可一键铺设的 AI 工具从 15 个增加到 17 个。中文化从无到有，scripts/i18n 下有 152 个 agent 的中文名与中文描述映射，还配了 PowerShell 本地化脚本。 最大的结构性变化是交付方式。以前只有「clone + 跑脚本」一条路，现在官方推出了独立的原生桌面应用（仓库 agency agents app，官网 agencyagents.app），支持 macOS、Linux、Windows，图形界面里浏览全部专家、点击安装到主流 AI 编码工具，无需 clone、自动更新。 需要先界定统计口径，避免数字打架：283 指的是 18 个 division 目录内带 frontmatter 的 agent 文件数，仓库自己的 test convert outputs 脚本用的就是「283 roster agents」这个值；examples 等非目录资产不计入。仓库里另有 330 个 Markdown 文件，差额来自 README、CONTRIBUTING、playbook 等非 agent 文档。 二、283 个专家如何分布：工程和专项库占大头 按分区统计后，结构很能说明项目定位。engineering 以 66 个居首，specialized 专项专家库 59 个，marketing 营销 37 个，三块合计 162 个、超过总量一半。其后是 game development 21、gis 13、security 12、design 10、testing 和 sales 各 9。 值得注意的是垂直领域的成体系扩张。GIS（13）、spatial computing（6）、healthcare（3）、paid media（7）这些都不是泛泛的万能助手，而是有明确岗位职责的专家。我抽查了 engineering 下一个「AI 数据修复工程师」的完整结构：frontmatter 含 name、description、color、emoji、vibe，正文分身份记忆、核心使命、关键规则等段落，并且明确写出职责边界——「只生成修复逻辑，绝不直接触碰生产数据」。这种「我不做什么」的负向定义，比常见的「你是一个专业的 XX」式空泛 prompt 可靠得多。 整个目录的单一事实源是 divisions.json，18 个分区各自声明 Lucide 图标名和品牌色。文件开头的注释把机制讲得很清楚：CI 的 check divisions 脚本会校验这个 JSON、磁盘目录、convert.sh 与 lint agents.sh 里的 AGENT DIRS 数组、CI 路径过滤几处完全一致，任何一处漂移都会让构建失败。strategy 和 integrations 这类非分区目录则通过 NON DIVISION DIRS 显式排除。 三、两条安装路径：脚本给极客，App 给所有人 旧文讲过的脚本路径完整保留。convert.sh 负责把同一份 Markdown agent 源渲染成各工具需要的格式，install.sh 负责按工具、分区或单个 agent 铺设，支持 dry run 空跑、link 软链接、清单批量等高级参数，Hermes 依旧采用懒加载 router 插件而不是一次性写入数百个 skill。 新增的 App 路径把门槛降到接近零。它是独立维护的原生应用，打开即可图形化浏览 283 个专家、点选安装，并跟随仓库 roster 自动更新。我重点确认了一个隐患：两条路径会不会各搞一套、内容逐渐漂移。答案是不会，底层 tools.json 统一定义了每种工具的检测目录、渲染 format 和三种安装机制（per agent 单文件、roster 合并文件、plugin 构建产物），并明确约定相同 format 名必须产出字节级一致的文件。App 和脚本读的是同一份事实源，因此不存在两套 agent 内容分叉的问题。 当前 tools.json 里的 17 个工具是：claude code、codex、gemini cli、copilot、qwen、cursor、openco..."
-    },
-    {
-      "title": "ohmygame 实测：6.3 千星开源「一人游戏工作室」，我在无头服务器跑了 523 个测试看它靠不靠谱",
-      "url": "/articles/2026/12/15/ohmygame/",
-      "type": "blog",
-      "date": "2026-12-15",
-      "description": "实测 WhiteTowerAI/ohmygame：一个用自然语言驱动的开源 AI 游戏工作室（Electron + TypeScript monorepo，Apache-2.0，6333 星）。Agent 负责设计文档、美术、代码并亲自试玩，画布统一管理图片/视频/3D/音频，一键发布带多人房间、存档、排行榜的浏览器链接。在 1.9GB 无头服务器用 bun 安装 882 包，分批跑核心 16 个测试文件 523 用例全过、typecheck 零错误，记录 preinstalled-plugins 构建前置坑；Electron GUI、真实模型生成与云端发布因需账号/密钥未复现，如实标注边界。",
-      "excerpt": "实测 WhiteTowerAI/ohmygame：一个用自然语言驱动的开源 AI 游戏工作室（Electron + TypeScript monorepo，Apache-2.0，6333 星）。Agent 负责设计文档、美术、代码并亲自试玩，画布统一管理图片/视频/3D/音频，一键发布带多人房间、存档、排行榜的浏览器链接。在 1.9GB 无头服务器用 bun 安装 882 包，分批跑核心 16 个测试文件 523 用例全过、typecheck 零错误，记录 preinstalled-plugins 构建前置坑；Electron GUI、真实模型生成与云端发布因需账号/密钥未复现，如实标注边界。",
-      "topic": "",
-      "topicSlug": "",
-      "series": "",
-      "tags": [
-        "开源",
-        "AI游戏",
-        "Agent",
-        "实操",
-        "TypeScript",
-        "Electron"
-      ],
-      "priority": 0,
-      "content": "独立游戏开发最劝退人的往往不是创意，而是工具链：引擎里写逻辑、绘图软件出美术、DAW 处理音效、剪辑工具做宣传片，临发布还要自己研究服务器、联机和部署。一个想法到一个能发给朋友点开就玩的链接，中间隔着五六个软件和大量胶水工作。 ohmygame（WhiteTowerAI/ohmygame）想把这条路压缩成一次对话。它把自己定义为「用 AI 做游戏的开源工作室」：你描述想要的游戏，Agent 起草设计文档、生成美术和音频、编写代码，在实时预览里亲自试玩，跑不通就自己修，最后发布成一个浏览器可玩的链接，多人房间、登录、存档和排行榜一并上线。项目目前 6333 星、732 fork、Apache 2.0 协议，主语言 TypeScript，仍处于 Beta。 我把它克隆到那台只有 1.9GB 内存、没有 GPU 的无头服务器上实跑了一遍。这篇不讲营销话术，只回答三个问题：它的工程底子是不是真的、在低配机器上能验证到什么程度、以及什么人现在就该用。 一、先看真实成品，而不是 README 渲染图 判断一个「AI 做游戏」工具，最直接的办法是看它实际产出的游戏。官方仓库的 docs/assets 里放了团队用 ohmygame 做的三款成品，我把动画 webp 抽成静态帧逐一查看。 第一款是岛屿建造经营：等轴测 2.5D 视角，玩家用模块化浮块在热带浅海上拼出工作平台，有完整的资源栏、工坊建造面板、船队出海和打捞循环，马卡龙配色、圆角哑光质感，完成度接近商业休闲手游。 第二款是卡牌构筑 Roguelike，走蒸汽朋克哥特路线：敌我对峙、敌人下回合意图提示、手牌费用与格挡血量、牌库弃牌堆、结束回合按钮，是《杀戮尖塔》玩家一眼能看懂的标准布局，卡牌和场景的美术风格高度统一。 第三张是产品本体截图，最能说明工作方式。左侧对话区记录了两轮迭代：第一轮 Agent 用 Three.js 搭出可玩版本并验证「灯笼耗油、码头补油」的核心循环，标注耗时 12 分 40 秒；第二轮加入萤火虫补充灯油机制，试玩确认能提前 40 秒达成目标。右侧画布上，那只围红围巾的小狐狸和黄昏渔村已经在实时运行。设计、代码、素材、试玩同处一个窗口，这是它和「聊天框 + 一堆外部工具」方案最直观的区别。 二、不是套壳聊天框：18.6 万行 TypeScript 的 monorepo 很多 AI 游戏工具本质是 prompt 模板加厂商 API 转发，ohmygame 则是一个体量扎实的工程。我统计了 src 目录：生产代码约 18.6 万行 TypeScript/TSX，共 739 个文件，拆成三个部分——daemon 守护进程 303 个文件，承载 Agent 运行时、访问令牌、媒体生成、试玩校验和本地多人房间；renderer 渲染端 288 个文件，负责对话面板、游戏画布和设计/代码/素材标签页；shared 与 desktop 共 146 个文件，放跨进程类型契约和 Electron 桌面壳。 仓库根下还有 7 个独立子包：game sdk 是游戏的浏览器 SDK，server 是多人房间服务，games 放内置联机规则，plugin cli、plugin ui、create ohmygame plugin 和 plugin examples 构成完整的插件开发体系。工具链上用 bun 管理 882 个依赖、Vite 负责构建、Electron 打包 Mac/Windows 桌面应用。 一个关键的架构选择是 不内置模型 。首次启动时你可以连接本机已有的 Claude Code、Codex、OpenCode，也可以接入 40 多家模型服务商，用自己的密钥，ohmygame 不按次收费。密钥留在本机、提示词直接发往你选的服务商；源码构建版本默认不发送任何遥测。反过来，它还提供 MCP server，让你在自己的 Agent 里调用 ohmygame 的画布、媒体生成和试玩能力，能力是双向开放的。 三、核心差异：把「试玩」做成 Agent 闭环的固定一环 普通 AI 代码生成器交付完代码就结束，能不能跑全靠你自己测。ohmygame 的六步闭环——描述需求、设计文档、生成素材、编写代码、试玩自检、发布链接——把验证内置进了流程：Agent 会在实时预览里真正运行游戏、上手操作，发现问题再回到对应步骤修复，而不是把未经检验的代码丢给用户。 多人联机是另一个容易被低估的点。它底层采用 Colyseus 的 WebSocket 房间方案，本地试玩时 daemon 直接在 loopback 端口（默认 43139，被占用则取空闲端口）启动一个共享房间服务，支持 2 到 8 人，整个过程不需要云账号、公网后端、信令服务器，也不需要 STUN/TURN。规则层面提供 gomoku、stones、arena、roam、custom、owner 等适配器，自定义规则通过游戏目录下的 server/rules.ts 声明，daemon 在 worker 里读取模式、座位数和 tick，十秒内加载失败就放弃，隔离性做得比较克制。发布之后，房间、玩家登录、云存档和排行榜随链接一起上线，省掉了独立开发者最头疼的运维部分。 四、无头服务器实测：523 个用例全过，类型检查零错误 我习惯先跑..."
     }
   ],
   "tutorials": [
@@ -10161,6 +10179,26 @@
   ],
   "recentUpdates": [
     {
+      "title": "几个AI编程工具一起烧Token，我用这份假账单跑通了多设备监控",
+      "url": "/articles/2026/12/21/token-monitor/",
+      "type": "文章",
+      "date": "2026-12-21",
+      "description": "实测 4817 星的 Token Monitor v0.110.0：本地优先的 Claude Code、Codex、Hermes 等 57+ AI 编程工具用量、成本、额度和多设备同步面板。用两份完全虚构的 Codex 会话跑通 agent preview 与本地 Node Hub：400 Token、80 缓存读取、100 输出，once 上报后今日/本月/总计一致；无密钥设备接口 401、健康检查 200。记录 Asia/Beijing 非有效 IANA 导致 bucket-timezone 的坑与 TZ=Asia/Shanghai 修复。typecheck 通过；首轮 13233 项测试 13210 通过/3 失败/20 跳过，隔离 HERMES_HOME 后相关 19 项全过，干净环境全量复跑 13213 通过/20 跳过/0 失败。未测桌面 GUI、真实额度、公网同步和 iOS 小组件。",
+      "excerpt": "实测 4817 星的 Token Monitor v0.110.0：本地优先的 Claude Code、Codex、Hermes 等 57+ AI 编程工具用量、成本、额度和多设备同步面板。用两份完全虚构的 Codex 会话跑通 agent preview 与本地 Node Hub：400 Token、80 缓存读取、100 输出，once 上报后今日/本月/总计一致；无密钥设备接口 401、健康检查 200。记录 Asia/Beijing 非有效 IANA 导致 bucket-timezone 的坑与 TZ=Asia/Shanghai 修复。typecheck 通过；首轮 13233 项测试 13210 通过/3 失败/20 跳过，隔离 HERMES_HOME 后相关 19 项全过，干净环境全量复跑 13213 通过/20 跳过/0 失败。未测桌面 GUI、真实额度、公网同步和 iOS 小组件。",
+      "topic": "",
+      "topicSlug": "",
+      "series": "",
+      "tags": [
+        "AI 编程",
+        "Token",
+        "成本监控",
+        "开源",
+        "自托管"
+      ],
+      "priority": 0,
+      "content": "同时开着 Claude Code、Codex、Hermes，偶尔再用 Cursor，月底最让人困惑的不是某一次调用花了多少 Token，而是这些数字分散在不同工具、不同机器和不同账单里。订阅额度、API 成本、缓存命中和会话消耗，也经常被混成一个「用量」。 Token Monitor 想把这些数据收拢到一块看板。它在 GitHub 上约 4817 星、458 fork，采用 MIT 协议，当前仓库版本为 0.110.0。桌面端覆盖 macOS、Windows 和 Linux，另有 headless Agent、Node Hub、npm CLI 与 Cloudflare Worker，适合没有图形界面的服务器。 我没有拿你的真实会话做展示，而是构造了两份完全虚构的 Codex 日志，在隔离 HOME 中跑通「本地扫描 → JSON 预览 → 一次上报 → Hub 查询」。这篇会给出具体数字，也会说明为什么成本栏的 $0 不能当成免费。 一、它到底统计什么，数据又发到哪里 Token Monitor 的数据源不止一种。Claude Code、Codex、OpenCode、Hermes 等工具主要读取本机会话 transcript 或 SQLite；Cursor 等可能读取账号层级的缓存导出；额度视图则可能需要供应商 API、Cookie 或登录状态。README 宣称支持 57+ 工具，但功能介绍段还保留着「44+」的旧表述，实际支持项应以文档表格和你安装版本的扫描结果为准。 用量维度包括输入、输出、缓存读取/写入、推理 Token、模型、项目、会话和设备。成本是按模型价格估算的 API 价值，不是订阅套餐的实际扣款。额度则是另一套数据：5 小时、每周、月度、credits 或余额窗口，取决于具体供应商是否支持。 多设备架构也不复杂：每台设备的 Agent 或桌面端扫描自己的数据，再把周期摘要发送到 Hub。Hub 可以是桌面内置服务、长期开机机器上的 Node Hub，也可以是 Cloudflare Worker，通过 SSE 推送更新。单设备使用时不需要 Hub。 隐私上要分开看。提示词、回复、源代码和会话明细默认留在本机，不会因为打开会话视图就自动同步；但 Token 数字、估算成本、项目名、设备与部分会话元数据会进入同步摘要。会话标题同步默认关闭，需要 Hub 允许且 Agent 同意。额度查询所需的 Cookie/API Key 更应单独评估，最好使用专用、低权限凭据。 二、构造两份假会话，preview 先算出 400 Token 为了避免读取真实项目，我在临时 HOME 下建立了两个 Codex rollout 文件，模型写成 gpt 5.2 codex，项目目录统一为 /tmp/fake project。两份记录分别包含： 注意这里的 total tokens 按输入加输出记录，分别是 140 和 260，所以总计是 400 ，而不是再把缓存和推理字段重复加一遍。 运行预览： 第一次并没有成功，而是报： 检查后发现，这台机器的 /etc/localtime 指向 Asia/Beijing。它不是有效的 IANA 时区名称，常见的正确写法是 Asia/Shanghai。我没有修改系统时区，只给当前进程加上： 随后退出码为 0，JSON 摘要中的关键值为： 两个会话、模型和项目归属也能分别找到。这说明扫描、解析、按日期分桶和项目识别确实跑通了，而不是只启动了一个空界面。 不过结果里的 costUsd 是 0，同时日志出现定价刷新失败并保留缓存价格。这个 0 只表示当前没有可用价格或未完成计价，不能解释成这次调用免费。官方也用 + ? 表示未计入定价的 Token，核对账单时要特别留意。 三、再跑一次本地 Hub，验证设备不是只注册成功 接着我在 127.0.0.1:17421 启动临时 Node Hub，数据库放在 /tmp，共享密钥由随机数生成并只保存在临时文件中。 未携带密钥请求 /api/devices 返回 401 ，而 /api/health 返回 200 和 ok: true。这与文档一致：健康检查保持公开，其他数据接口在配置密钥后需要鉴权。 然后执行一次上报： 退出码为 0。携带 Authorization: Bearer … 查询 Hub，可以看到 fake test device，其 periods.today、periods.month 和 periods.allTime 都是： 这一步验证的是「摘要确实到达 Hub 并进入设备周期数据」。我没有验证真实多主机、公网 TLS、Cloudflare Worker 或 iOS 小组件；本地回环成功不等于这些部署形态都已复现。 四、测试很多，但要说明 3 个失败及对照 项目测试规模超出我的预期。首次运行： 共记录 13233 项测试，13210 通过、3 失败、20 跳过 ，约 503 秒，退出码 1；npm run typecheck 则一次通过。 3 个失败分别是： MiMo 账户元数据测试：无关 Settings 读取打开健康存储的次数为 3，断言期待 1。 两个 Hermes Nous 登录路径测试：期待 ok 或共享登录内容，实际为 no..."
+    },
+    {
       "title": "AI说做完的按钮没反应？100x把测试、审查和证据报告串成了一条流水线",
       "url": "/articles/2026/12/20/100x-engineer-skill/",
       "type": "文章",
@@ -10240,27 +10278,6 @@
       ],
       "priority": 0,
       "content": "今年 7 月我写过一篇 agency agents 安装实测，当时这个仓库提供 238 个带人格与工作流的 AI 专家，靠一份 install.sh 就能铺到 Claude Code、Cursor、Codex、Hermes 等 15 个工具里。五个月过去，它已经涨到 175631 星、28716 fork，是 GitHub 上体量最大的 agent 人格合集之一。这种高速增长的项目最容易「名不副实」，所以我重新克隆、在那台只有 1.9GB 内存的无头服务器上完整跑了一遍它的质量脚本。 这是一篇进阶篇，不重复旧文的安装入门和 NEXUS 编队，只回答三个问题：这五个月它实质进化了什么、在干净环境里测试能不能全过、以及现在这个阶段到底该怎么用。 一、增量盘点：283 个专家、18 个分区、17 个工具，外加一个 App 我以旧稿为基线，逐项核对当前 main 分支。带 frontmatter 的正式 roster agent 从 238 个增长到 283 个，净增 45 个；专业分区 division 从 17 个增加到 18 个；可一键铺设的 AI 工具从 15 个增加到 17 个。中文化从无到有，scripts/i18n 下有 152 个 agent 的中文名与中文描述映射，还配了 PowerShell 本地化脚本。 最大的结构性变化是交付方式。以前只有「clone + 跑脚本」一条路，现在官方推出了独立的原生桌面应用（仓库 agency agents app，官网 agencyagents.app），支持 macOS、Linux、Windows，图形界面里浏览全部专家、点击安装到主流 AI 编码工具，无需 clone、自动更新。 需要先界定统计口径，避免数字打架：283 指的是 18 个 division 目录内带 frontmatter 的 agent 文件数，仓库自己的 test convert outputs 脚本用的就是「283 roster agents」这个值；examples 等非目录资产不计入。仓库里另有 330 个 Markdown 文件，差额来自 README、CONTRIBUTING、playbook 等非 agent 文档。 二、283 个专家如何分布：工程和专项库占大头 按分区统计后，结构很能说明项目定位。engineering 以 66 个居首，specialized 专项专家库 59 个，marketing 营销 37 个，三块合计 162 个、超过总量一半。其后是 game development 21、gis 13、security 12、design 10、testing 和 sales 各 9。 值得注意的是垂直领域的成体系扩张。GIS（13）、spatial computing（6）、healthcare（3）、paid media（7）这些都不是泛泛的万能助手，而是有明确岗位职责的专家。我抽查了 engineering 下一个「AI 数据修复工程师」的完整结构：frontmatter 含 name、description、color、emoji、vibe，正文分身份记忆、核心使命、关键规则等段落，并且明确写出职责边界——「只生成修复逻辑，绝不直接触碰生产数据」。这种「我不做什么」的负向定义，比常见的「你是一个专业的 XX」式空泛 prompt 可靠得多。 整个目录的单一事实源是 divisions.json，18 个分区各自声明 Lucide 图标名和品牌色。文件开头的注释把机制讲得很清楚：CI 的 check divisions 脚本会校验这个 JSON、磁盘目录、convert.sh 与 lint agents.sh 里的 AGENT DIRS 数组、CI 路径过滤几处完全一致，任何一处漂移都会让构建失败。strategy 和 integrations 这类非分区目录则通过 NON DIVISION DIRS 显式排除。 三、两条安装路径：脚本给极客，App 给所有人 旧文讲过的脚本路径完整保留。convert.sh 负责把同一份 Markdown agent 源渲染成各工具需要的格式，install.sh 负责按工具、分区或单个 agent 铺设，支持 dry run 空跑、link 软链接、清单批量等高级参数，Hermes 依旧采用懒加载 router 插件而不是一次性写入数百个 skill。 新增的 App 路径把门槛降到接近零。它是独立维护的原生应用，打开即可图形化浏览 283 个专家、点选安装，并跟随仓库 roster 自动更新。我重点确认了一个隐患：两条路径会不会各搞一套、内容逐渐漂移。答案是不会，底层 tools.json 统一定义了每种工具的检测目录、渲染 format 和三种安装机制（per agent 单文件、roster 合并文件、plugin 构建产物），并明确约定相同 format 名必须产出字节级一致的文件。App 和脚本读的是同一份事实源，因此不存在两套 agent 内容分叉的问题。 当前 tools.json 里的 17 个工具是：claude code、codex、gemini cli、copilot、qwen、cursor、openco..."
-    },
-    {
-      "title": "ohmygame 实测：6.3 千星开源「一人游戏工作室」，我在无头服务器跑了 523 个测试看它靠不靠谱",
-      "url": "/articles/2026/12/15/ohmygame/",
-      "type": "文章",
-      "date": "2026-12-15",
-      "description": "实测 WhiteTowerAI/ohmygame：一个用自然语言驱动的开源 AI 游戏工作室（Electron + TypeScript monorepo，Apache-2.0，6333 星）。Agent 负责设计文档、美术、代码并亲自试玩，画布统一管理图片/视频/3D/音频，一键发布带多人房间、存档、排行榜的浏览器链接。在 1.9GB 无头服务器用 bun 安装 882 包，分批跑核心 16 个测试文件 523 用例全过、typecheck 零错误，记录 preinstalled-plugins 构建前置坑；Electron GUI、真实模型生成与云端发布因需账号/密钥未复现，如实标注边界。",
-      "excerpt": "实测 WhiteTowerAI/ohmygame：一个用自然语言驱动的开源 AI 游戏工作室（Electron + TypeScript monorepo，Apache-2.0，6333 星）。Agent 负责设计文档、美术、代码并亲自试玩，画布统一管理图片/视频/3D/音频，一键发布带多人房间、存档、排行榜的浏览器链接。在 1.9GB 无头服务器用 bun 安装 882 包，分批跑核心 16 个测试文件 523 用例全过、typecheck 零错误，记录 preinstalled-plugins 构建前置坑；Electron GUI、真实模型生成与云端发布因需账号/密钥未复现，如实标注边界。",
-      "topic": "",
-      "topicSlug": "",
-      "series": "",
-      "tags": [
-        "开源",
-        "AI游戏",
-        "Agent",
-        "实操",
-        "TypeScript",
-        "Electron"
-      ],
-      "priority": 0,
-      "content": "独立游戏开发最劝退人的往往不是创意，而是工具链：引擎里写逻辑、绘图软件出美术、DAW 处理音效、剪辑工具做宣传片，临发布还要自己研究服务器、联机和部署。一个想法到一个能发给朋友点开就玩的链接，中间隔着五六个软件和大量胶水工作。 ohmygame（WhiteTowerAI/ohmygame）想把这条路压缩成一次对话。它把自己定义为「用 AI 做游戏的开源工作室」：你描述想要的游戏，Agent 起草设计文档、生成美术和音频、编写代码，在实时预览里亲自试玩，跑不通就自己修，最后发布成一个浏览器可玩的链接，多人房间、登录、存档和排行榜一并上线。项目目前 6333 星、732 fork、Apache 2.0 协议，主语言 TypeScript，仍处于 Beta。 我把它克隆到那台只有 1.9GB 内存、没有 GPU 的无头服务器上实跑了一遍。这篇不讲营销话术，只回答三个问题：它的工程底子是不是真的、在低配机器上能验证到什么程度、以及什么人现在就该用。 一、先看真实成品，而不是 README 渲染图 判断一个「AI 做游戏」工具，最直接的办法是看它实际产出的游戏。官方仓库的 docs/assets 里放了团队用 ohmygame 做的三款成品，我把动画 webp 抽成静态帧逐一查看。 第一款是岛屿建造经营：等轴测 2.5D 视角，玩家用模块化浮块在热带浅海上拼出工作平台，有完整的资源栏、工坊建造面板、船队出海和打捞循环，马卡龙配色、圆角哑光质感，完成度接近商业休闲手游。 第二款是卡牌构筑 Roguelike，走蒸汽朋克哥特路线：敌我对峙、敌人下回合意图提示、手牌费用与格挡血量、牌库弃牌堆、结束回合按钮，是《杀戮尖塔》玩家一眼能看懂的标准布局，卡牌和场景的美术风格高度统一。 第三张是产品本体截图，最能说明工作方式。左侧对话区记录了两轮迭代：第一轮 Agent 用 Three.js 搭出可玩版本并验证「灯笼耗油、码头补油」的核心循环，标注耗时 12 分 40 秒；第二轮加入萤火虫补充灯油机制，试玩确认能提前 40 秒达成目标。右侧画布上，那只围红围巾的小狐狸和黄昏渔村已经在实时运行。设计、代码、素材、试玩同处一个窗口，这是它和「聊天框 + 一堆外部工具」方案最直观的区别。 二、不是套壳聊天框：18.6 万行 TypeScript 的 monorepo 很多 AI 游戏工具本质是 prompt 模板加厂商 API 转发，ohmygame 则是一个体量扎实的工程。我统计了 src 目录：生产代码约 18.6 万行 TypeScript/TSX，共 739 个文件，拆成三个部分——daemon 守护进程 303 个文件，承载 Agent 运行时、访问令牌、媒体生成、试玩校验和本地多人房间；renderer 渲染端 288 个文件，负责对话面板、游戏画布和设计/代码/素材标签页；shared 与 desktop 共 146 个文件，放跨进程类型契约和 Electron 桌面壳。 仓库根下还有 7 个独立子包：game sdk 是游戏的浏览器 SDK，server 是多人房间服务，games 放内置联机规则，plugin cli、plugin ui、create ohmygame plugin 和 plugin examples 构成完整的插件开发体系。工具链上用 bun 管理 882 个依赖、Vite 负责构建、Electron 打包 Mac/Windows 桌面应用。 一个关键的架构选择是 不内置模型 。首次启动时你可以连接本机已有的 Claude Code、Codex、OpenCode，也可以接入 40 多家模型服务商，用自己的密钥，ohmygame 不按次收费。密钥留在本机、提示词直接发往你选的服务商；源码构建版本默认不发送任何遥测。反过来，它还提供 MCP server，让你在自己的 Agent 里调用 ohmygame 的画布、媒体生成和试玩能力，能力是双向开放的。 三、核心差异：把「试玩」做成 Agent 闭环的固定一环 普通 AI 代码生成器交付完代码就结束，能不能跑全靠你自己测。ohmygame 的六步闭环——描述需求、设计文档、生成素材、编写代码、试玩自检、发布链接——把验证内置进了流程：Agent 会在实时预览里真正运行游戏、上手操作，发现问题再回到对应步骤修复，而不是把未经检验的代码丢给用户。 多人联机是另一个容易被低估的点。它底层采用 Colyseus 的 WebSocket 房间方案，本地试玩时 daemon 直接在 loopback 端口（默认 43139，被占用则取空闲端口）启动一个共享房间服务，支持 2 到 8 人，整个过程不需要云账号、公网后端、信令服务器，也不需要 STUN/TURN。规则层面提供 gomoku、stones、arena、roam、custom、owner 等适配器，自定义规则通过游戏目录下的 server/rules.ts 声明，daemon 在 worker 里读取模式、座位数和 tick，十秒内加载失败就放弃，隔离性做得比较克制。发布之后，房间、玩家登录、云存档和排行榜随链接一起上线，省掉了独立开发者最头疼的运维部分。 四、无头服务器实测：523 个用例全过，类型检查零错误 我习惯先跑..."
     },
     {
       "title": "第01章：MySQL概述与安装",
