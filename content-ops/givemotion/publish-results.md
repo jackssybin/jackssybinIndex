@@ -33,7 +33,7 @@ slug：givemotion ｜ 网站仓库 /root/jackssybinIndex
 - 约2674中文字、6图 + MP4下载；所有图片200；MP4 200 video/mp4 length199871
 - Hugo0.172.3本地 EXIT0/0 ERROR，文章HTML存在；sync-site 354 articles/694 entries
 - 提交 5bec401 初稿；fd1a408 补中文封面；文章与资源可访问
-- CI：5bec401 completed success；fd1a408 **failure at Deploy dist to server**（GitHub日志匿名403，未获详细原因）；随后记录提交触发新run，需以最终run为准
+- CI：5bec401 completed success；fd1a408 **failure at Deploy dist to server**（GitHub日志匿名403，未获详细原因）；记录提交0c58f5b触发新run；文章与资源已实测200，最终CI状态未等待完成
 - 第一次图片检查漏根目录 chinese-demo.png，虽打印missing但shell未set-e仍提交；已补齐。以后必须 set -e/assert（本次Python已assert）
 
 ## 微信（草稿，未群发）
@@ -54,3 +54,5 @@ slug：givemotion ｜ 网站仓库 /root/jackssybinIndex
 ## 待用户
 1. 删除知乎临时草稿 2118768148803482378，保留正式 2118768189395974059
 2. 微信/知乎审阅后自行公开；如要替换近期未群发草稿标题，需指定篇目并同步封面
+
+- 2026-12-22 标题反馈：另将 Visualize、lemo-animi 两篇未群发微信草稿改得更直接，update/readback 成功；仅微信标题，网站/知乎未改。

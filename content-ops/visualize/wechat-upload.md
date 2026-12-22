@@ -1,5 +1,5 @@
 ---
-title: "AI做的科普图只会好看？Visualize让你拖动参数并核对来源"
+title: "AI图只能看，Visualize却能改参数、做测验、查来源"
 author: "jk"
 digest: "Visualize实测：队列到达60/90/95对应15/90/190ms，LRU容量3第7步淘汰D；typecheck、12+43项测试通过。讲清模型驱动、Evidence来源、Preview边界与浏览器QA未完成部分。"
 cover: "/root/jackssybinIndex/content-ops/visualize/covers/cover-ip.jpg"

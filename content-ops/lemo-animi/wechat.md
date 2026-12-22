@@ -1,5 +1,5 @@
 ---
-title: "不用视频模型也能做定格动画？lemo-animi让Codex逐格拍摄"
+title: "AI做定格动画还要抽视频？lemo-animi改用生图和代码"
 cover: "/root/jackssybinIndex/content-ops/lemo-animi/images/official-cast.jpg"
 source_url: "https://github.com/lemomo-ai/lemo-animi"
 theme: "phycat"

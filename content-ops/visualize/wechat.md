@@ -1,5 +1,5 @@
 ---
-title: "AI做的科普图只会好看？Visualize让你拖动参数并核对来源"
+title: "AI图只能看，Visualize却能改参数、做测验、查来源"
 cover: "/root/jackssybinIndex/content-ops/visualize/images/cases/lru-live-result.png"
 source_url: "https://github.com/Aaryan1524/Visualize"
 theme: "lapis"

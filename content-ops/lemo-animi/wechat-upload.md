@@ -1,5 +1,5 @@
 ---
-title: "不用视频模型也能做定格动画？lemo-animi让Codex逐格拍摄"
+title: "AI做定格动画还要抽视频？lemo-animi改用生图和代码"
 author: "jk"
 digest: "lemo-animi零生图实测：14秒占位动画跑通24fps/336帧，8风格检查与审片登记通过；liveness仍警告长空镜。附安装、生图成本、1.7GB环境和CC BY-NC商用边界。"
 cover: "/root/jackssybinIndex/content-ops/lemo-animi/covers/cover-ip.jpg"
