@@ -1,0 +1,22 @@
+givemotion 0.1.9 verification 2026-12-22
+Repo HEAD d7847c8 (2026-12-17); GitHub 598 stars / 74 forks; MIT.
+Environment Node v22.22.0, ffmpeg 7.0.2, existing chromium_headless_shell 159; doctor OK. Zero runtime npm deps claimed; npm install --ignore-scripts for TypeScript dev only.
+
+init: EXIT 0, starter + .claude/.agents skill + AGENTS.md.
+inspect: 1920x1080, 30fps, 10.00s, 300 frames.
+check starter: 0 errors, 0 warnings, 1 fast-no-blur style note.
+First render: index.html -> out/starter-540.mp4 --scale .5 --workers1 --muted; 960x540, 300/300 frames, done 9.2s (32.4fps), MP4 633436 bytes, ffprobe 10.000s/30fps/300 frames. Not 1080p benchmark.
+snapshot: 6 keyframes at 0, .5, 3.27, 6.97, 9.27, 9.97s; frame0 near blank before entrance; other text/cards complete.
+
+Cache sequence (same output/cache, single local non-benchmark):
+1) no source change: reusing 10/10 parts, redoing 0, done 0.4s.
+2) only first-scene subtitle Write a web page. Get an MP4. -> Write HTML. Render video.: reusing 5/10, redoing 5 changed main>section.scene:nth-of-type(1), 150/150 frames, done 4.0s.
+3) global --accent changed before #2 chronology actually: redo every part: shared code, styles or files changed; 300/300 frames, done 8.2s.
+Chronology: first render 9.2s; global accent change 8.2s; same-file rerun 0.4s; first-scene text change 4.0s. Results are not controlled speedup benchmarks.
+
+Data binding: personalized --props name=林夏 plan=Pro color #22c55e days30; still t2.5 shows Chinese correctly and Pro; day counter displays29 mid-animation, not binding failure.
+Chinese original 5s composition: check 0 errors/1 pacing warning; render --scale .5 workers1 muted EXIT0; 960x540, 150 frames, 5.000s; MP4 ~200KB deployed; still t3.6 vision passed.
+TypeScript: tsc -p . EXIT0.
+Unit: node test/unit.test.js 30 tests /30 pass /0 fail. Full npm test e2e+features not run.
+Not verified: 1080p/4K, multiworker byte identity, GPU, transparency, audio/TTS/captions, WebGL, review/analyze, MCP, OS differences, autonomous agent creation, Remotion same-machine comparison.
+Official 12-style time/token data is Gemini 4 Neon test, not local result. Render time excludes agent authoring/checking.
