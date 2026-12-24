@@ -1,9 +1,9 @@
 {
   "version": 1,
   "site": "jackssybin.cn",
-  "lastRunAt": "2026-12-23T06:49:09.072Z",
+  "lastRunAt": "2026-12-24T06:58:35.339Z",
   "daily": {
-    "date": "2026-12-23",
+    "date": "2026-12-24",
     "pushed": 8
   },
   "urls": {
@@ -213,9 +213,9 @@
       "pushedAt": "2026-09-24T05:42:26.840Z"
     },
     "https://jackssybin.cn/articles/2026/07/22/kimi-pao-fen-chao-guo-claude-da-mo-xing-ge-ju-zhen-de-bian-le-ma.html": {
-      "pushes": 1,
-      "lastmod": "2026-09-18T22:38:30+08:00",
-      "pushedAt": "2026-09-24T05:42:26.840Z"
+      "pushes": 2,
+      "lastmod": "2026-07-22T00:00:00Z",
+      "pushedAt": "2026-12-24T06:58:35.339Z"
     },
     "https://jackssybin.cn/articles/2026/07/22/shi-xi-sheng-tou-tong-shi-lv-li-ru-zhi-wang-you-zhe-shi-da-chang-zi-ji-de-fu-bao.html": {
       "pushes": 1,
@@ -223,24 +223,24 @@
       "pushedAt": "2026-09-24T05:42:26.840Z"
     },
     "https://jackssybin.cn/articles/2026/07/23/gpt-mo-xing-wei-le-pao-fen-zuo-bi-zi-ji-tu-po-sha-he-tao-yi-le-zhe-gei-wo-men-ti-le-si-ge-xing.html": {
-      "pushes": 1,
-      "lastmod": "2026-09-18T22:38:30+08:00",
-      "pushedAt": "2026-09-24T05:42:26.840Z"
+      "pushes": 2,
+      "lastmod": "2026-07-23T00:00:00Z",
+      "pushedAt": "2026-12-24T06:58:35.339Z"
     },
     "https://jackssybin.cn/articles/2026/07/23/openai-mo-xing-shi-kong-pao-jin-kai-yuan-she-qu-zhe-na-li-shi-ai-jue-xing-ming-ming-shi-gong-cheng-wen-ti.html": {
-      "pushes": 1,
-      "lastmod": "2026-09-18T22:38:30+08:00",
-      "pushedAt": "2026-09-24T05:42:26.840Z"
+      "pushes": 2,
+      "lastmod": "2026-07-23T00:00:00Z",
+      "pushedAt": "2026-12-24T06:58:35.339Z"
     },
     "https://jackssybin.cn/articles/2026/07/26/5000-yi-mei-yuan-ai-hu-huan-mai-mai-wo-kan-dao-le-ban-dao-ti-hang-ye-zheng-zai-qiao-qiao-gai-bian-de-you-xi-gui-ze.html": {
-      "pushes": 1,
-      "lastmod": "2026-09-18T22:38:30+08:00",
-      "pushedAt": "2026-09-24T05:42:26.840Z"
+      "pushes": 2,
+      "lastmod": "2026-07-26T00:00:00Z",
+      "pushedAt": "2026-12-24T06:58:35.339Z"
     },
     "https://jackssybin.cn/articles/2026/07/26/kimi-kan-le-yi-ban-shang-xia-wen-wo-fan-er-jue-de-zhe-shi-jin-bu.html": {
-      "pushes": 1,
-      "lastmod": "2026-09-18T22:38:30+08:00",
-      "pushedAt": "2026-09-24T05:42:26.840Z"
+      "pushes": 2,
+      "lastmod": "2026-07-26T00:00:00Z",
+      "pushedAt": "2026-12-24T06:58:35.339Z"
     },
     "https://jackssybin.cn/articles/2026/07/29/anthropic-zhe-ju-hua-chuo-po-le-ai-hang-ye-san-nian-lai-de-jia-xiang.html": {
       "pushes": 2,
@@ -1018,9 +1018,9 @@
       "pushedAt": "2026-12-19T05:54:22.831Z"
     },
     "https://jackssybin.cn/articles/2026/07/25/timeline-studio-ai-video-editor.html": {
-      "pushes": 1,
-      "lastmod": "2026-08-02T01:29:56+08:00",
-      "pushedAt": "2026-10-14T05:40:43.609Z"
+      "pushes": 2,
+      "lastmod": "2026-07-25T00:00:00+08:00",
+      "pushedAt": "2026-12-24T06:58:35.339Z"
     },
     "https://jackssybin.cn/articles/2026/07/27/open-seo-open-source-alternative-semrush.html": {
       "pushes": 2,
@@ -1213,9 +1213,9 @@
       "pushedAt": "2026-10-19T05:31:54.078Z"
     },
     "https://jackssybin.cn/about.html": {
-      "pushes": 8,
-      "lastmod": "2026-12-23T06:47:18.274724536Z",
-      "pushedAt": "2026-12-23T06:49:09.072Z"
+      "pushes": 9,
+      "lastmod": "2026-12-24T06:56:20.003991528Z",
+      "pushedAt": "2026-12-24T06:58:35.339Z"
     },
     "https://jackssybin.cn/articles/2019/07/31/1564568923421.html": {
       "pushes": 2,
@@ -2068,9 +2068,9 @@
       "pushedAt": "2026-11-26T09:03:57.617Z"
     },
     "https://jackssybin.cn/services/": {
-      "pushes": 7,
-      "lastmod": "2026-12-23T06:47:18.274675802Z",
-      "pushedAt": "2026-12-23T06:49:09.072Z"
+      "pushes": 8,
+      "lastmod": "2026-12-24T06:56:20.003950145Z",
+      "pushedAt": "2026-12-24T06:58:35.339Z"
     },
     "https://jackssybin.cn/articles/2026/11/23/socratic-tutor/": {
       "pushes": 2,
@@ -2251,11 +2251,6 @@
     }
   },
   "history": [
-    {
-      "date": "2026-10-28",
-      "pushed": 8,
-      "source": "daily"
-    },
     {
       "date": "2026-10-29",
       "pushed": 1,
@@ -2698,6 +2693,11 @@
     },
     {
       "date": "2026-12-23",
+      "pushed": 8,
+      "source": "daily"
+    },
+    {
+      "date": "2026-12-24",
       "pushed": 8,
       "source": "daily"
     }
