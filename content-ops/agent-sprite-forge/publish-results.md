@@ -58,7 +58,9 @@
 
 - 待提交：网站文章、`static/images/agent-sprite-forge/`、`data/home.json`、`static/search-index.json`、`content-ops/agent-sprite-forge/` 中稿件/报告/封面/图片映射。
 - `zhihu-cache/` 为平台响应缓存，按规范不纳入公开 Git 提交。
-- PixelPerch 的网站推送此前被 GitHub 拒绝：`You must verify your email address` / HTTP 403；ASF 提交后需重试 `git push origin main`。若仍失败，需用户验证 GitHub 账号邮箱或修复凭据，部署成功前网站 URL 不可视为已上线。
+- 本地提交：`21bcd25 Add Agent Sprite Forge three-channel tutorial`（包含本次网站、稿件、图片与记录）。
+- 前序 PixelPerch 本地提交：`8541b16 chore(pixelperch): 三端稿件、草稿记录与实测证据`；其网站文章提交在同一待推送队列。
+- `git push origin main` 退出码 128，GitHub 返回：`You must verify your email address` / HTTP 403。需用户验证 GitHub 账号邮箱或修复推送凭据后，重推 main 并等待 GitHub Actions 部署；部署成功前网站 URL 不可视为已上线。
 
 ## 待用户处理
 
