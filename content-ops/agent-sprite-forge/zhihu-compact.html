@@ -1,0 +1,65 @@
+<p>做 2D 游戏时，AI 生成单张角色图只是第一步。真正麻烦的是后续工作：八方向不一致、帧间锚点漂移、透明边缘有杂色、精灵表尺寸错误、动画元数据缺失，还要手动切片并导入 Godot、Tiled 或 LDtk。</p>
+<p><code>0x0funky/agent-sprite-forge</code> 是一个面向 Codex、Claude Code 等 Agent 的游戏素材技能包。核验时 GitHub API 显示约 <b>12,304 stars、1,020 forks、29 个 open issues</b>，许可证为 MIT，插件版本为 <b>1.1.3</b>。它包含 5 个技能、240 个 Python 文件和大量 JSON 契约、测试夹具与导出脚本。</p>
+<p>这篇文章只记录我在 Linux 隔离环境中实际跑过的路径，并明确区分：哪些结果来自本机命令，哪些只是仓库文档或官方案例。</p>
+<h2>1. 项目结构：不是模型，而是一层 Agent 工作流</h2>
+<p>5 个技能分别覆盖：</p>
+<p><code>generate2dsprite</code>：角色、生物、道具、图标、特效、精灵表和动作包。</p><p><code>generate2dmap</code>：地图、瓦片、道具包、视差背景、HD-2D 场景和可玩 HTML 预览。</p><p><code>video2dsprite</code>：从主视觉或视频生成动画帧、Alpha WebM、打包 MP4、PNG fallback 和引擎元数据。</p><p><code>generate2dmedia</code>：媒体路由层，可接 OpenAI、Gemini、xAI、BytePlus ModelArk、fal.ai，也可尝试本机 Codex、Antigravity 或 Grok CLI。</p><p><code>codeart2d</code>：无外部图像模型时的确定性代码绘制路径，使用 PixelSpec、SVG、骨骼、FX、布局和视差规格。</p>
+<p>它的核心思路是把“生成媒体”和“处理资产”拆开。外部模型负责出原图或视频，本地脚本负责规格、切片、锚点、QA、manifest 和引擎导出。这样即使供应商、价格或接口变化，游戏项目里的资产契约仍可保留。</p>
+<img class="content_image" src="https://pica.zhimg.com/v2-e31ed4f71fa49c92e9fe235a06e98b05.jpg">
+<h2>2. 隔离安装：239 个文件与 manifest 漂移检查</h2>
+<p>为了避免修改真实的 <code>~/.codex</code> 或 <code>~/.claude</code>，我把技能安装到 <code>/tmp/asf-skills</code>：</p>
+<pre lang="bash"><code>/usr/bin/python3.11 -m venv --system-site-packages /tmp/asf-venv
+cd /root/.hermes/cache/scratch/agent-sprite-forge
+/tmp/asf-venv/bin/python -m pip install -r requirements-dev.txt /tmp/asf-venv/bin/python tools/install_skills.py \ --apply --dest /tmp/asf-skills</code></pre>
+<p>安装器输出的关键字段为：</p>
+<pre lang="json"><code>{ &quot;status&quot;: &quot;applied&quot;, &quot;dest&quot;: &quot;/tmp/asf-skills&quot;, &quot;skills&quot;: [ &quot;codeart2d&quot;, &quot;generate2dmap&quot;, &quot;generate2dmedia&quot;, &quot;generate2dsprite&quot;, &quot;video2dsprite&quot; ], &quot;files&quot;: 239, &quot;backup&quot;: null, &quot;manifest&quot;: &quot;/tmp/asf-skills/.agent-sprite-forge.install.json&quot;
+}</code></pre>
+<p>Manifest 记录 239 个文件，共 8,884,458 bytes。按技能统计：<code>codeart2d</code> 42 个、<code>generate2dmap</code> 87 个、<code>generate2dmedia</code> 22 个、<code>generate2dsprite</code> 53 个、<code>video2dsprite</code> 35 个。</p>
+<p>安装后运行：</p>
+<pre lang="bash"><code>/tmp/asf-venv/bin/python tools/install_skills.py \ --check --dest /tmp/asf-skills</code></pre>
+<p>返回：</p>
+<pre lang="json"><code>{&quot;status&quot;: &quot;in-sync&quot;, &quot;files&quot;: 239}</code></pre>
+<p>退出码为 0。这个安装器会生成文件级 SHA256 清单，并在复制时排除 <code>__pycache__</code>、<code>.DS_Store</code> 等文件；默认 host 安装还会处理备份。对新用户来说，先用 <code>--dest</code> 做一次隔离安装，比直接写入 Agent 全局目录更稳妥。</p>
+<h2>3. 抽样测试：593 passed，但不是全量套件</h2>
+<p>直接运行 pytest 时，宿主机全局 <code>langsmith</code> pytest 插件在加载阶段报错：</p>
+<pre lang="text"><code>Error while loading plugin &quot;pytest11&quot;.
+RuntimeError: no validator found for &lt;class &#x27;langsmith.schemas.BinaryIOLike&#x27;&gt;</code></pre>
+<p>该错误发生在项目测试收集之前，属于宿主机插件与 pydantic 版本组合问题。禁用全局插件自动加载后，项目自身的 <code>tests/conftest.py</code> 仍正常生效：</p>
+<pre lang="bash"><code>PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 /tmp/asf-venv/bin/python -m pytest \ -q -p no:cacheprovider tests/test_install_skills.py</code></pre>
+<p>本次运行的 5 个测试文件结果如下：</p>
+<p>| 测试文件 | 实测结果 |</p>
+<p>|---|---|</p>
+<p>| <code>tests/test_install_skills.py</code> | 10 passed in 1.45s |</p>
+<p>| <code>tests/test_contracts.py</code> | 448 passed in 4.50s |</p>
+<p>| <code>tests/test_engine_export.py</code> | 13 passed in 3.04s |</p>
+<p>| <code>tests/test_forge_core.py</code> | 57 passed in 5.52s |</p>
+<p>| <code>tests/test_codeart2d_pixelspec.py</code> | 65 passed in 6.97s |</p>
+<p>合计 <b>593 passed、0 failed、0 skipped</b>。</p>
+<p>但不能把它表述成“项目全量测试通过”。仓库静态统计有 105 个测试文件、2460 个 <code>test_</code> 函数；pytest 参数化还会产生更多运行时用例。本次选择的是安装、契约、引擎导出、共享核心和 PixelSpec 渲染这几条与实际操作最相关的路径。视频、外部供应商、完整导出和引擎导入仍属于未覆盖范围。</p>
+<h2>4. 零 API key 实操：PixelSpec 渲染出完整素材包</h2>
+<p>最容易在无头 Linux 上复现的是 <code>codeart2d</code>。它不需要外部图像模型，输入是声明式 PixelSpec JSON。</p>
+<p>执行命令：</p>
+<pre lang="bash"><code>cd /root/.hermes/cache/scratch/agent-sprite-forge /tmp/asf-venv/bin/python \ skills/codeart2d/scripts/render_pixelspec.py \ --spec skills/codeart2d/examples/slime.pixelspec.json \ --output-dir /tmp/asf-artifact/slime-v1 \ --variants all \ --build-clips \ --preview-scale 6 \ --strict-qc</code></pre>
+<p>命令退出码为 0，摘要中的 QA 状态为 <code>pass</code>，生成 <code>green</code>、<code>blue</code>、<code>red</code> 三个变体、3 个基础帧和 13 个核心发布文件。实际输出目录共有 44 个文件，约 280KB。</p>
+<p>关键产物包括：</p>
+<p><code>preview-x6.png</code>：576×576 RGBA 预览图。</p><p><code>green/bundle/contact-sheet.png</code>：392×190 RGB 精灵表。</p><p><code>green/frames/rest.png</code>、<code>squash.png</code>、<code>stretch.png</code>：均为 32×32 RGBA。</p><p>三个变体各自的 <code>animation-clips.json</code> 和 WebP clip。</p><p>总 manifest <code>codeart-meta.json</code>，记录 QA、规格哈希和产物哈希。</p>
+<p>Pillow 复核显示预览图有 13 种 RGBA 颜色，非空 alpha 边界框为 <code>[30, 84, 534, 570]</code>；三帧的 alpha 最小值为 0、最大值为 255。总 manifest 的 SHA256 为：</p>
+<pre lang="text"><code>9d2a0edd35050493226c8541d17e99081ec03df6278d907c5d0c76b6ac57b0a5</code></pre>
+<img class="content_image" src="https://picx.zhimg.com/v2-32743bc639165b0819c4f0936566b04a.png">
+<img class="content_image" src="https://picx.zhimg.com/v2-1ad06310c5a2bf567ef4a0601884d4e6.png">
+<p>这个示例的美术复杂度不高，但工程价值在于可复现：画布、锚点、调色板、帧、变体、QA 和产物清单都由规格与脚本确定。对于 Game Jam、原型、图标、简易怪物和占位资产，这种确定性路径比临时写提示词更容易维护。</p>
+<h2>5. 官方案例与未验证边界</h2>
+<p>仓库文档和图片展示了更多能力，例如角色动作拆解、八方向移动、雨夜东方街市、画家村庄对话和可玩 HTML 原型。</p>
+<img class="content_image" src="https://pica.zhimg.com/v2-8a1fa00e3876e76ea8c790f03b15f218.jpg">
+<img class="content_image" src="https://pic1.zhimg.com/v2-1a858377fc54524a384a1566b588a89c.jpg">
+<img class="content_image" src="https://picx.zhimg.com/v2-7cc3f04243d7b95385170dcbd0e39501.jpg">
+<p>这些图片来自项目仓库，能证明作者提供了相应示例和文档，但不是我在本次环境中重新生成的。以下路径没有实测：</p>
+<p>OpenAI、Google Gemini、xAI、BytePlus ModelArk、fal.ai 的付费 API；</p><p>Codex、Antigravity、Grok CLI 的登录态本地媒体生成；</p><p>图生视频、视频抠像、自动选帧、Alpha WebM 和打包 MP4 的完整链路；</p><p>Godot、Tiled、LDtk 中实际导入并运行导出资产；</p><p>Windows 11 主验证环境中的路径、字体、视频工具和 GUI 行为。</p>
+<p>项目的 <code>docs/known-limitations.md</code> 也说明，开发与测量主要在 Windows 11 完成，Linux、macOS 以及 Pillow 10.1 / numpy 1.26 的最低版本组合尚未由项目方完整运行。本次使用的是 Linux、Python 3.11.6、numpy 2.4.4、Pillow 13.0.0、scipy 1.17.1、pytest 9.2.0 和 resvg-py 0.5.0，只能证明这组环境下的抽样路径可用。</p>
+<h2>6. 实用判断：它适合放在哪个环节</h2>
+<p>ASF 最适合已经使用 Agent 做游戏原型、并且开始遇到素材工程问题的人。它的价值不在“一键生成神图”，而在把以下环节显式化：</p>
+<p>用 JSON Schema 约束素材契约；</p><p>用安装 manifest 和 SHA256 管理技能文件；</p><p>用测试覆盖导出、动画、锚点、调色板和地图逻辑；</p><p>用 QA 报告拦截透明边缘、尺寸、帧和哈希问题；</p><p>用引擎导出脚本连接后续游戏开发流程。</p>
+<p>它不适合只需要单张插画的用户，也不适合期待完全无人审查的商业成品团队。MIT 许可证覆盖的是代码；仓库图片、示例角色、第三方素材以及外部模型生成结果的版权和商用条款仍需逐项核对。</p>
+<p>如果你想低风险试跑，建议顺序是：先隔离安装到临时目录，再运行 <code>test_install_skills.py</code> 和 <code>test_codeart2d_pixelspec.py</code>，然后用自带史莱姆示例生成一份带 manifest 的素材包。确认本地处理链路正常后，再配置媒体供应商或接入真实 Agent 目录。</p>
+<p>项目地址：https://github.com/0x0funky/agent-sprite-forge</p>
+<p>#人工智能 #AI编程 #游戏开发 #像素画 #开源项目</p>

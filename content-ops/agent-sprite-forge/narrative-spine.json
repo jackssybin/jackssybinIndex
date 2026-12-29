@@ -1,0 +1,61 @@
+{
+  "repo": "https://github.com/0x0funky/agent-sprite-forge",
+  "slug": "agent-sprite-forge",
+  "title_candidates": [
+    {
+      "title": "AI生成游戏精灵总翻车？这个12.3k星技能包把出图切片QA和引擎导出串起来",
+      "family": "pain_point_quantified",
+      "score": 88,
+      "chosen": true
+    },
+    {
+      "title": "不接付费生图API，我用Agent技能和240个Python文件跑出了一套游戏素材流水线",
+      "family": "hands_on_free_path",
+      "score": 84,
+      "chosen": false
+    },
+    {
+      "title": "做2D游戏还在手动切精灵图？Agent Sprite Forge把五个技能装进了Codex",
+      "family": "audience_callout",
+      "score": 81,
+      "chosen": false
+    }
+  ],
+  "thesis": "Agent Sprite Forge 的价值不是又一个生图模型，而是把 Agent 生成游戏素材时容易失控的流程固化成技能、JSON 契约、确定性 Python 处理器和 QA/导出包；即使没有付费 API，也能用 codeart2d 与本地 PixelSpec 跑出可复现产物。",
+  "reader_promise": "读完能判断它适合哪些游戏/独立开发者，并在隔离目录完成 skills 安装、漂移检查、抽样测试和一次零 API key 的 PixelSpec 渲染。",
+  "evidence": [
+    "GitHub API: 12304 stars, 1020 forks, 29 open issues, MIT, version 1.1.3",
+    "5 skills: codeart2d, generate2dmap, generate2dmedia, generate2dsprite, video2dsprite",
+    "install_skills.py --apply --dest /tmp/asf-skills: applied, 239 files, manifest",
+    "install_skills.py --check: in-sync, exit 0",
+    "5 test files: 593 passed, 0 failed, 0 skipped; not full suite",
+    "slime.pixelspec.json render --strict-qc: qa=pass, 3 variants, 44 output files",
+    "artifact PNG dimensions and SHA256 independently verified with Pillow",
+    "Known limitation: project mainly developed/measured on Windows 11; Linux/macOS and minimum dependency combo not officially run"
+  ],
+  "boundaries": [
+    "未配置 OpenAI/Gemini/xAI/BytePlus/fal.ai key，也未调用 Codex/Antigravity/Grok CLI，因此付费/登录态生图与视频转精灵路径未实测",
+    "只运行 5/105 个测试文件，593 passed 是抽样，不是全量测试",
+    "未做 Godot/Tiled/LDtk 实际导入运行，只确认仓库内有导出测试和脚本",
+    "官方案例图来自仓库，不是本次重新生成",
+    "Linux 非官方主验证平台，真实游戏编辑器兼容性仍需 Windows/macOS 或对应引擎复测"
+  ],
+  "who_should_use": [
+    "用 Codex/Claude 类 Agent 做 2D 游戏原型的独立开发者",
+    "需要统一精灵、地图、动画、QA、引擎元数据格式的小团队",
+    "愿意把 AI 产出当素材初稿并保留人工审查的人"
+  ],
+  "who_should_wait": [
+    "期待一句话直接产出商用成品且不做版权/画风审查的人",
+    "只需要单张图片、不需要切片和引擎导出的用户",
+    "强依赖 macOS/Linux 官方支持或特定 Godot/Unity 工作流、暂不愿踩平台坑的团队"
+  ],
+  "images": [
+    "images/cases/eight-directions.jpg",
+    "images/cases/fox-move.jpg",
+    "images/cases/street-game.jpg",
+    "images/cases/painter-game.jpg",
+    "slime-preview.png",
+    "slime-contact-sheet.png"
+  ]
+}
