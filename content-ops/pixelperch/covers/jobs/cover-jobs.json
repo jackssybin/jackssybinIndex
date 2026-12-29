@@ -1,0 +1,44 @@
+[
+  {
+    "slug": "pixelperch-c1",
+    "pose": "喜爱",
+    "accent": "#07C160",
+    "theme": "amber",
+    "kicker": "GitHub 开源 · 源码实测",
+    "title": [
+      "顶栏图标太多",
+      "收进一颗小岛"
+    ],
+    "subtitle": "PixelPerch · Windows 启动器/Dock/剪贴板",
+    "hook": "先核哈希，再决定安装",
+    "giant": "3MB"
+  },
+  {
+    "slug": "pixelperch-c2",
+    "pose": "疲惫",
+    "accent": "#F97316",
+    "theme": "cream",
+    "kicker": "GitHub 开源 · 源码实测",
+    "title": [
+      "顶栏图标太多",
+      "收进一颗小岛"
+    ],
+    "subtitle": "PixelPerch · Windows 启动器/Dock/剪贴板",
+    "hook": "先核哈希，再决定安装",
+    "giant": "3MB"
+  },
+  {
+    "slug": "pixelperch-c3",
+    "pose": "开心",
+    "accent": "#F97316",
+    "theme": "paper",
+    "kicker": "GitHub 开源 · 源码实测",
+    "title": [
+      "顶栏图标太多",
+      "收进一颗小岛"
+    ],
+    "subtitle": "PixelPerch · Windows 启动器/Dock/剪贴板",
+    "hook": "先核哈希，再决定安装",
+    "giant": "3MB"
+  }
+]

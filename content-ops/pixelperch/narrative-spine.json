@@ -1,0 +1,31 @@
+{
+  "slug": "pixelperch",
+  "working_title": "Windows顶栏塞满图标？PixelPerch把启动器剪贴板和Dock收进3MB",
+  "title_candidates": [
+    {"type": "pain", "title": "Windows顶栏塞满图标？PixelPerch把启动器剪贴板和Dock收进3MB"},
+    {"type": "result", "title": "不装开始菜单美化包：我先核验PixelPerch的安装包哈希和隐私边界"},
+    {"type": "audience", "title": "Windows 10/11用户想整理任务栏，先看PixelPerch这篇再决定"}
+  ],
+  "thesis": "PixelPerch不是另一个换皮任务栏，而是把启动器、剪贴板、提醒、音乐控制、文件架和Dock收进一个Rust单文件；但它深度依赖Windows桌面能力，Linux服务器只能做Release和源码核验，不能替代真实Windows试用。",
+  "reader_promise": "Windows用户能判断免费GitHub版和1.99美元商店版的差别，按安全步骤下载、核对哈希、选择安装或便携版，并知道哪些功能必须在真实Windows上验收。",
+  "evidence": [
+    "GitHub API: 2099 stars, 203 forks, MIT, Rust, pushed 2026-12-23, created 2026-12-07",
+    "v1.4.0 Release assets: Setup.exe 2837504 bytes; portable-x64.zip 1511082 bytes containing pixelperch.exe 2837504 bytes",
+    "update.json SHA256 b670a45898d5eb151ce22671685125fc7ecfed6b5e36475b9a1c5bceb818c7fd matched downloaded Setup.exe",
+    "cargo test on Linux failed in build script: E0455 link kind raw-dylib only supported on Windows targets",
+    "source count: 203 Rust files, 69044 lines, 1247 #[test] markers; update/offer.rs verifies size, SHA256 and project-key signature",
+    "official screenshots music/search/setup passed vision check; dock/clipboard and custom diagrams pending or timed out"
+  ],
+  "task_loop": {
+    "input": "GitHub repo and v1.4.0 release assets on headless Linux",
+    "steps": ["clone shallow", "inspect README/Cargo/source", "download release assets and update.json", "sha256sum/file/unzip", "cargo test", "inspect official screenshots"],
+    "output": "verified installer hash and package structure; no Windows GUI run",
+    "verification": "hash match; cargo test platform blocker reproduced; official image QA partial",
+    "boundary": "No Windows 10/11 desktop, notification permission, Smart App Control, ARM64, Dock behavior, memory usage, music lyrics or update flow verified"
+  },
+  "judgment": {
+    "use": "愿意接受未付费签名警告、想在一台主力Windows上用动态岛和Dock整合启动器/剪贴板/提醒的用户",
+    "wait": "Smart App Control强制开启、无法信任自签名证书、企业管控设备、需要跨平台同步、期待Linux/macOS支持的用户",
+    "verify": "安装前核对Release哈希；安装时看清通知证书和开机启动；便携版先在临时目录试用；真实Windows上检查通知、Dock、多屏、备份和卸载"
+  }
+}
