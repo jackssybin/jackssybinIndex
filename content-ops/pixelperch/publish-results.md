@@ -21,8 +21,8 @@
 - 图片：`static/images/pixelperch/`
 - Hugo：系统 Hugo 0.147.9 因既有模板 `can't evaluate field Data` 失败；使用 `/tmp/hugo172/hugo`（v0.172.3）构建成功，文章 HTML 与 5 张正文图均存在。
 - 已运行 `node scripts/sync-site.mjs`，`data/home.json` 与 `static/search-index.json` 包含 pixelperch。
-- Git：本地提交已完成；`git push origin main` 被 GitHub 拒绝：`You must verify your email address` / HTTP 403。待账号邮箱验证后重推。
-- 预期 URL：https://jackssybin.cn/articles/2026/12/24/pixelperch/ （推送和部署成功前不可视为已上线）
+- 推送状态：已解决。邮箱验证后，PixelPerch 与 Agent Sprite Forge 的 3 个本地提交经 rebase 整合远端 SEO 提交后一并推送；远端 main 更新至 `9afe446`。
+- 线上验证（2026-12-29 17:28 CST）：https://jackssybin.cn/articles/2026/12/24/pixelperch/ 返回 200，页面包含 PixelPerch；music/setup/search/dock/clipboard 共 5 张正文图全部 200。
 
 ## 微信公众号（仅草稿）
 

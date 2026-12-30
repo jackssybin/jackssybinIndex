@@ -58,12 +58,11 @@
 
 - 待提交：网站文章、`static/images/agent-sprite-forge/`、`data/home.json`、`static/search-index.json`、`content-ops/agent-sprite-forge/` 中稿件/报告/封面/图片映射。
 - `zhihu-cache/` 为平台响应缓存，按规范不纳入公开 Git 提交。
-- 本地提交：`21bcd25 Add Agent Sprite Forge three-channel tutorial`（包含本次网站、稿件、图片与记录）。
-- 前序 PixelPerch 本地提交：`8541b16 chore(pixelperch): 三端稿件、草稿记录与实测证据`；其网站文章提交在同一待推送队列。
-- `git push origin main` 退出码 128，GitHub 返回：`You must verify your email address` / HTTP 403。需用户验证 GitHub 账号邮箱或修复推送凭据后，重推 main 并等待 GitHub Actions 部署；部署成功前网站 URL 不可视为已上线。
+- 已解决：用户完成 GitHub 邮箱验证后，首次重试遇到远端领先 2 个 SEO 状态提交；`git fetch` 确认仅改 `seo-state/baidu-pushed.json`、无文件重叠，rebase 后推送成功。
+- 远端 main：`7a485da..9afe446`；最终提交 `9afe446 docs: finalize Agent Sprite Forge publish record`（rebase 后哈希变化）。
+- 线上验证（2026-12-29 17:28 CST）：文章页 https://jackssybin.cn/articles/2026/12/29/agent-sprite-forge/ 返回 200，页面包含 Agent Sprite Forge；6 张正文图全部 200 且 Content-Type 为 image/*。
 
 ## 待用户处理
 
-1. 验证 GitHub 邮箱或修复推送权限后，重试推送并等待 GitHub Actions 部署。
-2. 删除知乎临时草稿 `2121373733470332679`，保留正式草稿 `2121373805570531356`。
-3. 微信、知乎审阅后自行公开；本流程不会群发或公开发布。
+1. 删除知乎临时草稿 `2121373733470332679`，保留正式草稿 `2121373805570531356`。
+2. 微信、知乎审阅后自行公开；本流程不会群发或公开发布。
